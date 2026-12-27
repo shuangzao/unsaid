@@ -13,10 +13,9 @@ import {
 import { BottomSheet } from './BottomSheet'
 import {
   ArrowLeft, ArrowUpRight, Bell, Briefcase, ChevronDown, Clock3, EyeOff, Flag, Flame, GraduationCap, HandHeart, Heart,
-  HeartHandshake, Home, Instagram, Laugh, Link2, MessageCircle, MessagesSquare, MoreHorizontal, Pencil, PenLine, Quote, Scale, ScrollText, Search, SearchX,
+  HeartHandshake, Home, Instagram, Laugh, LayoutList, Link2, MessageCircle, MessagesSquare, MoreHorizontal, Pencil, PenLine, Quote, Scale, ScrollText, Search, SearchX,
   CalendarDays, LoaderCircle, Send, Share2, ShieldCheck, Shuffle, Smartphone, Sun, Trash2, TrendingUp, UserRound, X,
 } from 'lucide-react'
-import BoringAvatar from 'boring-avatars'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -101,8 +100,8 @@ const H1 = styled.h1`
 const Lead = styled.p`margin: 0 0 18px; font-size: 14.5px; line-height: 1.65; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
 const HeroActions = styled.div`display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%;
-  > button { width: 100%; min-width: 0; min-height: 48px; height: 48px; padding: 0 8px; justify-content: center; white-space: nowrap; font-size: 14px; }
-  > button svg { flex: none; width: 17px; height: 17px; }
+  > button { width: 100%; min-width: 0; min-height: 48px; height: 48px; padding: 0 8px; justify-content: center; white-space: nowrap; font-size: 14px; font-weight: 650; gap: 7px; }
+  > button svg { flex: none; width: 16px; height: 16px; }
   @media (max-width: 359px) { grid-template-columns: 1fr; }`
 const Stats = styled.div`margin: 20px -16px 0; display: flex; gap: 0;
   border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; overflow: hidden;
@@ -127,8 +126,8 @@ const FilterRow = styled.div`
     height: 2px; border-radius: 999px; background: ${token.ink}; }
 `
 const FilterActions = styled.div`
-  display: grid; grid-template-columns: 1.18fr 1fr .92fr; gap: 8px; padding: 0 16px;
-  > button { width: 100%; min-width: 0; height: 38px; min-height: 38px; justify-content: center;
+  display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) minmax(0, .92fr); gap: 8px; padding: 0 16px;
+  > button { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; height: 38px; min-height: 38px; justify-content: center;
     padding: 0 10px; font-size: 13px; gap: 4px; }
   @media (max-width: 359px) { > button { font-size: 12.5px; padding: 0 6px; } }
 `
@@ -199,17 +198,41 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
   .featured & { color: rgba(255,255,255,.65); mix-blend-mode: normal; opacity: .8; }`
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
-const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; min-height: 24px;`
-const Avatar = styled.span`position: absolute; left: -56px; top: -2px; flex: none; width: 36px; height: 36px;
+const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 6px; min-height: 36px; min-width: 0;`
+const Avatar = styled.span`position: absolute; left: -56px; top: 0; flex: none; width: 36px; height: 36px;
   border-radius: 50%; overflow: hidden; background: ${token.neutralSoft}; line-height: 0;
   svg { display: block; width: 100%; height: 100%; }`
-/* Avatar sungguhan dari library Boring Avatars: SVG deterministik dari seed
-   alias + id perangkat/pengakuan, palet gelap profesional, tanpa teks inisial. */
-const AVATAR_COLORS = ['#263238', '#37505C', '#5E7A6B', '#8C6D4F', '#6B5B73']
+/* Avatar inisial nama: lingkaran bersih, warna tenang deterministik dari
+   nama, huruf inisial putih di tengah. Tanpa gambar abstrak. */
+const AVATAR_COLORS = ['#37505C', '#5E7A6B', '#8C6D4F', '#6B5B73', '#4A5D8F', '#7A4A4A']
+function initialsOf(name: string): string {
+  const words = (name || 'Anonim').replace(/^@/, '').trim().split(/\s+/).filter(Boolean)
+  const letters = words.slice(0, 2).map((w) => (w.match(/[\p{L}\p{N}]/u)?.[0] || '')).join('')
+  return (letters || 'A').toUpperCase()
+}
+function avatarColor(name: string): string {
+  let h = 0
+  for (let i = 0; i < name.length; i++) h = (Math.imul(h, 31) + name.charCodeAt(i)) >>> 0
+  return AVATAR_COLORS[h % AVATAR_COLORS.length]
+}
+function InitialAvatar({ name, size = 36, square = false }: { name: string; size?: number; square?: boolean }) {
+  const clean = (name || 'Anonim').trim() || 'Anonim'
+  return (
+    <span aria-hidden="true" style={{
+      flex: 'none', width: size, height: size, borderRadius: square ? Math.round(size * 0.3) : '50%',
+      background: avatarColor(clean), color: '#FFFFFF', display: 'inline-flex',
+      alignItems: 'center', justifyContent: 'center', fontWeight: 700,
+      fontSize: Math.round(size * (initialsOf(clean).length > 1 ? 0.36 : 0.44)),
+      letterSpacing: '.01em', lineHeight: 1, userSelect: 'none',
+    }}>{initialsOf(clean)}</span>
+  )
+}
 function UserAvatar({ seed, size = 36 }: { seed: string; size?: number }) {
+  // seed berbentuk "alias-id"; inisial dari alias di depan tanda hubung terakhir.
+  const name = seed.includes('-') ? seed.slice(0, seed.lastIndexOf('-')) : seed
   return (
     <Avatar data-avatar aria-hidden="true">
-      <BoringAvatar size={size} name={seed || 'Anonim'} variant="marble" colors={AVATAR_COLORS} />
+      <InitialAvatar name={name || 'Anonim'} size={size} />
     </Avatar>
   )
 }
@@ -219,24 +242,23 @@ const InlineAvatar = styled.span`flex: none; width: 28px; height: 28px; border-r
 function CommentAvatar({ seed }: { seed: string }) {
   return (
     <InlineAvatar aria-hidden="true">
-      <BoringAvatar size={28} name={seed || 'Anonim'} variant="marble" colors={AVATAR_COLORS} />
+      <InitialAvatar name={(seed.includes('-') ? seed.slice(0, seed.lastIndexOf('-')) : seed) || 'Anonim'} size={28} />
     </InlineAvatar>
   )
 }
-const Who = styled.span`flex: 0 1 auto; display: flex; align-items: baseline; gap: 7px; min-width: 0; line-height: 1.3;
+const Who = styled.span`flex: 1 1 auto; display: flex; align-items: baseline; gap: 7px; min-width: 0; line-height: 1.3;
   strong { flex: 0 1 auto; min-width: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  small { flex: none; font-size: 14px; color: ${token.inkFaint}; white-space: nowrap; }`
+  small { flex: 0 1 auto; min-width: 0; font-size: 14px; color: ${token.inkFaint}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`
 /* Label kategori gaya Threads: teks abu ringkas berikon kecil, sejajar kolom
    konten dengan jarak napas dari alias/avatar dan teks di bawahnya. Di kartu
    unggulan avatar sebaris, jadi baris kedua digeser selebar avatar + celah
    agar lurus di bawah nama, bukan mepet di bawah avatar. */
-const CategoryLabel = styled.span`flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
-  font-size: 13px; font-weight: 500; line-height: 1.4; color: ${token.inkFaint}; background: none;
-  svg { color: ${token.inkFaint}; flex: none; }
-  @media (max-width: 560px) {
-    order: 3; flex-basis: 100%; margin-top: 1px;
-    .featured & { margin-left: 48px; flex-basis: calc(100% - 48px); }
-  }`
+/* Pill kategori kecil di kanan baris nama/waktu, gaya Threads: tidak pernah
+   turun jadi baris sendiri menggantung. */
+const CategoryLabel = styled.span`flex: none; margin-left: auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; font-weight: 600; line-height: 1; color: ${token.inkSoft};
+  border: 1px solid ${token.line}; border-radius: 999px; padding: 4px 8px; background: none;
+  svg { color: ${token.inkFaint}; flex: none; }`
 const FeaturedBadge = styled.span`display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600;
   color: ${token.inkFaint}; margin-bottom: 6px;`
 const SeedLabel = styled.span`font-size: 13px; font-weight: 500; color: ${token.inkFaint}; background: none;`
@@ -262,10 +284,12 @@ const ReactionButton = styled(ToggleButton)`
   &[data-selected] { background: transparent; color: ${token.ink}; font-weight: 650; }
   &[data-selected] svg { animation: unsaid-heart-pulse .38s cubic-bezier(.34,1.56,.64,1); }
   &.hati[data-selected] svg { fill: #FF3040; stroke: #FF3040; }
-  &.peluk[data-selected] svg, &.tertawa[data-selected] svg { fill: none; stroke: ${token.ink}; stroke-width: 2.4; }
+  &.peluk[data-selected] svg, &.tertawa[data-selected] svg { fill: none; stroke: ${token.ink}; stroke-width: 2.1; }
   @keyframes unsaid-heart-pulse { 0% { transform: scale(.6); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { svg { transition: none; } &[data-selected] svg { animation: none; } }
   &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: 2px; border-radius: 8px; }
+  .rx-icon { flex: none; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
+  .rx-count { min-width: 1ch; text-align: left; font-variant-numeric: tabular-nums; }
 `
 const MenuPopover = styled(Popover)`
   background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; border-radius: 16px;
@@ -296,7 +320,7 @@ function ActionMenu({ label, items, onOpen }: { label: string; items: ActionMenu
         <MoreHorizontal size={18} />
       </IconButton>
       <BottomSheet open={open} onOpenChange={setOpen} label={label} snapPoints={[0.42, 0.75]}>
-        <Sheet style={{ gap: 0, paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' }}>
+        <Sheet style={{ gap: 0, paddingBottom: 4 }}>
           <SheetHead><h3>{label}</h3></SheetHead>
           {items.map(({ id, label: itemLabel, Icon, danger, disabled, onAction }) => (
             <SheetRow key={id} isDisabled={disabled} className={danger ? 'danger' : ''}
@@ -444,7 +468,7 @@ const WriteButton = styled(Button)`
   display: flex; align-items: center; justify-content: center;
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
-const Sheet = styled.div`padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+const Sheet = styled.div`padding: 0 20px 4px;
   display: flex; flex-direction: column; gap: 16px;`
 const SheetHead = styled.div`position: relative; display: flex; align-items: center; justify-content: center;
   min-height: 40px; margin: 0 -20px; padding: 4px 20px 12px; border-bottom: 1px solid ${token.line};
@@ -625,7 +649,7 @@ function CampusLogo({ name, logo }: { name: string; logo?: string }) {
   }
   return (
     <Monogram aria-hidden="true">
-      <BoringAvatar size={48} name={name} variant="bauhaus" colors={AVATAR_COLORS} square />
+      <InitialAvatar name={name} size={48} square />
     </Monogram>
   )
 }
@@ -704,10 +728,26 @@ function CardArt({ seedText, color, dark }: { seedText: string; color: string; d
   )
 }
 
+/* Waktu ringkas gaya Threads agar header satu baris tidak sesak:
+   "baru saja", "5 mnt", "1 jam", "3 hari", lalu tanggal singkat. */
+function compactTime(at: number): string {
+  const diff = Date.now() - at
+  const minutes = Math.floor(diff / 60000)
+  if (minutes < 1) return 'baru saja'
+  if (minutes < 60) return `${minutes} mnt`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} jam`
+  const days = Math.floor(hours / 24)
+  if (days < 7) return `${days} hari`
+  return new Date(at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })
+}
+function fullTime(at: number): string {
+  return new Date(at).toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB'
+}
 function CategoryPill({ category }: { category: Category }) {
   const theme = CATEGORY_THEME[category]
   const Icon = theme.Icon
-  return <CategoryLabel className="cat-label"><Icon size={13} aria-hidden="true" />{category}</CategoryLabel>
+  return <CategoryLabel className="cat-label" title={`Kategori: ${category}`}><Icon size={11} aria-hidden="true" />{category}</CategoryLabel>
 }
 
 type ConfirmRequest = {
@@ -996,7 +1036,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
 <Preview style={{ ['--card-color' as string]: watched.color }}>
   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
     <InlineAvatar aria-hidden="true" style={{ width: 36, height: 36 }}>
-      <BoringAvatar size={36} name={watched.alias.trim() || 'Anonim'} variant="marble" colors={AVATAR_COLORS} />
+      <InitialAvatar name={watched.alias.trim() || 'Anonim'} size={36} />
     </InlineAvatar>
     <div style={{ flex: 1, minWidth: 0 }}>
       <small>{watched.alias.trim() || 'Anonim'} · {watched.category}</small>
@@ -1103,8 +1143,8 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               <H1>Tulis yang selama ini cuma kamu <em>simpan sendiri.</em></H1>
               <Lead>Tempel pengakuan atau curhatanmu di papan. Orang lain bisa memberi hati, peluk, tawa, dan komentar — semuanya tanpa nama.</Lead>
               <HeroActions>
-                <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={17} /> Tempel Pengakuan</PrimaryButton>
-                <GhostButton onPress={() => boardRef.current?.scrollIntoView({ behavior: 'smooth' })}>Lihat Papan <ChevronDown size={17} /></GhostButton>
+                <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={16} strokeWidth={2} /> Tempel Pengakuan</PrimaryButton>
+                <GhostButton onPress={() => boardRef.current?.scrollIntoView({ behavior: 'smooth' })}><LayoutList size={16} strokeWidth={2} /> Lihat Papan</GhostButton>
               </HeroActions>
             </div>
             <HeroCards aria-hidden="true">
@@ -1173,7 +1213,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
                 options={[{ id: 'terbaru', label: 'Terbaru', Icon: Clock3 }, { id: 'reaksi', label: 'Reaksi terbanyak', Icon: Heart }, { id: 'terpanas', label: 'Terpanas', Icon: Flame }]}
                 onChange={(v) => ui.setSort(v as typeof ui.sort)} />
               <FilterPill onPress={randomCard} aria-label="Jelajah acak satu kartu">
-                <Shuffle size={15} aria-hidden="true" /> Jelajah
+                <Shuffle size={15} aria-hidden="true" /><span className="pill-label">Jelajah</span>
               </FilterPill>
             </FilterActions>
           </FilterRow>
@@ -1247,7 +1287,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
                   <ExploreFoot>
                     <UserAvatar seed={`${explore.alias}-${explore.ownerId || explore.id}`} />
                     <span><strong>{explore.alias}</strong><br />
-                      <small>{formatDistanceToNow(explore.at, { addSuffix: true, locale: localeId })}{explore.campus ? ` · ${explore.campus}` : ''}</small></span>
+                      <small title={fullTime(explore.at)}>{compactTime(explore.at)}{explore.campus ? ` · ${explore.campus}` : ''}</small></span>
                   </ExploreFoot>
                   <ExploreReactions key={explore.id} item={explore} reactedKeys={board.reacted[explore.id] || []} onReact={board.react} />
                 </ExploreCard>
@@ -1322,7 +1362,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
                         style={{ ['--cat-bar' as string]: CATEGORY_THEME[item.category].bar, ['--cat-bg' as string]: CATEGORY_THEME[item.category].bg, ['--cat-ink' as string]: CATEGORY_THEME[item.category].ink }}>
                         <CategoryPill category={item.category} />
                         <p>{item.text}</p>
-                        <small>{item.alias} · {formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small>
+                        <small title={`${item.alias} · ${fullTime(item.at)}`}>{item.alias} · {compactTime(item.at)}</small>
                       </RelatedCard>
                     ))}
                   </div>
@@ -1518,7 +1558,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
       {variant === 'featured' && !defaultOpen && <FeaturedBadge><Flame size={12} /> Paling terasa</FeaturedBadge>}
       <CardMeta>
         <UserAvatar seed={`${item.alias}-${item.ownerId || item.id}`} />
-        <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small></Who>
+        <Who><strong title={item.alias}>{item.alias}</strong><small title={fullTime(item.at)}>{compactTime(item.at)}</small></Who>
         <CategoryPill category={item.category} />
       </CardMeta>
       <CardText onClick={() => onDetail(item)}>
@@ -1545,7 +1585,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
           }}>
           {REACTIONS.map(({ key, label, Icon }) => (
             <ReactionButton key={key} id={key} className={key} aria-label={label}>
-              {reactPending === key ? <SpinIcon size={18} /> : <Icon size={20} strokeWidth={1.8} />} {reactions[key]}
+              <span className="rx-icon" title={label}>{reactPending === key ? <SpinIcon size={14} strokeWidth={2} /> : <Icon size={20} strokeWidth={1.8} />}</span><span className="rx-count">{reactions[key]}</span>
             </ReactionButton>
           ))}
         </ToggleButtonGroup>
@@ -1575,14 +1615,14 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
                 <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
                 <div>
                   <strong>{c.alias}</strong>
-                  <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}</span>
+                  <span title={fullTime(c.at)}>{compactTime(c.at)}</span>
                   <p>{c.text}</p>
                   <CommentActions>
                     <CommentActionButton aria-label="Sukai komentar"
                       className={(likedComments || []).includes(c.id) ? 'liked' : ''}
                       isDisabled={likePending === c.id}
                       onPress={() => toggleLike(c.id)}>
-                      {likePending === c.id ? <SpinIcon size={16} /> : <Heart size={17} strokeWidth={1.8} />}
+                      <span style={{ flex: 'none', width: 17, height: 17, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{likePending === c.id ? <SpinIcon size={12} strokeWidth={2} /> : <Heart size={17} strokeWidth={1.8} />}</span>
                       {(c.likes || 0) > 0 ? c.likes : ''}
                     </CommentActionButton>
                     <CommentActionButton aria-label="Balas komentar"
@@ -1689,7 +1729,7 @@ function ExploreReactions({ item, reactedKeys, onReact }: {
         }}>
         {REACTIONS.map(({ key, label, Icon }) => (
           <ReactionButton key={key} id={key} className={key} aria-label={label}>
-            {pending === key ? <SpinIcon size={18} /> : <Icon size={20} strokeWidth={1.8} />} {reactions[key]}
+            <span className="rx-icon" title={label}>{pending === key ? <SpinIcon size={14} strokeWidth={2} /> : <Icon size={20} strokeWidth={1.8} />}</span><span className="rx-count">{reactions[key]}</span>
           </ReactionButton>
         ))}
       </ToggleButtonGroup>
@@ -1762,7 +1802,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
           <p className="stats"><strong>{mine.length}</strong> pengakuan · <strong>{totalReactionsMine}</strong> reaksi · <strong>{totalCommentsMine}</strong> komentar</p>
         </div>
         <ProfileAvatar aria-hidden="true">
-          <BoringAvatar size={64} name={`${profileName}-${deviceId || 'anonim'}`} variant="marble" colors={AVATAR_COLORS} />
+          <InitialAvatar name={profileName} size={64} />
         </ProfileAvatar>
       </ProfileHead>
       <ProfileActions>
@@ -1820,7 +1860,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
           <Card key={item.id} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: CATEGORY_THEME[item.category].bg, ['--cat-ink' as string]: CATEGORY_THEME[item.category].ink, ['--cat-bar' as string]: CATEGORY_THEME[item.category].bar }}>
             <CardMeta>
               <UserAvatar seed={`${item.alias}-${item.ownerId || item.id}`} />
-              <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small></Who>
+              <Who><strong title={item.alias}>{item.alias}</strong><small title={fullTime(item.at)}>{compactTime(item.at)}</small></Who>
               <StatusBadge className={item.status}>{item.status === 'lolos' ? 'Tampil' : item.status === 'tahan' ? 'Antrean moderasi' : 'Ditolak'}</StatusBadge>
               <CategoryPill category={item.category} />
             </CardMeta>
@@ -1899,7 +1939,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
                 <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
                 <div>
                   <strong>{c.alias}</strong>
-                  <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}{!c.readAt && c.ownerId !== deviceId ? ' · baru' : ''}</span>
+                  <span title={fullTime(c.at)}>{compactTime(c.at)}{!c.readAt && c.ownerId !== deviceId ? ' · baru' : ''}</span>
                   <p>{c.text}</p>
                   <Note style={{ marginTop: 8 }}>di pengakuanmu: “{item.text.slice(0, 80)}{item.text.length > 80 ? '…' : ''}”</Note>
                   <CommentForm>
