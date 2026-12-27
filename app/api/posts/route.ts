@@ -1,0 +1,40 @@
+import { NextResponse } from 'next/server'
+import { z } from 'zod'
+import { submitConfession } from '../../../src/application/submit-confession'
+import { BynaraModerationClient } from '../../../src/infrastructure/bynara-moderation-client'
+import { NeonPostRepository, neonConfigured } from '../../../src/infrastructure/neon-post-repository'
+import { CATEGORIES } from '../../../src/domain/confession'
+
+export async function GET() {
+  if (!neonConfigured()) {
+    return NextResponse.json({ configured: false, posts: [] })
+  }
+  try {
+    const posts = await new NeonPostRepository().listApproved()
+    return NextResponse.json({ configured: true, posts })
+  } catch {
+    return NextResponse.json({ configured: true, posts: [], error: 'database_unavailable' }, { status: 503 })
+  }
+}
+
+const inputSchema = z.object({
+  text: z.string().min(10).max(500),
+  category: z.enum(CATEGORIES),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  alias: z.string().max(24).default(''),
+})
+
+export async function POST(req: Request) {
+  const parsed = inputSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ kind: 'rejected', reason: 'Isian tidak valid.' }, { status: 400 })
+  if (!neonConfigured()) {
+    // Neon belum terhubung: moderasi tetap jalan, klien menyimpan lokal.
+    const verdict = await new BynaraModerationClient().moderate(parsed.data.text, parsed.data.category)
+    return NextResponse.json({ kind: 'unconfigured', verdict })
+  }
+  const outcome = await submitConfession(parsed.data, {
+    moderation: new BynaraModerationClient(),
+    repository: new NeonPostRepository(),
+  })
+  return NextResponse.json(outcome)
+}

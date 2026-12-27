@@ -1,2 +1,55 @@
-# unsaid
-Unsaid — tulis yang tak terucap. Papan pengakuan anonim.
+# Unsaid — tulis yang tak terucap
+
+Papan pengakuan anonim: tulis pengakuan/curhatan tanpa nama, tempel sebagai
+kartu catatan, beri reaksi (hati, peluk, tertawa), komentar anonim, cari dan
+filter kategori, urut terbaru/terbanyak reaksi, laporkan kartu bermasalah.
+
+## Stack & ekosistem React
+
+- Next.js 16 App Router + TypeScript strict, deploy Vercel
+- Motion (animasi), Lucide React (ikon), CSS terstruktur satu konsep warna
+- TanStack Query: data papan dari `/api/posts`, cache + refetch berkala
+- Zustand: state UI (cari, filter, urutan, composer, toast)
+- React Hook Form + Zod: form pengakuan + validasi
+- date-fns: waktu relatif Bahasa Indonesia
+- react-use: useDebounce (cari), useLocalStorage (draf/nama samaran),
+  useCopyToClipboard (bagikan), useMedia (layout), useIntersection (muat lagi)
+- Neon Postgres (`@neondatabase/serverless`): database, hanya server-side
+- Firebase Cloud Messaging: notifikasi web push (menunggu project terhubung)
+
+## Clean architecture
+
+- `src/domain/` entitas, kategori, aturan moderasi murni
+- `src/application/` use case kirim pengakuan, reaksi, komentar, laporan + ports
+- `src/infrastructure/` Neon repository, Bynara moderation client (server),
+  HTTP moderation client (browser), localStorage repository, Firebase notifikasi
+- `src/presentation/` komponen UI, hook papan, store Zustand, providers
+- `app/` halaman tipis + Route Handler `/api/posts`, `/api/moderate`,
+  `/api/notifications/token`
+
+## Moderasi AI Bynara
+
+Route Handler server memanggil `https://router.bynara.id/v1/chat/completions`.
+Token lama hanya di env server `NARAROUTER_API_KEY` (+ `NARAROUTER_MODEL`),
+tidak pernah di frontend/repo. Hasil lolos/tahan/tolak: fitnah nama, doxing,
+pelecehan, ancaman, spam promosi, konten seksual anak, menyakiti diri.
+Yang meragukan masuk antrean. Tanpa token, fallback filter lokal + antrean.
+
+## Database Neon
+
+Skema `db/schema.sql` (posts, reactions, comments, notification tokens).
+`DATABASE_URL` hanya di environment Vercel. Tanpa Neon terhubung, aplikasi
+tetap jalan dengan localStorage perangkat + seed berlabel Contoh.
+
+## Firebase notifikasi
+
+Isi env publik `NEXT_PUBLIC_FIREBASE_*` + VAPID key, service account hanya
+server-side `FIREBASE_SERVICE_ACCOUNT_JSON`. Lihat `.env.example`.
+
+## Jalan lokal
+
+```bash
+npm install
+npm run dev
+npm run build
+```
