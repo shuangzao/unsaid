@@ -164,8 +164,11 @@ export class NeonBoardRepository extends NeonPostRepository {
       from unsaid_posts where id = ${id} and status = 'lolos' and reports < 3`) as any[]
     if (!rows.length) return null
     const r = rows[0]
+    const mentions = (await sql()`select username from unsaid_instagram_mentions where post_id = ${id} order by username`) as any[]
     return { id: r.id, text: r.text, category: r.category, color: r.color, alias: r.alias,
-      campus: r.kampus_nama || undefined, status: r.status, at: new Date(r.created_at).getTime() }
+      campus: r.kampus_nama || undefined, status: r.status,
+      instagramMentions: mentions.map((m) => m.username),
+      at: new Date(r.created_at).getTime() }
   }
   async markInstagramPosted(id: string, mediaId: string) {
     await ensureSchema()
