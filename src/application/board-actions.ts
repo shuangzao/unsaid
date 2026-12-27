@@ -19,7 +19,7 @@ export function toggleReaction(items: Confession[], reacted: Record<string, Reac
 }
 
 /** Use case komentar anonim: moderasi lokal dulu, baru tempel. */
-export function addComment(items: Confession[], id: string, alias: string, text: string):
+export function addComment(items: Confession[], id: string, alias: string, text: string, parentId?: string):
   | { ok: true; items: Confession[] }
   | { ok: false; reason: string } {
   const verdict = moderateByLocalRules(text)
@@ -27,7 +27,7 @@ export function addComment(items: Confession[], id: string, alias: string, text:
   return {
     ok: true,
     items: items.map((item) => item.id === id
-      ? { ...item, comments: [...item.comments, { id: `k-${Date.now()}`, alias: alias.trim() || 'Anonim', text: text.trim(), at: Date.now() }] }
+      ? { ...item, comments: [...item.comments, { id: `k-${Date.now()}`, alias: alias.trim() || 'Anonim', text: text.trim(), at: Date.now(), parentId, likes: 0 }] }
       : item),
   }
 }
