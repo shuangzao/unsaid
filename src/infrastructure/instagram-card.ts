@@ -1,6 +1,27 @@
 // Infrastructure (server-only): kartu gambar editorial hitam-putih rasa kertas
 // untuk posting Instagram. SVG ringan -> JPEG via sharp.
 import sharp from 'sharp'
+import { readFile } from 'fs/promises'
+import path from 'path'
+
+let fontCssCache: string | null = null
+async function fontCss(): Promise<string> {
+  if (fontCssCache) return fontCssCache
+  const dir = path.join(process.cwd(), 'src/assets/fonts')
+  const faces: Array<[string, number, string]> = [
+    ['Fraunces', 600, 'Fraunces-SemiBold.ttf'],
+    ['Fraunces', 700, 'Fraunces-Bold.ttf'],
+    ['Plus Jakarta Sans', 600, 'PlusJakartaSans-SemiBold.ttf'],
+    ['Plus Jakarta Sans', 800, 'PlusJakartaSans-ExtraBold.ttf'],
+  ]
+  const parts: string[] = []
+  for (const [family, weight, file] of faces) {
+    const data = await readFile(path.join(dir, file))
+    parts.push(`@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/ttf;base64,${data.toString('base64')}) format('truetype');}`)
+  }
+  fontCssCache = parts.join('')
+  return fontCssCache
+}
 
 export interface CardPost {
   text: string
@@ -42,7 +63,8 @@ export async function renderInstagramCard(post: CardPost): Promise<Buffer> {
   })
   const fibers = Array.from({ length: 900 }, (_, i) =>
     `<rect x="${(i * 373) % W}" y="${(i * 719) % H}" width="2" height="1" fill="rgba(20,19,17,.07)"/>`).join('')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  const fonts = await fontCss()
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><style>${fonts}</style>
   <rect width="${W}" height="${H}" fill="#E9E6DE"/>${fibers}
   <rect x="86" y="96" width="908" height="1158" fill="rgba(20,19,17,.16)"/>
   <rect x="72" y="80" width="908" height="1158" fill="#FCFBF6" stroke="#141311" stroke-width="2"/>
@@ -54,19 +76,19 @@ export async function renderInstagramCard(post: CardPost): Promise<Buffer> {
   <rect x="490" y="80" width="80" height="1158" fill="url(#crease)"/>
   <path d="M916 80 L980 144 L916 144 Z" fill="#E4E0D2" stroke="rgba(20,19,17,.4)"/>
   <path d="M916 80 L980 80 L980 144 Z" fill="#E9E6DE"/>
-  <text x="140" y="168" font-family="sans-serif" font-size="21" font-weight="700" letter-spacing="4" fill="#4C4A44">${esc(date.toUpperCase())}</text>
-  <text x="526" y="282" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="104" font-weight="700" fill="#141311">Unsaid</text>
+  <text x="140" y="168" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" letter-spacing="4" fill="#4C4A44">${esc(date.toUpperCase())}</text>
+  <text x="526" y="282" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="104" font-weight="700" fill="#141311">Unsaid</text>
   <rect x="140" y="318" width="772" height="6" fill="url(#ig)"/><rect x="140" y="332" width="772" height="2" fill="#141311"/>
-  <text x="140" y="408" font-family="sans-serif" font-size="27" font-weight="800" letter-spacing="5" fill="#141311">${esc(post.category.toUpperCase())}</text>
-  ${lines.map((line, i) => `<text x="140" y="${textY + i * lineH}" font-family="Georgia, 'Times New Roman', serif" font-size="${fontSize}" font-weight="600" fill="#141311">${esc(line)}</text>`).join('')}
-  <text x="140" y="1068" font-family="sans-serif" font-size="27" font-weight="800" letter-spacing="3" fill="#4C4A44">— ${esc(post.alias.toUpperCase())}</text>
-  ${post.campus ? `<text x="140" y="1118" font-family="sans-serif" font-size="25" font-weight="600" fill="#4C4A44">${esc(post.campus.slice(0, 52))}</text>` : ''}
+  <text x="140" y="408" font-family="'Plus Jakarta Sans', sans-serif" font-size="27" font-weight="800" letter-spacing="5" fill="#141311">${esc(post.category.toUpperCase())}</text>
+  ${lines.map((line, i) => `<text x="140" y="${textY + i * lineH}" font-family="Fraunces, Georgia, serif" font-size="${fontSize}" font-weight="600" fill="#141311">${esc(line)}</text>`).join('')}
+  <text x="140" y="1068" font-family="'Plus Jakarta Sans', sans-serif" font-size="27" font-weight="800" letter-spacing="3" fill="#4C4A44">— ${esc(post.alias.toUpperCase())}</text>
+  ${post.campus ? `<text x="140" y="1118" font-family="'Plus Jakarta Sans', sans-serif" font-size="25" font-weight="600" fill="#4C4A44">${esc(post.campus.slice(0, 52))}</text>` : ''}
   <g transform="translate(790 1128) rotate(-4)">
     <rect x="-104" y="-30" width="208" height="54" fill="none" stroke="rgba(166,43,31,.75)" stroke-width="3"/>
-    <text text-anchor="middle" y="10" font-family="sans-serif" font-size="26" font-weight="800" letter-spacing="3" fill="rgba(166,43,31,.85)">UNSAID</text>
+    <text text-anchor="middle" y="10" font-family="'Plus Jakarta Sans', sans-serif" font-size="26" font-weight="800" letter-spacing="3" fill="rgba(166,43,31,.85)">UNSAID</text>
   </g>
   <rect x="140" y="1168" width="772" height="2" fill="#141311"/>
-  <text x="526" y="1214" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="600" fill="#85827A">unsaid-shuangzao.vercel.app</text>
+  <text x="526" y="1214" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="25" font-weight="600" fill="#85827A">unsaid-shuangzao.vercel.app</text>
 </svg>`
   return sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toBuffer()
 }
