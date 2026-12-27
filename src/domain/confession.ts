@@ -23,12 +23,12 @@ export interface Confession {
 
 export const CATEGORIES: Category[] = ['Cinta', 'Sekolah/Kampus', 'Kerja', 'Keluarga', 'Rahasia', 'Lucu']
 export const CARD_COLORS = [
-  { name: 'Putih', value: '#FCFBF6' },
-  { name: 'Kertas', value: '#EFEAD9' },
-  { name: 'Abu muda', value: '#E3E3DF' },
-  { name: 'Abu', value: '#C9C9C4' },
-  { name: 'Grafit', value: '#55554F' },
-  { name: 'Hitam', value: '#141311' },
+  { name: 'Netral', value: '#FFFFFF' },
+  { name: 'Pink', value: '#FDF0F6' },
+  { name: 'Oranye', value: '#FFF4E8' },
+  { name: 'Ungu', value: '#F3EFFC' },
+  { name: 'Biru', value: '#EDF2FB' },
+  { name: 'Hijau', value: '#EAF6EF' },
 ]
 export const MAX_CONFESSION_LENGTH = 500
 
