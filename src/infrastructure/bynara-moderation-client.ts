@@ -29,7 +29,8 @@ export class BynaraModerationClient implements ModerationPort {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
         body: JSON.stringify({
           model: process.env.NARAROUTER_MODEL || 'mistral-medium-3-5',
-          temperature: 0,
+          max_tokens: 512,
+          reasoning_effort: 'none',
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
             { role: 'user', content: `Kategori: ${category}\nTeks: ${text}` },
@@ -37,7 +38,11 @@ export class BynaraModerationClient implements ModerationPort {
         }),
         signal: AbortSignal.timeout(15000),
       })
-      if (!res.ok) return { decision: 'tahan', reason: 'Moderasi AI gagal, masuk antrean tinjau.', source: 'lokal' }
+      if (!res.ok) {
+        const errBody = (await res.text().catch(() => '')).slice(0, 500)
+        console.error(`[moderasi-bynara] status=${res.status} model=${process.env.NARAROUTER_MODEL || 'mistral-medium-3-5'} body=${errBody}`)
+        return { decision: 'tahan', reason: 'Moderasi AI gagal, masuk antrean tinjau.', source: 'lokal' }
+      }
       const data = await res.json()
       const content = String(data?.choices?.[0]?.message?.content || '')
       const match = content.match(/\{[\s\S]*\}/)
