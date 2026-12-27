@@ -203,12 +203,12 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
   .featured & { color: rgba(255,255,255,.65); mix-blend-mode: normal; opacity: .8; }`
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
-const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 6px; min-height: 36px; min-width: 0;
-  &.me-meta { flex-wrap: nowrap; gap: 6px; }
-  &.me-meta > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+const CardMeta = styled.div`display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; margin-bottom: 6px; min-height: 36px; min-width: 0;
+  &.featured-meta { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  &.me-meta { gap: 6px; }
   &.me-meta .cat-label { margin-left: 0; }
   @media (max-width: 360px) { &.me-meta { gap: 5px; } &.me-meta small { display: none; } }`
-const Avatar = styled.span`position: absolute; left: -56px; top: 0; flex: 0 0 36px; flex-shrink: 0; min-width: 36px; width: 36px; height: 36px;
+const Avatar = styled.span`position: absolute; left: -56px; top: 0; display: block; flex: none; flex-shrink: 0; width: 36px; height: 36px; min-width: 36px; max-width: 36px; min-height: 36px; max-height: 36px; aspect-ratio: 1 / 1;
   border-radius: 50%; overflow: hidden; background: ${token.neutralSoft}; line-height: 0;
   svg { display: block; width: 100%; height: 100%; }`
 /* Avatar inisial nama: lingkaran bersih, warna tenang deterministik dari
@@ -228,7 +228,7 @@ function InitialAvatar({ name, size = 36, square = false }: { name: string; size
   const clean = (name || 'Anonim').trim() || 'Anonim'
   return (
     <span aria-hidden="true" style={{
-      flex: 'none', flexShrink: 0, minWidth: size, width: size, height: size, borderRadius: square ? Math.round(size * 0.3) : '50%',
+      flex: 'none', flexShrink: 0, flexGrow: 0, minWidth: size, maxWidth: size, width: size, height: size, minHeight: size, maxHeight: size, aspectRatio: '1 / 1', boxSizing: 'border-box', borderRadius: square ? Math.round(size * 0.3) : '50%',
       background: avatarColor(clean), color: '#FFFFFF', display: 'inline-flex',
       alignItems: 'center', justifyContent: 'center', fontWeight: 700,
       fontSize: Math.round(size * (initialsOf(clean).length > 1 ? 0.36 : 0.44)),
@@ -245,7 +245,7 @@ function UserAvatar({ seed, size = 36 }: { seed: string; size?: number }) {
     </Avatar>
   )
 }
-const InlineAvatar = styled.span`flex: 0 0 32px; flex-shrink: 0; min-width: 32px; width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+const InlineAvatar = styled.span`flex: none; flex-shrink: 0; min-width: 32px; max-width: 32px; width: 32px; height: 32px; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden;
   background: ${token.neutralSoft}; line-height: 0; display: inline-flex;
   svg { display: block; width: 100%; height: 100%; }`
 function CommentAvatar({ seed }: { seed: string }) {
@@ -255,7 +255,7 @@ function CommentAvatar({ seed }: { seed: string }) {
     </InlineAvatar>
   )
 }
-const Who = styled.span`flex: 1 1 auto; display: flex; align-items: baseline; gap: 7px; min-width: 0; line-height: 1.3;
+const Who = styled.span`display: flex; align-items: baseline; justify-content: flex-start; flex-wrap: nowrap; gap: 7px; min-width: 0; overflow: hidden; line-height: 1.3;
   strong { flex: 0 1 auto; min-width: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   small { flex: 0 1 auto; min-width: 0; font-size: 14px; color: ${token.inkFaint}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`
 /* Label kategori gaya Threads: teks abu ringkas berikon kecil, sejajar kolom
@@ -601,10 +601,10 @@ const ExploreText = styled.p`margin: 18px 0 0; flex: 1; display: flex; align-ite
   font-size: clamp(21px, 5.8vw, 26px);
   font-weight: 600; line-height: 1.5; letter-spacing: -.01em; overflow-wrap: anywhere;`
 const ExploreFoot = styled.div`[data-avatar] { position: static; } margin-top: 22px; padding-top: 16px; border-top: 1px solid ${token.line};
-  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0;
-  > span { flex: 1; min-width: 0; }
-  strong { display: block; font-size: 14px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  small { font-size: 12.5px; color: ${token.inkFaint}; font-weight: 600; }`
+  display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0;
+  .explore-who { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 7px; min-width: 0; overflow: hidden; }
+  strong { flex: 0 1 auto; min-width: 0; font-size: 14px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  small { flex: 0 1 auto; min-width: 0; font-size: 12.5px; color: ${token.inkFaint}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`
 const ExploreActions = styled.div`display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: stretch;
   > button { min-height: 50px; }
   @media (max-width: 420px) { grid-template-columns: 1fr 1fr; > button:first-child { grid-column: 1 / -1; } }`
@@ -616,7 +616,7 @@ const ProfileHead = styled.div`display: flex; align-items: flex-start; justify-c
   .bio { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: ${token.ink}; max-width: 420px; }
   .stats { margin: 10px 0 0; font-size: 13.5px; color: ${token.inkFaint}; }
   .stats strong { color: ${token.ink}; font-weight: 700; }`
-const ProfileAvatar = styled.span`flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+const ProfileAvatar = styled.span`flex: none; flex-shrink: 0; width: 64px; height: 64px; min-width: 64px; max-width: 64px; aspect-ratio: 1 / 1; display: block; border-radius: 50%; overflow: hidden;
   background: ${token.neutralSoft}; line-height: 0;
   svg { display: block; width: 100%; height: 100%; }`
 const ProfileActions = styled.div`display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 16px 0 4px;
@@ -1348,7 +1348,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
                   <ExploreText>{explore.text}</ExploreText>
                   <ExploreFoot>
                     <UserAvatar seed={`${explore.alias}-${explore.ownerId || explore.id}`} />
-                    <span><strong>{explore.alias}</strong><br />
+                    <span className="explore-who"><strong title={explore.alias}>{explore.alias}</strong>
                       <small title={fullTime(explore.at)}>{compactTime(explore.at)}{explore.campus ? ` · ${explore.campus}` : ''}</small></span>
                   </ExploreFoot>
                   <ExploreReactions key={explore.id} item={explore} reactedKeys={board.reacted[explore.id] || []} onReact={board.react} />
@@ -1629,7 +1629,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
       transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : Math.min(index % 6, 5) * 0.045, ease: [0.22, 0.68, 0.26, 1] }}>
     <Card className={variant} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: theme.bg, ['--cat-ink' as string]: theme.ink, ['--cat-bar' as string]: theme.bar, ['--orb-x' as string]: `${72 + (seed % 24)}%`, ['--accent-w' as string]: `${18 + (seed % 46)}%` }}>
       {!defaultOpen && featuredLabel(item) && <FeaturedBadge title={item.aiScore !== undefined ? `Skor AI ${item.aiScore}/100` : 'Dari reaksi pembaca'}><Flame size={12} /> {featuredLabel(item)}</FeaturedBadge>}
-      <CardMeta>
+      <CardMeta className={variant === 'featured' ? 'featured-meta' : undefined}>
         <UserAvatar seed={`${item.alias}-${item.ownerId || item.id}`} />
         <Who><strong title={item.alias}>{item.alias}</strong><small title={fullTime(item.at)}>{compactTime(item.at)}</small></Who>
         <CategoryPill category={item.category} />
