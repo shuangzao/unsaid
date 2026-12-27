@@ -77,3 +77,31 @@ Emoji SVG: Twemoji (https://github.com/jdecked/twemoji), lisensi CC BY 4.0.
   server renders a 1080x1350 JPEG card at `/api/posts/[id]/card` and
   publishes via Graph API container + publish. Instagram mentions are
   stored separately and included in the caption.
+
+## Instagram posting (@unsaid.official.menfess)
+
+- Only confessions that passed moderation (`lolos`) and belong to the
+  requesting device can be posted, from `/me` via
+  `POST /api/posts/[id]/instagram`.
+- The server renders the confession as a JPEG card, creates a Graph API
+  media container, waits for it to finish processing, then publishes.
+  The published media id is stored (`ig_media_id`) so the same confession
+  is never posted twice.
+- Caption: confession text, alias/campus, Instagram mentions collected in
+  the editor (`@username`), a link-in-bio call to action, and hashtags.
+- Credentials live only in Vercel Production env
+  (`INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`). After changing them,
+  a new production deployment is required before the running app sees the
+  new values; pushing to `main` triggers that deployment automatically.
+
+## Strict moderation policy
+
+Confessions and comments are judged before they appear, by the Bynara AI
+moderator plus local rules. Rejected: hate speech based on ethnicity,
+religion, race, or identity; threats of violence; targeted harassment;
+doxxing; defamation naming a person; sexual content involving minors;
+encouragement of self-harm; fraud; spam; and incitement to crime.
+Anything doubtful is held in queue: it does not appear on the board and
+is never posted to Instagram. Rejection reasons are shown to the owner
+in `/me`, the legal basis is written in `/rules`, and a card reported by
+three different devices is hidden automatically.
