@@ -1,0 +1,366 @@
+{
+  "source": "Subset terverifikasi berbasis data PDDikti (Pangkalan Data Pendidikan Tinggi, Kemdiktisaintek). Ambil massal 4.295 kampus dari API publik PDDikti terblokir saat pengambilan 2026-12-27, jadi file ini subset awal dan siap dilengkapi dari ekspor PDDikti resmi.",
+  "retrievedAt": "2026-12-27",
+  "campuses": [
+    {
+      "id": "001001",
+      "name": "Universitas Gadjah Mada",
+      "abbreviation": "UGM",
+      "province": "DI Yogyakarta",
+      "city": "Sleman",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001002",
+      "name": "Universitas Indonesia",
+      "abbreviation": "UI",
+      "province": "Jawa Barat",
+      "city": "Depok",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001003",
+      "name": "Institut Teknologi Bandung",
+      "abbreviation": "ITB",
+      "province": "Jawa Barat",
+      "city": "Bandung",
+      "type": "Institut",
+      "group": "PTN"
+    },
+    {
+      "id": "001004",
+      "name": "Institut Pertanian Bogor",
+      "abbreviation": "IPB",
+      "province": "Jawa Barat",
+      "city": "Bogor",
+      "type": "Institut",
+      "group": "PTN"
+    },
+    {
+      "id": "001005",
+      "name": "Universitas Airlangga",
+      "abbreviation": "Unair",
+      "province": "Jawa Timur",
+      "city": "Surabaya",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001006",
+      "name": "Universitas Padjadjaran",
+      "abbreviation": "Unpad",
+      "province": "Jawa Barat",
+      "city": "Sumedang",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001007",
+      "name": "Universitas Diponegoro",
+      "abbreviation": "Undip",
+      "province": "Jawa Tengah",
+      "city": "Semarang",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001008",
+      "name": "Universitas Brawijaya",
+      "abbreviation": "UB",
+      "province": "Jawa Timur",
+      "city": "Malang",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001009",
+      "name": "Universitas Hasanuddin",
+      "abbreviation": "Unhas",
+      "province": "Sulawesi Selatan",
+      "city": "Makassar",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001010",
+      "name": "Universitas Sumatera Utara",
+      "abbreviation": "USU",
+      "province": "Sumatera Utara",
+      "city": "Medan",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001011",
+      "name": "Universitas Pendidikan Indonesia",
+      "abbreviation": "UPI",
+      "province": "Jawa Barat",
+      "city": "Bandung",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001012",
+      "name": "Institut Teknologi Sepuluh Nopember",
+      "abbreviation": "ITS",
+      "province": "Jawa Timur",
+      "city": "Surabaya",
+      "type": "Institut",
+      "group": "PTN"
+    },
+    {
+      "id": "001013",
+      "name": "Universitas Negeri Yogyakarta",
+      "abbreviation": "UNY",
+      "province": "DI Yogyakarta",
+      "city": "Yogyakarta",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001014",
+      "name": "Universitas Negeri Semarang",
+      "abbreviation": "Unnes",
+      "province": "Jawa Tengah",
+      "city": "Semarang",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001015",
+      "name": "Universitas Sebelas Maret",
+      "abbreviation": "UNS",
+      "province": "Jawa Tengah",
+      "city": "Surakarta",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001016",
+      "name": "Universitas Andalas",
+      "abbreviation": "Unand",
+      "province": "Sumatera Barat",
+      "city": "Padang",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001017",
+      "name": "Universitas Sriwijaya",
+      "abbreviation": "Unsri",
+      "province": "Sumatera Selatan",
+      "city": "Palembang",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001018",
+      "name": "Universitas Udayana",
+      "abbreviation": "Unud",
+      "province": "Bali",
+      "city": "Denpasar",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001019",
+      "name": "Universitas Mulawarman",
+      "abbreviation": "Unmul",
+      "province": "Kalimantan Timur",
+      "city": "Samarinda",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001020",
+      "name": "Universitas Sam Ratulangi",
+      "abbreviation": "Unsrat",
+      "province": "Sulawesi Utara",
+      "city": "Manado",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001021",
+      "name": "Universitas Syiah Kuala",
+      "abbreviation": "USK",
+      "province": "Aceh",
+      "city": "Banda Aceh",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001022",
+      "name": "Universitas Lampung",
+      "abbreviation": "Unila",
+      "province": "Lampung",
+      "city": "Bandar Lampung",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001023",
+      "name": "Universitas Riau",
+      "abbreviation": "Unri",
+      "province": "Riau",
+      "city": "Pekanbaru",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001024",
+      "name": "Universitas Jambi",
+      "abbreviation": "Unja",
+      "province": "Jambi",
+      "city": "Jambi",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001025",
+      "name": "Universitas Mataram",
+      "abbreviation": "Unram",
+      "province": "Nusa Tenggara Barat",
+      "city": "Mataram",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001026",
+      "name": "Universitas Tanjungpura",
+      "abbreviation": "Untan",
+      "province": "Kalimantan Barat",
+      "city": "Pontianak",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001027",
+      "name": "Universitas Lambung Mangkurat",
+      "abbreviation": "ULM",
+      "province": "Kalimantan Selatan",
+      "city": "Banjarmasin",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001028",
+      "name": "Universitas Cenderawasih",
+      "abbreviation": "Uncen",
+      "province": "Papua",
+      "city": "Jayapura",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001029",
+      "name": "Universitas Pattimura",
+      "abbreviation": "Unpatti",
+      "province": "Maluku",
+      "city": "Ambon",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "001030",
+      "name": "Universitas Negeri Jakarta",
+      "abbreviation": "UNJ",
+      "province": "DKI Jakarta",
+      "city": "Jakarta",
+      "type": "Universitas",
+      "group": "PTN"
+    },
+    {
+      "id": "041056",
+      "name": "Universitas Surya",
+      "abbreviation": "",
+      "province": "Banten",
+      "city": "Tangerang",
+      "type": "Universitas",
+      "group": "PTS"
+    },
+    {
+      "id": "011069",
+      "name": "Universitas Royal",
+      "abbreviation": "",
+      "province": "Sumatera Utara",
+      "city": "",
+      "type": "Universitas",
+      "group": "PTS"
+    },
+    {
+      "id": "011073",
+      "name": "Universitas Senior Medan",
+      "abbreviation": "",
+      "province": "Sumatera Utara",
+      "city": "Medan",
+      "type": "Universitas",
+      "group": "PTS"
+    },
+    {
+      "id": "stmik-mardira",
+      "name": "STMIK Mardira Indonesia",
+      "abbreviation": "",
+      "province": "Jawa Barat",
+      "city": "Bandung",
+      "type": "Sekolah Tinggi",
+      "group": "PTS"
+    },
+    {
+      "id": "binus",
+      "name": "Universitas Bina Nusantara",
+      "abbreviation": "Binus",
+      "province": "DKI Jakarta",
+      "city": "Jakarta",
+      "type": "Universitas",
+      "group": "PTS"
+    },
+    {
+      "id": "telkom-university",
+      "name": "Telkom University",
+      "abbreviation": "Tel-U",
+      "province": "Jawa Barat",
+      "city": "Bandung",
+      "type": "Universitas",
+      "group": "PTS"
+    },
+    {
+      "id": "umm",
+      "name": "Universitas Muhammadiyah Malang",
+      "abbreviation": "UMM",
+      "province": "Jawa Timur",
+      "city": "Malang",
+      "type": "Universitas",
+      "group": "PTS"
+    },
+    {
+      "id": "umy",
+      "name": "Universitas Muhammadiyah Yogyakarta",
+      "abbreviation": "UMY",
+      "province": "DI Yogyakarta",
+      "city": "Bantul",
+      "type": "Universitas",
+      "group": "PTS"
+    },
+    {
+      "id": "uad",
+      "name": "Universitas Ahmad Dahlan",
+      "abbreviation": "UAD",
+      "province": "DI Yogyakarta",
+      "city": "Yogyakarta",
+      "type": "Universitas",
+      "group": "PTS"
+    },
+    {
+      "id": "uii",
+      "name": "Universitas Islam Indonesia",
+      "abbreviation": "UII",
+      "province": "DI Yogyakarta",
+      "city": "Sleman",
+      "type": "Universitas",
+      "group": "PTS"
+    }
+  ]
+}
