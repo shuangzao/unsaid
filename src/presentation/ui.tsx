@@ -87,10 +87,11 @@ export const FieldLabel = styled(AriaLabel)`
   font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: ${token.inkSoft};
 `
 const inputCss = `
-  width: 100%; border: 1px solid ${token.line}; border-radius: 14px;
-  padding: 12px 14px; font: inherit; font-size: 15px; background: ${token.surface}; color: ${token.ink};
-  outline: none;
-  &[data-focused] { border-color: ${token.accent}; box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
+  width: 100%; border: 1px solid transparent; border-radius: 14px;
+  padding: 12px 14px; font: inherit; font-size: 15px; background: ${token.neutralSoft}; color: ${token.ink};
+  outline: none; -webkit-tap-highlight-color: transparent;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  &[data-focused] { border-color: ${token.lineStrong}; background: ${token.surfaceRaised}; box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
   &::placeholder { color: ${token.inkFaint}; }
 `
 export const TextInput = styled(AriaInput)`${inputCss}`
@@ -100,15 +101,20 @@ export const TextAreaInput = styled(AriaTextArea)`
 `
 export const SearchBox = styled(AriaSearchField)`
   flex: 1; display: flex; align-items: center; gap: 9px;
-  border: 1px solid ${token.line}; border-radius: 999px; padding: 0 16px; box-shadow: 0 1px 2px rgba(16,24,40,.04);
-  background: ${token.neutralSoft}; border-color: transparent; color: ${token.inkFaint}; min-height: 46px;
-  &[data-focused] { border-color: ${token.accent}; box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
-  input {
-    flex: 1; border: 0; outline: 0; background: transparent; font: inherit;
+  border: 1px solid transparent; border-radius: 999px; padding: 0 16px;
+  background: ${token.neutralSoft}; color: ${token.inkFaint}; min-height: 46px;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  &[data-focused] { border-color: ${token.lineStrong}; background: ${token.surfaceRaised}; box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
+  /* Input di dalam pill: tanpa kotak/border sendiri, satu pill bersih. */
+  && input {
+    flex: 1; border: 0 !important; outline: 0 !important; background: transparent !important;
+    box-shadow: none !important; border-radius: 0; font: inherit;
     font-size: 15px; color: ${token.ink}; min-width: 0; padding: 12px 0;
+    -webkit-tap-highlight-color: transparent;
     &::placeholder { color: ${token.inkFaint}; }
     &::-webkit-search-cancel-button { display: none; }
   }
+  > svg { flex: none; }
 `
 
 import {

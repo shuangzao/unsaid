@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import styled from '@emotion/styled'
 import {
@@ -21,7 +22,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { id as localeId } from 'date-fns/locale'
 import { useCopyToClipboard, useIntersection, useLocalStorage } from 'react-use'
 import {
-  CATEGORIES, CARD_COLORS, MAX_CONFESSION_LENGTH, isValidInstagramUsername,
+  CATEGORIES, CARD_COLORS, MAX_CONFESSION_LENGTH,
   type Category, type Confession, type ReactionKey,
 } from '../../domain/confession'
 import { motion, useReducedMotion } from 'motion/react'
@@ -29,6 +30,10 @@ import { claimWithCode } from '../../infrastructure/device-identity'
 import { useBoard } from '../hooks/use-board'
 import type { ShareFormat } from '../share-image'
 const loadShareImage = () => import('../share-image').then((m) => m.renderShareImage)
+const ConfessionEditor = dynamic(() => import('./ConfessionEditor'), {
+  ssr: false,
+  loading: () => <div aria-label="Memuat editor" role="status" style={{ minHeight: 118, borderRadius: 14, background: '#1E1E1E' }} />,
+})
 import {
   token, shadowCard, shadowPop, instagramGradient, PrimaryButton, GhostButton, QuietButton, IconButton, Chip,
   Field, FieldLabel, TextInput, TextAreaInput, SearchBox, FilterSheetPill, FilterPill,
@@ -269,9 +274,11 @@ function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }
   )
 }
 const TokenChip = styled(Button)`
-  border: 0; background: none; color: ${token.ink}; font: inherit; font-weight: 750;
-  border-radius: 6px; padding: 0 2px; cursor: pointer;
-  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); }
+  border: 0; background: transparent; color: #0095F6; font: inherit; font-weight: 600;
+  border-radius: 6px; padding: 0 1px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  &[data-hovered] { text-decoration: underline; }
+  &[data-pressed] { opacity: .65; }
+  &[data-focus-visible] { outline: 2px solid rgba(0,149,246,.55); outline-offset: 1px; }
 `
 const Comments = styled.div`margin-top: 10px; display: flex; flex-direction: column;`
 const CommentBox = styled.div`
@@ -607,6 +614,25 @@ const FetchBar = styled.div`height: 2px; margin: 0 -16px 8px; overflow: hidden; 
 const SpinIcon = styled(LoaderCircle)`animation: unsaid-spin .8s linear infinite;
   @keyframes unsaid-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { animation: none; }`
+const TopLoadingBar = styled.div`position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 70;
+  background: transparent; overflow: hidden; pointer-events: none;
+  &::after { content: ''; display: block; height: 100%; width: 40%; border-radius: 999px;
+    background: ${token.ink}; animation: unsaid-topbar-slide 1.05s cubic-bezier(.45,.05,.55,.95) infinite; }
+  @keyframes unsaid-topbar-slide {
+    0% { transform: translateX(-110%); } 55% { transform: translateX(160%); } 100% { transform: translateX(280%); }
+  }
+  @media (prefers-reduced-motion: reduce) { &::after { animation: none; width: 100%; } }`
+/** Indikator loading atas tipis saat pindah halaman / memuat data. */
+function RouteLoadingBar({ fetching, pathname }: { fetching: boolean; pathname: string }) {
+  const [routeLoading, setRouteLoading] = useState(true)
+  useEffect(() => {
+    setRouteLoading(true)
+    const timer = setTimeout(() => setRouteLoading(false), 650)
+    return () => clearTimeout(timer)
+  }, [pathname])
+  if (!fetching && !routeLoading) return null
+  return <TopLoadingBar role="progressbar" aria-label="Memuat" />
+}
 function FeedSkeleton({ label, rows = 4 }: { label: string; rows?: number }) {
   const widths = [['34%', '92%', '74%'], ['28%', '84%', '58%'], ['38%', '95%', '80%', '46%'], ['30%', '88%', '66%']]
   return (
@@ -734,43 +760,6 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
     defaultValues: { text: '', category: 'Rahasia', color: CARD_COLORS[0].value, alias: '', campus: '', instagramMentions: [] },
   })
   const watched = form.watch()
-  const [suggestions, setSuggestions] = useState<{ value: string; label: string; detail: string; kind: string }[]>([])
-  useEffect(() => {
-    const match = watched.text.match(/([@#])([A-Za-z0-9_.]{0,30})$/)
-    if (!match) { setSuggestions([]); return }
-    const kind = match[1] === '@' ? 'mention' : 'hashtag'
-    const local = kind === 'hashtag'
-      ? [...new Set(board.items.flatMap((i) => [...i.text.matchAll(/#([A-Za-z0-9_]{2,30})/g)].map((m) => m[1].toLowerCase())))]
-          .filter((t) => t.startsWith(match[2].toLowerCase())).slice(0, 5)
-          .map((t) => ({ value: t, label: `#${t}`, detail: 'hashtag populer', kind }))
-      : [...new Set(board.items.map((i) => i.alias).filter((a) => a !== 'Anonim'))]
-          .filter((a) => a.toLowerCase().startsWith(match[2].toLowerCase())).slice(0, 5)
-          .map((a) => ({ value: a.replace(/\s+/g, '_'), label: `@${a.replace(/\s+/g, '_')}`, detail: 'nama samaran', kind }))
-    const manual = kind === 'mention' && isValidInstagramUsername(match[2])
-      ? [{ value: match[2], label: `@${match[2]}`, detail: 'Mention Instagram', kind: 'instagram' }] : []
-    setSuggestions([...local, ...manual])
-    fetch(`/api/suggest?type=${kind}&q=${encodeURIComponent(match[2])}`).then((r) => r.json())
-      .then((d) => { if (d.suggestions?.length) setSuggestions([...d.suggestions.map((x: any) => ({ ...x, kind })), ...manual]) }).catch(() => {})
-    if (kind === 'mention') {
-      fetch(`/api/suggest?type=instagram&q=${encodeURIComponent(match[2])}`).then((r) => r.json())
-        .then((d) => {
-          if (d.suggestions?.length) setSuggestions((prev) => [
-            ...prev.filter((x) => x.kind !== 'instagram'),
-            ...d.suggestions.map((x: any) => ({ ...x, kind: 'instagram' })),
-          ])
-        }).catch(() => {})
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watched.text])
-  const applySuggestion = (value: string, kind: string) => {
-    const prefix = kind === 'hashtag' ? '#' : '@'
-    form.setValue('text', watched.text.replace(/([@#])([A-Za-z0-9_.]{0,30})$/, `${prefix}${value} `))
-    if (kind === 'instagram') {
-      const current = form.getValues('instagramMentions') || []
-      if (!current.includes(value.toLowerCase())) form.setValue('instagramMentions', [...current, value.toLowerCase()].slice(0, 5))
-    }
-    setSuggestions([])
-  }
   useEffect(() => {
     if (savedDraft) form.setValue('text', savedDraft)
     if (savedAlias) form.setValue('alias', savedAlias)
@@ -848,27 +837,23 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
     </InlineAvatar>
     <div style={{ flex: 1, minWidth: 0 }}>
       <small>{watched.alias.trim() || 'Anonim'} · {watched.category}</small>
-      <p>{watched.text.trim() || 'Pengakuanmu akan tampil seperti ini…'}</p>
+      <p>{watched.text.trim() ? <RichText text={watched.text.trim()} /> : 'Pengakuanmu akan tampil seperti ini…'}</p>
     </div>
   </div>
 </Preview>
 <form onSubmit={form.handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
   <Field>
     <FieldLabel>Pengakuan</FieldLabel>
-    <TextAreaInput value={watched.text} maxLength={MAX_CONFESSION_LENGTH}
-      onChange={(e) => form.setValue('text', e.target.value)}
-      placeholder="Tulis pengakuanmu… sebut @nama_samaran atau #topik bila perlu." />
+    <ConfessionEditor value={watched.text}
+      placeholder="Tulis pengakuanmu… sebut @username atau #topik bila perlu."
+      onChange={(text, instagramMentions) => {
+        form.setValue('text', text)
+        form.setValue('instagramMentions', instagramMentions)
+      }} />
   </Field>
-  <Note style={{ textAlign: 'right' }}>{watched.text.length}/{MAX_CONFESSION_LENGTH} · ketik @ untuk mention, # untuk hashtag</Note>
-  {suggestions.length > 0 && (
-    <SuggestList>
-      {suggestions.map((sg) => (
-        <SuggestItem key={sg.label} onPress={() => applySuggestion(sg.value, sg.kind)}>
-          <strong>{sg.label}</strong><small>{sg.detail}</small>
-        </SuggestItem>
-      ))}
-    </SuggestList>
-  )}
+  <Note style={{ textAlign: 'right', color: watched.text.length > MAX_CONFESSION_LENGTH ? token.danger : undefined }}>
+    {watched.text.length}/{MAX_CONFESSION_LENGTH} · ketik @ untuk mention Instagram/nama samaran, # untuk hashtag
+  </Note>
   {(watched.instagramMentions || []).length > 0 && (
     <div>
       <FieldLabel>Mention Instagram</FieldLabel>
@@ -936,7 +921,8 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   )
 
   return (
-    <App data-unsaid-version="threads-fullbleed-2">
+    <App data-unsaid-version="threads-fullbleed-4">
+      <RouteLoadingBar fetching={board.fetching} pathname={pathname} />
       {view !== 'explore' && view !== 'detail' && <TopBar><Wrap>
         <MastRow>
           <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}><Brand><i>U</i>Unsaid</Brand></Link>
@@ -944,8 +930,8 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
         </MastRow>
       </Wrap></TopBar>}
 
-      <motion.div key={pathname} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}>
+      <motion.div key={pathname} initial={reduceMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 0.68, 0.26, 1] }}>
       {(view === 'board' || view === 'campus-detail') && (<>
         {view === 'board' && <Wrap><Hero>
           <HeroGrid>
@@ -996,7 +982,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
           <Toolbar>
             <SearchBox aria-label="Cari pengakuan" value={ui.query} onChange={ui.setQuery}>
               <Search size={17} />
-              <TextInput placeholder="Cari pengakuan, nama samaran, kategori…" />
+              <TextInput placeholder="Cari pengakuan…" />
               {ui.query && <IconButton aria-label="Hapus pencarian" onPress={() => ui.setQuery('')}><X size={15} /></IconButton>}
             </SearchBox>
           </Toolbar>
@@ -1306,7 +1292,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
         <Row style={{ marginBottom: 12, gap: 8 }}>
           {(item.instagramMentions || []).map((username) => (
             <a key={username} href={`https://www.instagram.com/${username}/`} target="_blank" rel="noreferrer"
-              style={{ fontSize: 13, fontWeight: 700, color: 'inherit' }}>IG @{username}</a>
+              style={{ fontSize: 13, fontWeight: 600, color: '#0095F6', textDecoration: 'none' }}>IG @{username}</a>
           ))}
         </Row>
       )}
@@ -1554,7 +1540,7 @@ function CampusesPage({ items, onPick }: { items: Confession[]; onPick: (k: { id
       <Sub>Pilih kampus untuk melihat pengakuan dari kampus itu. Data kampus berbasis PDDikti.</Sub>
       <SearchBox aria-label="Cari kampus" value={q} onChange={setQ}>
         <Search size={17} />
-        <TextInput placeholder="Cari kampus, kota, provinsi…" />
+        <TextInput placeholder="Cari kampus…" />
         {q && <IconButton aria-label="Hapus pencarian" onPress={() => setQ('')}><X size={15} /></IconButton>}
       </SearchBox>
       {loading ? <FeedSkeleton label="Memuat daftar kampus" rows={5} /> : (
