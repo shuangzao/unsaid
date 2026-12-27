@@ -33,6 +33,7 @@ export async function submitConfession(
     { ...input, text, alias: input.alias.trim().slice(0, 24) || 'Anonim' },
     verdict.decision,
     verdict.reason,
+    { score: verdict.aiScore, label: verdict.aiLabel },
   )
   return verdict.decision === 'tahan'
     ? { kind: 'held', reason: verdict.reason }
