@@ -1,17 +1,21 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import styled from '@emotion/styled'
 import {
-  Bell, ChevronDown, Clock3, Flame, Flag, GraduationCap, Home, Info, MessageCircle, PenLine, Pin, ScrollText, Trash2, UserRound,
-  Search, Send, Share2, ShieldCheck, TrendingUp, X,
+  Button, Dialog, Heading, Modal, ModalOverlay,
+  ToggleButton, ToggleButtonGroup,
+} from 'react-aria-components'
+import {
+  Bell, ChevronDown, Clock3, Flag, GraduationCap, HandHeart, Heart, Home, Laugh,
+  MessageCircle, PenLine, ScrollText, Search, Send, Share2, Shuffle, Trash2, TrendingUp, UserRound, X,
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { formatDistanceToNow } from 'date-fns'
 import { id as localeId } from 'date-fns/locale'
-import { useCopyToClipboard, useIntersection, useLocalStorage, useMedia } from 'react-use'
+import { useCopyToClipboard, useIntersection, useLocalStorage } from 'react-use'
 import {
   CATEGORIES, CARD_COLORS, MAX_CONFESSION_LENGTH,
   type Category, type Confession, type ReactionKey,
@@ -19,24 +23,199 @@ import {
 import { enableNotifications, firebaseConfigured } from '../../infrastructure/firebase-notifications'
 import { claimWithCode } from '../../infrastructure/device-identity'
 import { useBoard } from '../hooks/use-board'
-import { CATEGORY_EMOJI, REACTION_EMOJI, renderShareImage, type ShareFormat } from '../share-image'
+import { renderShareImage, type ShareFormat } from '../share-image'
+import {
+  token, PrimaryButton, GhostButton, QuietButton, IconButton, Chip,
+  Field, FieldLabel, TextInput, TextAreaInput, SearchBox, FilterSelect,
+} from '../ui'
 
-const REACTIONS: { key: ReactionKey; label: string; emoji: string }[] = [
-  { key: 'hati', label: 'Hati', emoji: REACTION_EMOJI.hati },
-  { key: 'peluk', label: 'Peluk', emoji: REACTION_EMOJI.peluk },
-  { key: 'tertawa', label: 'Tertawa', emoji: REACTION_EMOJI.tertawa },
+const REACTIONS: { key: ReactionKey; label: string; Icon: typeof Heart }[] = [
+  { key: 'hati', label: 'Hati', Icon: Heart },
+  { key: 'peluk', label: 'Peluk', Icon: HandHeart },
+  { key: 'tertawa', label: 'Tertawa', Icon: Laugh },
 ]
-const SparklesIcon = () => <Emoji src="/emoji/2728.svg" size={16} />
+
+/* ---------- Emotion layout ---------- */
+const App = styled.div`min-height: 100dvh; background: ${token.paper}; color: ${token.ink};`
+const Wrap = styled.div`max-width: 1040px; margin: 0 auto; padding: 0 20px;`
+const TopBar = styled.header`
+  border-bottom: 1px solid ${token.line};
+  > div { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; padding-bottom: 16px; }
+`
+const Brand = styled.span`font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 700; letter-spacing: -.01em;`
+const Hero = styled.section`padding: 56px 0 44px; border-bottom: 1px solid ${token.line};`
+const Eyebrow = styled.p`margin: 0 0 14px; font-size: 12px; font-weight: 800; letter-spacing: .18em; color: ${token.accent};`
+const H1 = styled.h1`
+  font-family: var(--font-display), Georgia, serif; font-weight: 600; letter-spacing: -.015em;
+  font-size: clamp(38px, 9vw, 62px); line-height: 1.08; margin: 0 0 18px; max-width: 640px;
+`
+const Lead = styled.p`margin: 0 0 28px; font-size: 16.5px; line-height: 1.7; color: ${token.inkSoft}; max-width: 540px;`
+const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
+const Stats = styled.p`margin: 28px 0 0; font-size: 13.5px; color: ${token.inkFaint};
+  strong { color: ${token.ink}; } span + span::before { content: ' · '; }`
+const Main = styled.main`padding: 40px 0 150px;`
+const H2 = styled.h2`font-family: var(--font-display), Georgia, serif; font-weight: 600; font-size: 32px; margin: 0 0 6px;`
+const Sub = styled.p`margin: 0 0 26px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
+const Toolbar = styled.div`display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;
+  @media (min-width: 720px) { flex-direction: row; align-items: center; }`
+const FilterBar = styled.div`
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+  padding: 16px; background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 14px;
+  @media (min-width: 720px) { grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end; }
+  > :last-child { grid-column: span 2; }
+  @media (min-width: 720px) { > :last-child { grid-column: auto; } }
+`
+const Segmented = styled(ToggleButtonGroup)`
+  display: flex; border: 1px solid ${token.lineStrong}; border-radius: 10px; padding: 3px; background: ${token.surface};
+  button {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 0; background: transparent; border-radius: 7px; padding: 8px 13px; min-height: 38px;
+    font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft}; cursor: pointer; white-space: nowrap;
+  }
+  button[data-selected] { background: ${token.ink}; color: ${token.paper}; }
+  button[data-focus-visible] { outline: 3px solid rgba(184,74,43,.35); outline-offset: 1px; }
+`
+const ChipRow = styled(ToggleButtonGroup)`display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;`
+const Masonry = styled.div`columns: 1; column-gap: 20px; margin-top: 10px;
+  @media (min-width: 620px) { columns: 2; } @media (min-width: 980px) { columns: 3; }`
+const Card = styled.article`
+  break-inside: avoid; margin: 0 0 20px; background: ${token.surface};
+  border: 1px solid ${token.line}; border-top: 4px solid var(--card-color, ${token.lineStrong});
+  border-radius: 14px; padding: 20px 20px 14px;
+`
+const CardMeta = styled.div`display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px;`
+const CategoryLabel = styled.span`font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: ${token.accent};`
+const SeedLabel = styled.span`font-size: 11px; font-weight: 700; color: ${token.inkFaint}; border: 1px dashed ${token.lineStrong}; padding: 2px 8px; border-radius: 999px;`
+const TimeLabel = styled.span`margin-left: auto; font-size: 12px; color: ${token.inkFaint}; white-space: nowrap;`
+const CardText = styled.p`margin: 0 0 12px; font-size: 16.5px; line-height: 1.68; overflow-wrap: anywhere; cursor: pointer;`
+const Alias = styled.p`margin: 0 0 14px; font-size: 13px; font-weight: 600; color: ${token.inkSoft};`
+const CardActions = styled.div`display: flex; align-items: center; gap: 2px; border-top: 1px solid ${token.line}; padding-top: 8px;`
+const ReactionButton = styled(ToggleButton)`
+  display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer;
+  border-radius: 8px; padding: 8px 7px; min-height: 38px; font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft};
+  &[data-hovered] { background: rgba(46,33,24,.05); color: ${token.ink}; }
+  &[data-selected] { color: ${token.accent}; }
+  &[data-selected] svg { fill: ${token.accentSoft}; }
+  &[data-focus-visible] { outline: 3px solid rgba(184,74,43,.35); outline-offset: 1px; }
+`
+const TokenChip = styled(Button)`
+  border: 0; background: ${token.accentSoft}; color: ${token.accentDark}; font: inherit; font-weight: 700;
+  border-radius: 6px; padding: 0 6px; cursor: pointer;
+  &[data-focus-visible] { outline: 3px solid rgba(184,74,43,.35); }
+`
+const Comments = styled.div`margin-top: 12px; border-top: 1px solid ${token.line}; padding-top: 14px; display: flex; flex-direction: column; gap: 10px;`
+const CommentBox = styled.div`
+  background: ${token.paper}; border: 1px solid ${token.line}; border-radius: 10px; padding: 10px 12px;
+  &.reply { margin-left: 20px; }
+  strong { font-size: 13px; } span { font-size: 11.5px; color: ${token.inkFaint}; margin-left: 6px; }
+  p { margin: 3px 0 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+`
+const CommentForm = styled.div`display: flex; gap: 8px; align-items: stretch;
+  > div { flex: 1; }`
+const Empty = styled.div`
+  text-align: center; padding: 52px 22px; border: 1px dashed ${token.lineStrong}; border-radius: 14px;
+  color: ${token.inkSoft}; display: flex; flex-direction: column; align-items: center; gap: 16px;
+  p { margin: 0; max-width: 380px; line-height: 1.65; }
+`
+const Footer = styled.footer`margin-top: 44px; padding-top: 20px; border-top: 1px solid ${token.line};
+  color: ${token.inkFaint}; font-size: 13px; line-height: 1.7; max-width: 640px;`
+const BottomNav = styled.nav`
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  background: rgba(250,246,239,.96); border-top: 1px solid ${token.line};
+  padding-bottom: env(safe-area-inset-bottom);
+  > div { max-width: 560px; margin: 0 auto; display: flex; align-items: stretch; justify-content: space-around; }
+`
+const NavGroup = styled(ToggleButtonGroup)`display: contents;`
+const NavButton = styled(ToggleButton)`
+  flex: 1; border: 0; background: none; cursor: pointer; font: inherit;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 700; color: ${token.inkFaint}; padding: 10px 4px 8px; min-height: 56px;
+  &[data-selected] { color: ${token.accent}; }
+  &[data-focus-visible] { outline: 3px solid rgba(184,74,43,.35); outline-offset: -3px; }
+`
+const WriteButton = styled(Button)`
+  flex: none; width: 52px; height: 52px; margin: 6px 8px; border-radius: 50%;
+  border: 0; background: ${token.accent}; color: #FFF9F2; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  &[data-hovered] { background: ${token.accentDark}; }
+  &[data-focus-visible] { outline: 3px solid rgba(184,74,43,.4); outline-offset: 2px; }
+`
+const SheetOverlay = styled(ModalOverlay)`
+  position: fixed; inset: 0; z-index: 50; background: rgba(46,33,24,.45);
+  display: flex; align-items: flex-end; justify-content: center;
+  @media (min-width: 720px) { align-items: center; padding: 20px; }
+`
+const SheetModal = styled(Modal)`
+  width: 100%; max-width: 560px; max-height: 94dvh; overflow-y: auto; outline: none;
+  background: ${token.paper}; border-radius: 18px 18px 0 0;
+  @media (min-width: 720px) { border-radius: 18px; }
+`
+const Sheet = styled(Dialog)`padding: 24px 22px calc(24px + env(safe-area-inset-bottom)); outline: none;
+  display: flex; flex-direction: column; gap: 16px;`
+const SheetHead = styled.div`font-family: var(--font-display), Georgia, serif; display: flex; align-items: center; justify-content: space-between;
+  h3 { font-family: var(--font-display), Georgia, serif; font-size: 26px; font-weight: 600; margin: 0; }`
+const Preview = styled.div`
+  background: ${token.surface}; border: 1px solid ${token.line}; border-top: 4px solid var(--card-color, ${token.lineStrong});
+  border-radius: 14px; padding: 20px;
+  p { margin: 0 0 10px; font-size: 16.5px; line-height: 1.68; overflow-wrap: anywhere; }
+  small { font-size: 13px; font-weight: 600; color: ${token.inkSoft}; }
+`
+const Note = styled.p`margin: 0; font-size: 12.5px; color: ${token.inkFaint}; line-height: 1.6;`
+const ErrorBox = styled.p`margin: 0; background: #F9E2D8; color: ${token.danger}; border-radius: 10px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.55;`
+const SuggestList = styled.div`display: flex; flex-direction: column; border: 1px solid ${token.line}; border-radius: 10px; overflow: hidden; background: ${token.surface};`
+const SuggestItem = styled(Button)`
+  display: flex; justify-content: space-between; gap: 12px; text-align: left; border: 0; cursor: pointer;
+  background: none; padding: 11px 14px; font: inherit; color: ${token.ink};
+  & + & { border-top: 1px solid ${token.line}; }
+  &[data-hovered] { background: ${token.paper}; }
+  small { color: ${token.inkFaint}; }
+  &[data-focus-visible] { outline: 3px solid rgba(184,74,43,.35); outline-offset: -3px; }
+`
+const Swatches = styled(ToggleButtonGroup)`display: flex; gap: 10px; flex-wrap: wrap;`
+const Swatch = styled(ToggleButton)`
+  width: 40px; height: 40px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(46,33,24,.14);
+  &[data-selected] { outline: 2px solid ${token.ink}; outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(184,74,43,.4); outline-offset: 2px; }
+`
+const Toast = styled.div`
+  position: fixed; left: 18px; right: 18px; margin: 0 auto; width: fit-content; z-index: 60;
+  bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100vw - 36px);
+  background: ${token.ink}; color: ${token.paper}; font-weight: 600; font-size: 14px;
+  padding: 12px 18px; border-radius: 10px; text-align: center; line-height: 1.5;
+`
+const PageMain = styled.main`max-width: 760px; margin: 0 auto; padding: 44px 20px 150px;`
+const Panel = styled.section`background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 14px; padding: 20px; margin-bottom: 24px; line-height: 1.7; font-size: 14.5px;
+  p { margin: 0 0 12px; } p:last-child { margin-bottom: 0; }
+  code { background: ${token.paper}; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 6px; font-size: 13px; word-break: break-all; }`
+const StatusBadge = styled.span`font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #E4EAD3; color: #40512A;
+  &.tahan { background: #F3E3B3; color: #6B5310; } &.tolak { background: #F3D3CE; color: #7A2436; }`
+const KampusGrid = styled.div`display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px;
+  @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }`
+const KampusCard = styled(Button)`
+  text-align: left; background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 14px;
+  padding: 18px; display: flex; flex-direction: column; gap: 5px; color: ${token.ink}; font: inherit; cursor: pointer;
+  &[data-hovered] { border-color: ${token.lineStrong}; }
+  &[data-focus-visible] { outline: 3px solid rgba(184,74,43,.35); outline-offset: 2px; }
+  small { color: ${token.inkFaint}; } span { font-size: 12.5px; font-weight: 700; color: ${token.accent}; }
+`
+const SharePreview = styled.div`
+  margin: 0 auto; border-radius: 14px; overflow: hidden; background: ${token.surface};
+  border: 1px solid ${token.line}; display: flex; align-items: center; justify-content: center;
+  &.story { width: min(262px, 72vw); aspect-ratio: 9/16; }
+  &.square { width: min(360px, 86vw); aspect-ratio: 1/1; }
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  p { color: ${token.inkFaint}; font-weight: 600; }
+`
+const FilterNote = styled.div`display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px;`
+
 function RichText({ text, onToken }: { text: string; onToken?: (token: string) => void }) {
   const parts = text.split(/([@#][A-Za-z0-9_]{2,30})/g)
   return <>{parts.map((part, i) => /^[@#]/.test(part)
-    ? <button key={i} type="button" className="token-chip" onClick={(e) => { e.stopPropagation(); onToken?.(part) }}>{part}</button>
+    ? <TokenChip key={i} onPress={() => onToken?.(part)}>{part}</TokenChip>
     : <span key={i}>{part}</span>)}</>
 }
-const Emoji = ({ src, size = 18 }: { src: string; size?: number }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src={src} alt="" width={size} height={size} loading="lazy" style={{ display: 'inline-block', verticalAlign: '-3px' }} />
-)
 
 const composerSchema = z.object({
   text: z.string().trim().min(10, 'Pengakuan minimal 10 karakter, biar kerasa ceritanya.').max(MAX_CONFESSION_LENGTH),
@@ -46,12 +225,7 @@ const composerSchema = z.object({
   kampus: z.string().max(160).optional(),
 })
 type ComposerValues = z.infer<typeof composerSchema>
-
-function tiltFor(id: string) {
-  let hash = 0
-  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) % 997
-  return ((hash % 5) - 2) * 0.7
-}
+type View = 'papan' | 'saya' | 'kampus' | 'aturan' | 'tentang'
 
 export default function UnsaidBoard() {
   const board = useBoard()
@@ -59,7 +233,6 @@ export default function UnsaidBoard() {
   const boardRef = useRef<HTMLElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const intersection = useIntersection(sentinelRef as React.RefObject<HTMLElement>, { rootMargin: '240px' })
-  const isWide = useMedia('(min-width: 720px)', false)
   const [, copyToClipboard] = useCopyToClipboard()
   const [savedAlias, setSavedAlias] = useLocalStorage('unsaid-alias', '')
   const [savedDraft, setSavedDraft] = useLocalStorage('unsaid-draft', '')
@@ -68,9 +241,9 @@ export default function UnsaidBoard() {
   const [formError, setFormError] = useState('')
   const [kampusList, setKampusList] = useState<{ id: string; nama: string; singkatan: string; provinsi: string; kota: string; kelompok: string }[]>([])
   const [kampusQuery, setKampusQuery] = useState('')
-  const [view, setView] = useState<'papan' | 'saya' | 'kampus' | 'aturan' | 'tentang'>('papan')
+  const [view, setView] = useState<View>('papan')
   const [detail, setDetail] = useState<Confession | null>(null)
-  const goView = (v: typeof view) => { setView(v); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  const goView = (v: View) => { setView(v); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   const [explore, setExplore] = useState<Confession | null>(null)
   const randomCard = () => {
     const pool = board.items.filter((i) => !i.seed)
@@ -79,10 +252,10 @@ export default function UnsaidBoard() {
   }
   useEffect(() => {
     const handler = (e: Event) => {
-      const token = (e as CustomEvent).detail as string
-      goView('papan'); ui.setQuery(token); ui.setFilter('Semua')
+      const tokenText = (e as CustomEvent).detail as string
+      goView('papan'); ui.setQuery(tokenText); ui.setFilter('Semua')
       boardRef.current?.scrollIntoView({ behavior: 'smooth' })
-      ui.showToast(token.startsWith('#') ? `Menampilkan hashtag ${token}` : `Menampilkan yang menyebut ${token}`)
+      ui.showToast(tokenText.startsWith('#') ? `Menampilkan hashtag ${tokenText}` : `Menampilkan yang menyebut ${tokenText}`)
     }
     window.addEventListener('unsaid-token', handler)
     return () => window.removeEventListener('unsaid-token', handler)
@@ -131,7 +304,6 @@ export default function UnsaidBoard() {
     form.setValue('text', watched.text.replace(/([@#])([A-Za-z0-9_]{0,30})$/, `${prefix}${value} `))
     setSuggestions([])
   }
-
   useEffect(() => { setSavedDraft(watched.text) }, [watched.text, setSavedDraft])
   useEffect(() => {
     if (intersection?.isIntersecting && board.hasMore) board.loadMore()
@@ -161,6 +333,11 @@ export default function UnsaidBoard() {
     return () => { if (url) URL.revokeObjectURL(url) }
   }, [shareItem, shareFormat])
 
+  function downloadBlob(blob: Blob) {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob); a.download = `unsaid-${shareFormat}.png`; a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+  }
   async function shareImage() {
     if (!shareItem || shareBusy) return
     setShareBusy(true)
@@ -178,17 +355,6 @@ export default function UnsaidBoard() {
       }
     } catch { /* batal */ } finally { setShareBusy(false) }
   }
-  function downloadBlob(blob: Blob) {
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob); a.download = `unsaid-${shareFormat}.png`; a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
-  }
-  async function downloadImage() {
-    if (!shareItem) return
-    downloadBlob(await renderShareImage(shareItem, shareFormat))
-    ui.showToast('Gambar PNG diunduh.')
-  }
-
   async function turnOnNotifications() {
     const result = await enableNotifications(deviceId || 'device')
     setNotifState(result)
@@ -201,269 +367,247 @@ export default function UnsaidBoard() {
   }
 
   return (
-    <div className="app">
-      {view === 'papan' && (<header className="hero">
-        <nav className="nav">
-          <span className="brand"><Pin size={18} /> Unsaid</span>
-          <button className="nav-cta" onClick={() => ui.setComposerOpen(true)}><PenLine size={16} /> Tulis Pengakuan</button>
-        </nav>
-        <motion.div className="hero-inner" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <p className="eyebrow">UNSAID · TULIS YANG TAK TERUCAP</p>
-          <h1>Tulis yang selama ini<br />cuma kamu simpan sendiri.</h1>
-          <p className="hero-sub">Tempel pengakuan atau curhatanmu sebagai catatan di papan. Orang lain bisa memberi hati, peluk, tawa, dan komentar, semuanya tanpa nama.</p>
-          <div className="hero-actions">
-            <button className="btn-primary" onClick={() => ui.setComposerOpen(true)}><PenLine size={18} /> Tempel Pengakuan</button>
-            <button className="btn-ghost" onClick={() => boardRef.current?.scrollIntoView({ behavior: 'smooth' })}>Lihat Papan <ChevronDown size={18} /></button>
-          </div>
-          <div className="hero-stats">
+    <App>
+      <TopBar><Wrap>
+        <Brand>Unsaid</Brand>
+        <GhostButton onPress={() => ui.setComposerOpen(true)}><PenLine size={16} /> Tulis Pengakuan</GhostButton>
+      </Wrap></TopBar>
+
+      {view === 'papan' && (<>
+        <Wrap><Hero>
+          <Eyebrow>UNSAID · TULIS YANG TAK TERUCAP</Eyebrow>
+          <H1>Tulis yang selama ini cuma kamu simpan sendiri.</H1>
+          <Lead>Tempel pengakuan atau curhatanmu di papan. Orang lain bisa memberi hati, peluk, tawa, dan komentar — semuanya tanpa nama.</Lead>
+          <Row>
+            <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={17} /> Tempel Pengakuan</PrimaryButton>
+            <GhostButton onPress={() => boardRef.current?.scrollIntoView({ behavior: 'smooth' })}>Lihat Papan <ChevronDown size={17} /></GhostButton>
+          </Row>
+          <Stats>
             <span><strong>{board.totalVisible}</strong> kartu di papan</span>
             <span><strong>{board.totalReactions.toLocaleString('id-ID')}</strong> reaksi</span>
-            <span><ShieldCheck size={15} /> moderasi berlapis</span>
-          </div>
-          <button className="notif-btn" onClick={turnOnNotifications}>
-            <Bell size={15} />
-            {notifState === 'aktif' ? 'Notifikasi aktif' : 'Aktifkan notifikasi pengakuan baru'}
-          </button>
-          {!firebaseConfigured() && <p className="notif-note">Notifikasi Firebase menunggu project terhubung.</p>}
-        </motion.div>
-        <div className="hero-notes" aria-hidden="true">
-          <motion.span style={{ background: '#F3C3CE' }} animate={{ y: [0, -10, 0], rotate: [-4, -2, -4] }} transition={{ repeat: Infinity, duration: 5 }}>aku kangen, tapi gengsi…</motion.span>
-          {isWide && <motion.span style={{ background: '#C3D4DE' }} animate={{ y: [0, 10, 0], rotate: [3, 5, 3] }} transition={{ repeat: Infinity, duration: 6 }}>pura-pura paham di kelas</motion.span>}
-          <motion.span style={{ background: '#F6DC8F' }} animate={{ y: [0, -8, 0], rotate: [-2, 1, -2] }} transition={{ repeat: Infinity, duration: 5.5 }}>gajian tinggal kenangan</motion.span>
-        </div>
-      </header>)}
+            <span>moderasi AI berlapis</span>
+          </Stats>
+          <Row style={{ marginTop: 18 }}>
+            <QuietButton onPress={turnOnNotifications}>
+              <Bell size={15} /> {notifState === 'aktif' ? 'Notifikasi aktif' : 'Aktifkan notifikasi pengakuan baru'}
+            </QuietButton>
+          </Row>
+          {!firebaseConfigured() && <Note>Notifikasi Firebase menunggu project terhubung.</Note>}
+        </Hero></Wrap>
 
-      {view === 'papan' && (<main ref={boardRef} className="board-section">
-        <div className="board-head">
-          <h2>Papan hari ini</h2>
-          <p>Kartu berlabel <em>Contoh</em> adalah contoh isi papan.{board.serverConfigured ? '' : ' Pengakuan yang kamu tempel tersimpan di perangkat ini.'}</p>
-        </div>
+        <Wrap><Main ref={boardRef}>
+          <H2>Papan hari ini</H2>
+          <Sub>Kartu berlabel <em>Contoh</em> adalah contoh isi papan.{board.serverConfigured ? '' : ' Pengakuan yang kamu tempel tersimpan di perangkat ini.'}</Sub>
 
-        <div className="toolbar">
-          <label className="search">
-            <Search size={17} />
-            <input value={ui.query} onChange={(e) => ui.setQuery(e.target.value)} placeholder="Cari pengakuan, nama samaran, kategori…" />
-            {ui.query && <button aria-label="Hapus pencarian" onClick={() => ui.setQuery('')}><X size={15} /></button>}
-          </label>
-          <div className="sort-toggle" role="group" aria-label="Urutkan">
-            <button className={ui.sort === 'terbaru' ? 'active' : ''} onClick={() => ui.setSort('terbaru')}><Clock3 size={15} /> Terbaru</button>
-            <button className={ui.sort === 'reaksi' ? 'active' : ''} onClick={() => ui.setSort('reaksi')}><TrendingUp size={15} /> Reaksi</button>
-            <button className={ui.sort === 'terpanas' ? 'active' : ''} onClick={() => ui.setSort('terpanas')}><Flame size={15} /> Terpanas</button>
-          </div>
-        </div>
+          <Toolbar>
+            <SearchBox aria-label="Cari pengakuan" value={ui.query} onChange={ui.setQuery}>
+              <Search size={17} />
+              <TextInput placeholder="Cari pengakuan, nama samaran, kategori…" />
+              {ui.query && <IconButton aria-label="Hapus pencarian" onPress={() => ui.setQuery('')}><X size={15} /></IconButton>}
+            </SearchBox>
+          </Toolbar>
+          <FilterBar>
+            <FilterSelect label="Kategori" value={ui.filter}
+              options={['Semua', ...CATEGORIES].map((c) => ({ id: c, label: c }))}
+              onChange={(v) => ui.setFilter(v as typeof ui.filter)} />
+            <FilterSelect label="Waktu" value={ui.range || 'semua'}
+              options={[{ id: 'semua', label: 'Semua waktu' }, { id: 'hari', label: 'Hari ini' }, { id: 'minggu', label: 'Minggu ini' }]}
+              onChange={(v) => ui.setRange(v === 'semua' ? '' : v as typeof ui.range)} />
+            <FilterSelect label="Urutkan" value={ui.sort}
+              options={[{ id: 'terbaru', label: 'Terbaru' }, { id: 'reaksi', label: 'Reaksi terbanyak' }, { id: 'terpanas', label: 'Terpanas' }]}
+              onChange={(v) => ui.setSort(v as typeof ui.sort)} />
+            <GhostButton onPress={randomCard} style={{ width: '100%' }}><Shuffle size={15} /> Jelajah Acak</GhostButton>
+          </FilterBar>
+          {ui.kampusFilter && (
+            <FilterNote>
+              <span>Papan kampus: <strong>{ui.kampusFilter}</strong></span>
+              <QuietButton onPress={() => ui.setKampusFilter('')}><X size={14} /> Semua kampus</QuietButton>
+            </FilterNote>
+          )}
 
-        <div className="chips">
-          {(['Semua', ...CATEGORIES] as const).map((c) => (
-            <button key={c} className={ui.filter === c ? 'chip active' : 'chip'} onClick={() => ui.setFilter(c)}>{c !== 'Semua' && <Emoji src={CATEGORY_EMOJI[c]} size={16} />} {c}</button>
-          ))}
-        </div>
-
-        <div className="chips range-chips">
-          {([['', 'Semua waktu'], ['hari', 'Hari ini'], ['minggu', 'Minggu ini']] as const).map(([v, label]) => (
-            <button key={label} className={ui.range === v ? 'chip active' : 'chip'} onClick={() => ui.setRange(v)}>{label}</button>
-          ))}
-          <button className="chip explore-chip" onClick={randomCard}><SparklesIcon /> Jelajah Acak</button>
-        </div>
-        {ui.kampusFilter && (
-          <div className="kampus-filter">
-            <span>Papan kampus: <strong>{ui.kampusFilter}</strong></span>
-            <button onClick={() => ui.setKampusFilter('')}><X size={14} /> Semua kampus</button>
-          </div>
-        )}
-
-        {board.visible.length === 0 ? (
-          <div className="empty">
-            <Pin size={28} />
-            <p>Belum ada kartu yang cocok. Coba kata lain, atau tempel pengakuan pertamamu.</p>
-            <button className="btn-primary" onClick={() => ui.setComposerOpen(true)}><PenLine size={16} /> Tulis Pengakuan</button>
-          </div>
-        ) : (
-          <div className="masonry">
-            <AnimatePresence>
+          {board.visible.length === 0 ? (
+            <Empty>
+              <p>Belum ada kartu yang cocok. Coba kata lain, atau tempel pengakuan pertamamu.</p>
+              <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={16} /> Tulis Pengakuan</PrimaryButton>
+            </Empty>
+          ) : (
+            <Masonry>
               {board.visible.map((item) => (
                 <ConfessionCard key={item.id} item={item} reactedKeys={board.reacted[item.id] || []}
-                  onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment} onDetail={setDetail} onKampus={(nama) => ui.setKampusFilter(nama)} />
+                  onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment}
+                  onDetail={setDetail} onKampus={(nama) => ui.setKampusFilter(nama)} />
               ))}
-            </AnimatePresence>
-          </div>
-        )}
-        <div ref={sentinelRef} aria-hidden="true" />
+            </Masonry>
+          )}
+          <div ref={sentinelRef} aria-hidden="true" />
+          <Footer>
+            Jaga papan tetap aman: jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi orang lain.
+            Kartu yang dilaporkan 3 kali otomatis disembunyikan.
+          </Footer>
+        </Main></Wrap>
+      </>)}
 
-        <footer className="footer">
-          <p><ShieldCheck size={15} /> Jaga papan tetap aman: jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi orang lain. Kartu yang dilaporkan 3 kali otomatis disembunyikan. Emoji: Twemoji (CC BY 4.0).</p>
-        </footer>
-
-      </main>)}
       {view === 'saya' && <MyPage deviceId={board.myDeviceId} onShare={setShareItem} showToast={ui.showToast} />}
       {view === 'kampus' && <KampusPage items={board.items} onPick={(nama) => { ui.setKampusFilter(nama); goView('papan') }} />}
       {view === 'aturan' && <InfoPage kind="aturan" />}
       {view === 'tentang' && <InfoPage kind="tentang" />}
 
-      <nav className="bottom-nav" aria-label="Navigasi utama">
-        <button className={view === 'papan' ? 'active' : ''} onClick={() => goView('papan')}><Home size={21} /><span>Papan</span></button>
-        <button className={view === 'kampus' ? 'active' : ''} onClick={() => goView('kampus')}><GraduationCap size={21} /><span>Kampus</span></button>
-        <button className="bottom-write" onClick={() => ui.setComposerOpen(true)} aria-label="Tulis pengakuan"><PenLine size={23} /></button>
-        <button className={view === 'saya' ? 'active' : ''} onClick={() => goView('saya')}><UserRound size={21} /><span>Saya</span></button>
-        <button className={view === 'aturan' || view === 'tentang' ? 'active' : ''} onClick={() => goView('aturan')}><ScrollText size={21} /><span>Aturan</span></button>
-      </nav>
+      <BottomNav aria-label="Navigasi utama"><div>
+        <NavGroup aria-label="Halaman" selectionMode="single" disallowEmptySelection
+          selectedKeys={[view === 'tentang' ? 'aturan' : view]}
+          onSelectionChange={(keys) => { const k = [...keys][0]; if (k) goView(k as View) }}>
+          <NavButton id="papan"><Home size={20} /><span>Papan</span></NavButton>
+          <NavButton id="kampus"><GraduationCap size={20} /><span>Kampus</span></NavButton>
+        </NavGroup>
+        <WriteButton aria-label="Tulis pengakuan" onPress={() => ui.setComposerOpen(true)}><PenLine size={22} /></WriteButton>
+        <NavGroup aria-label="Halaman lain" selectionMode="single" disallowEmptySelection
+          selectedKeys={[view === 'tentang' ? 'aturan' : view]}
+          onSelectionChange={(keys) => { const k = [...keys][0]; if (k) goView(k as View) }}>
+          <NavButton id="saya"><UserRound size={20} /><span>Saya</span></NavButton>
+          <NavButton id="aturan"><ScrollText size={20} /><span>Aturan</span></NavButton>
+        </NavGroup>
+      </div></BottomNav>
 
-      <AnimatePresence>
-        {ui.composerOpen && (
-          <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => ui.setComposerOpen(false)}>
-            <motion.form className="sheet" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}
-              transition={{ type: 'spring', damping: 26, stiffness: 260 }}
-              onClick={(e) => e.stopPropagation()} onSubmit={form.handleSubmit(onSubmit)}>
-              <div className="sheet-head">
-                <h3>Tempel pengakuan</h3>
-                <button type="button" aria-label="Tutup" onClick={() => ui.setComposerOpen(false)}><X size={20} /></button>
-              </div>
-              <div className="preview" style={{ background: watched.color }}>
-                <span className="preview-pin"><Pin size={16} /></span>
-                <p>{watched.text.trim() || 'Pengakuanmu akan tampil seperti ini…'}</p>
-                <small>{watched.alias.trim() || 'Anonim'} · {watched.category}</small>
-              </div>
-              <textarea {...form.register('text')} maxLength={MAX_CONFESSION_LENGTH} rows={4}
+      {/* Composer */}
+      <SheetOverlay isOpen={ui.composerOpen} onOpenChange={ui.setComposerOpen} isDismissable>
+        <SheetModal><Sheet aria-label="Tempel pengakuan">
+          <SheetHead><Heading slot="title">Tempel pengakuan</Heading>
+            <IconButton aria-label="Tutup" onPress={() => ui.setComposerOpen(false)}><X size={20} /></IconButton></SheetHead>
+          <Preview style={{ ['--card-color' as string]: watched.color }}>
+            <p>{watched.text.trim() || 'Pengakuanmu akan tampil seperti ini…'}</p>
+            <small>{watched.alias.trim() || 'Anonim'} · {watched.category}</small>
+          </Preview>
+          <form onSubmit={form.handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <Field>
+              <FieldLabel>Pengakuan</FieldLabel>
+              <TextAreaInput value={watched.text} maxLength={MAX_CONFESSION_LENGTH}
+                onChange={(e) => form.setValue('text', e.target.value)}
                 placeholder="Tulis pengakuanmu… sebut @nama_samaran atau #topik bila perlu." />
-              <div className="field-row"><span className="char-count">{watched.text.length}/{MAX_CONFESSION_LENGTH}</span></div>
-              {suggestions.length > 0 && (
-                <div className="suggest-box">
-                  {suggestions.map((sg) => (
-                    <button type="button" key={sg.label} onClick={() => applySuggestion(sg.value, sg.kind)}>
-                      <strong>{sg.label}</strong><small>{sg.detail}</small>
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="emoji-row" aria-label="Sisip emoji">
-                {[['/emoji/2764.svg', '❤️'], ['/emoji/1f917.svg', '🤗'], ['/emoji/1f602.svg', '😂'], ['/emoji/2728.svg', '✨'], ['/emoji/1f92b.svg', '🤫']].map(([src, ch]) => (
-                  <button type="button" key={src} onClick={() => form.setValue('text', `${watched.text}${ch}`)}><Emoji src={src} size={22} /></button>
+            </Field>
+            <Note style={{ textAlign: 'right' }}>{watched.text.length}/{MAX_CONFESSION_LENGTH} · ketik @ untuk mention, # untuk hashtag</Note>
+            {suggestions.length > 0 && (
+              <SuggestList>
+                {suggestions.map((sg) => (
+                  <SuggestItem key={sg.label} onPress={() => applySuggestion(sg.value, sg.kind)}>
+                    <strong>{sg.label}</strong><small>{sg.detail}</small>
+                  </SuggestItem>
                 ))}
-                <span>ketik @ untuk mention, # untuk hashtag</span>
-              </div>
-              <label className="field-label">Kategori</label>
-              <div className="chips">
-                {CATEGORIES.map((c: Category) => (
-                  <button type="button" key={c} className={watched.category === c ? 'chip active' : 'chip'}
-                    onClick={() => form.setValue('category', c)}><Emoji src={CATEGORY_EMOJI[c]} size={16} /> {c}</button>
+              </SuggestList>
+            )}
+            <div>
+              <FieldLabel>Kategori</FieldLabel>
+              <ChipRow aria-label="Kategori" selectionMode="single" disallowEmptySelection style={{ marginTop: 8, marginBottom: 0 }}
+                selectedKeys={[watched.category]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k) form.setValue('category', k as Category) }}>
+                {CATEGORIES.map((c) => <Chip key={c} id={c}>{c}</Chip>)}
+              </ChipRow>
+            </div>
+            <div>
+              <FieldLabel>Warna kartu</FieldLabel>
+              <Swatches aria-label="Warna kartu" selectionMode="single" disallowEmptySelection style={{ marginTop: 8 }}
+                selectedKeys={[watched.color]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k) form.setValue('color', String(k)) }}>
+                {CARD_COLORS.map((c) => <Swatch key={c.value} id={c.value} aria-label={c.name} style={{ background: c.value }} />)}
+              </Swatches>
+            </div>
+            <Field>
+              <FieldLabel>Nama samaran (opsional)</FieldLabel>
+              <TextInput value={watched.alias} maxLength={24} placeholder="Anonim"
+                onChange={(e) => form.setValue('alias', e.target.value)} />
+            </Field>
+            <Field>
+              <FieldLabel>Kampus (opsional)</FieldLabel>
+              <TextInput value={kampusQuery} placeholder="Ketik nama kampus, mis. Mardira / UGM…"
+                onChange={(e) => { setKampusQuery(e.target.value); form.setValue('kampus', '') }} />
+            </Field>
+            {watched.kampus && <Note>Terpilih: <strong>{watched.kampus}</strong></Note>}
+            {kampusSuggestions.length > 0 && (
+              <SuggestList>
+                {kampusSuggestions.map((k) => (
+                  <SuggestItem key={k.id} onPress={() => { form.setValue('kampus', k.nama); setKampusQuery(k.nama) }}>
+                    <span><strong>{k.nama}</strong>{k.singkatan ? ` (${k.singkatan})` : ''}</span>
+                    <small>{k.kelompok} · {k.kota}{k.kota ? ', ' : ''}{k.provinsi}</small>
+                  </SuggestItem>
                 ))}
-              </div>
-              <label className="field-label">Warna kartu</label>
-              <div className="swatches">
-                {CARD_COLORS.map((c) => (
-                  <button type="button" key={c.value} aria-label={c.name} title={c.name}
-                    className={watched.color === c.value ? 'swatch active' : 'swatch'}
-                    style={{ background: c.value }} onClick={() => form.setValue('color', c.value)} />
-                ))}
-              </div>
-              <label className="field-label">Nama samaran (opsional)</label>
-              <input className="text-input" {...form.register('alias')} maxLength={24} placeholder="Anonim" />
-              <label className="field-label">Kampus (opsional)</label>
-              <input className="text-input" value={kampusQuery}
-                onChange={(e) => { setKampusQuery(e.target.value); form.setValue('kampus', '') }}
-                placeholder="Ketik nama kampus, mis. Mardira / UGM…" />
-              {watched.kampus && <p className="kampus-chosen">Terpilih: <strong>{watched.kampus}</strong></p>}
-              {kampusSuggestions.length > 0 && (
-                <div className="kampus-suggestions">
-                  {kampusSuggestions.map((k) => (
-                    <button type="button" key={k.id} onClick={() => { form.setValue('kampus', k.nama); setKampusQuery(k.nama) }}>
-                      <strong>{k.nama}</strong>{k.singkatan ? ` (${k.singkatan})` : ''}
-                      <small>{k.kelompok} · {k.kota}{k.kota ? ', ' : ''}{k.provinsi}</small>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {(formError || form.formState.errors.text?.message) && (
-                <p className="form-error">{formError || form.formState.errors.text?.message}</p>
-              )}
-              <button className="btn-primary full" type="submit" disabled={board.submitting}>
-                <Send size={17} /> {board.submitting ? 'Memeriksa moderasi…' : 'Tempel ke Papan'}
-              </button>
-              <p className="sheet-note">Moderasi AI server-side + filter lokal, batas {MAX_CONFESSION_LENGTH} karakter, jeda 30 detik. Yang meragukan masuk antrean.</p>
-            </motion.form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              </SuggestList>
+            )}
+            {(formError || form.formState.errors.text?.message) && (
+              <ErrorBox>{formError || form.formState.errors.text?.message}</ErrorBox>
+            )}
+            <PrimaryButton type="submit" isDisabled={board.submitting} style={{ width: '100%' }}>
+              <Send size={16} /> {board.submitting ? 'Memeriksa moderasi…' : 'Tempel ke Papan'}
+            </PrimaryButton>
+            <Note style={{ textAlign: 'center' }}>Moderasi AI server-side + filter lokal, batas {MAX_CONFESSION_LENGTH} karakter, jeda 30 detik. Yang meragukan masuk antrean.</Note>
+          </form>
+        </Sheet></SheetModal>
+      </SheetOverlay>
 
-      <AnimatePresence>
-        {explore && (
-          <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setExplore(null)}>
-            <motion.div className="sheet" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} onClick={(e) => e.stopPropagation()}>
-              <div className="sheet-head"><h3>Jelajah satu-satu</h3>
-                <button type="button" aria-label="Tutup" onClick={() => setExplore(null)}><X size={20} /></button></div>
-              <motion.div key={explore.id} className="preview" style={{ background: explore.color }}
-                initial={{ opacity: 0, x: 40, rotate: 2 }} animate={{ opacity: 1, x: 0, rotate: -1 }}>
-                <span className="preview-pin"><Pin size={16} /></span>
-                <p>{explore.text}</p>
-                <small>{explore.alias} · {explore.category}{explore.kampus ? ` · ${explore.kampus}` : ''}</small>
-              </motion.div>
-              <button className="btn-primary full" onClick={randomCard}>Kartu Berikutnya</button>
-              <button className="btn-ghost full share-download" onClick={() => { setShareItem(explore); setExplore(null) }}>Bagikan sebagai Gambar</button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Jelajah acak */}
+      <SheetOverlay isOpen={!!explore} onOpenChange={(open) => { if (!open) setExplore(null) }} isDismissable>
+        <SheetModal><Sheet aria-label="Jelajah satu-satu">
+          <SheetHead><Heading slot="title">Jelajah satu-satu</Heading>
+            <IconButton aria-label="Tutup" onPress={() => setExplore(null)}><X size={20} /></IconButton></SheetHead>
+          {explore && <>
+            <Preview style={{ ['--card-color' as string]: explore.color }}>
+              <p>{explore.text}</p>
+              <small>{explore.alias} · {explore.category}{explore.kampus ? ` · ${explore.kampus}` : ''}</small>
+            </Preview>
+            <PrimaryButton onPress={randomCard} style={{ width: '100%' }}>Kartu Berikutnya</PrimaryButton>
+            <GhostButton onPress={() => { setShareItem(explore); setExplore(null) }} style={{ width: '100%' }}>Bagikan sebagai Gambar</GhostButton>
+          </>}
+        </Sheet></SheetModal>
+      </SheetOverlay>
 
-      <AnimatePresence>
-        {detail && (
-          <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDetail(null)}>
-            <motion.div className="sheet" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} onClick={(e) => e.stopPropagation()}>
-              <div className="sheet-head"><h3>Detail pengakuan</h3>
-                <button type="button" aria-label="Tutup" onClick={() => setDetail(null)}><X size={20} /></button></div>
-              <div className="preview" style={{ background: detail.color }}>
-                <span className="preview-pin"><Pin size={16} /></span>
-                <p>{detail.text}</p>
-                <small>{detail.alias} · {detail.category}{detail.kampus ? ` · ${detail.kampus}` : ''}</small>
-              </div>
-              <p className="detail-meta">{formatDistanceToNow(detail.at, { addSuffix: true, locale: localeId })} · {detail.comments.length} komentar</p>
-              <button className="btn-primary full" onClick={() => { setShareItem(detail); setDetail(null) }}><Share2 size={17} /> Bagikan sebagai Gambar</button>
-              <button className="btn-ghost full share-download" onClick={async () => {
-                await copyToClipboard(`${window.location.origin}/?post=${detail.id}`)
-                ui.showToast('Tautan langsung pengakuan disalin.')
-              }}>Salin Tautan Langsung</button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Detail */}
+      <SheetOverlay isOpen={!!detail} onOpenChange={(open) => { if (!open) setDetail(null) }} isDismissable>
+        <SheetModal><Sheet aria-label="Detail pengakuan">
+          <SheetHead><Heading slot="title">Detail pengakuan</Heading>
+            <IconButton aria-label="Tutup" onPress={() => setDetail(null)}><X size={20} /></IconButton></SheetHead>
+          {detail && <>
+            <Preview style={{ ['--card-color' as string]: detail.color }}>
+              <p>{detail.text}</p>
+              <small>{detail.alias} · {detail.category}{detail.kampus ? ` · ${detail.kampus}` : ''}</small>
+            </Preview>
+            <Note>{formatDistanceToNow(detail.at, { addSuffix: true, locale: localeId })} · {detail.comments.length} komentar</Note>
+            <PrimaryButton onPress={() => { setShareItem(detail); setDetail(null) }} style={{ width: '100%' }}>
+              <Share2 size={16} /> Bagikan sebagai Gambar
+            </PrimaryButton>
+            <GhostButton style={{ width: '100%' }} onPress={async () => {
+              await copyToClipboard(`${window.location.origin}/?post=${detail.id}`)
+              ui.showToast('Tautan langsung pengakuan disalin.')
+            }}>Salin Tautan Langsung</GhostButton>
+          </>}
+        </Sheet></SheetModal>
+      </SheetOverlay>
 
-      <AnimatePresence>
-        {shareItem && (
-          <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => setShareItem(null)}>
-            <motion.div className="sheet share-sheet" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}
-              transition={{ type: 'spring', damping: 26, stiffness: 260 }} onClick={(e) => e.stopPropagation()}>
-              <div className="sheet-head">
-                <h3>Bagikan sebagai gambar</h3>
-                <button type="button" aria-label="Tutup" onClick={() => setShareItem(null)}><X size={20} /></button>
-              </div>
-              <div className="sort-toggle share-format" role="group" aria-label="Format gambar">
-                <button className={shareFormat === 'story' ? 'active' : ''} onClick={() => setShareFormat('story')}>Story 9:16</button>
-                <button className={shareFormat === 'square' ? 'active' : ''} onClick={() => setShareFormat('square')}>Persegi 1:1</button>
-              </div>
-              <div className={shareFormat === 'story' ? 'share-preview story' : 'share-preview square'}>
-                {sharePreview
-                  // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={sharePreview} alt="Pratinjau kartu gambar pengakuan" />
-                  : <p>Menyiapkan gambar…</p>}
-              </div>
-              <button className="btn-primary full" onClick={shareImage} disabled={shareBusy}>
-                <Share2 size={17} /> {shareBusy ? 'Menyiapkan…' : 'Bagikan Gambar ke WA / Sosial'}
-              </button>
-              <button className="btn-ghost full share-download" onClick={downloadImage}>Unduh PNG</button>
-              <p className="sheet-note">Gambar 1080px, tajam untuk WA Story, status, dan feed sosial.</p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Share gambar */}
+      <SheetOverlay isOpen={!!shareItem} onOpenChange={(open) => { if (!open) setShareItem(null) }} isDismissable>
+        <SheetModal><Sheet aria-label="Bagikan sebagai gambar">
+          <SheetHead><Heading slot="title">Bagikan sebagai gambar</Heading>
+            <IconButton aria-label="Tutup" onPress={() => setShareItem(null)}><X size={20} /></IconButton></SheetHead>
+          <Segmented aria-label="Format gambar" selectionMode="single" disallowEmptySelection
+            selectedKeys={[shareFormat]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k) setShareFormat(k as ShareFormat) }}>
+            <ToggleButton id="story">Story 9:16</ToggleButton>
+            <ToggleButton id="square">Persegi 1:1</ToggleButton>
+          </Segmented>
+          <SharePreview className={shareFormat}>
+            {sharePreview
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={sharePreview} alt="Pratinjau kartu gambar pengakuan" />
+              : <p>Menyiapkan gambar…</p>}
+          </SharePreview>
+          <PrimaryButton onPress={shareImage} isDisabled={shareBusy} style={{ width: '100%' }}>
+            <Share2 size={16} /> {shareBusy ? 'Menyiapkan…' : 'Bagikan Gambar ke WA / Sosial'}
+          </PrimaryButton>
+          <GhostButton style={{ width: '100%' }} onPress={async () => {
+            if (!shareItem) return
+            downloadBlob(await renderShareImage(shareItem, shareFormat))
+            ui.showToast('Gambar PNG diunduh.')
+          }}>Unduh PNG</GhostButton>
+          <Note style={{ textAlign: 'center' }}>Gambar 1080px, tajam untuk WA Story, status, dan feed sosial.</Note>
+        </Sheet></SheetModal>
+      </SheetOverlay>
 
-      <AnimatePresence>
-        {ui.toast && (
-          <motion.div className="toast" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }}>
-            {ui.toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      {ui.toast && <Toast role="status">{ui.toast}</Toast>}
+    </App>
   )
 }
 
@@ -481,67 +625,75 @@ function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComme
   const [commentText, setCommentText] = useState('')
   const [commentAlias, setCommentAlias] = useLocalStorage('unsaid-alias', '')
   const [replyTo, setReplyTo] = useState<string | undefined>(undefined)
-
   const sendComment = () => {
-    if (commentText.trim().length >= 2 && onComment(item.id, commentAlias || '', commentText.trim(), replyTo)) { setCommentText(''); setReplyTo(undefined) }
+    if (commentText.trim().length >= 2 && onComment(item.id, commentAlias || '', commentText.trim(), replyTo)) {
+      setCommentText(''); setReplyTo(undefined)
+    }
   }
-
   return (
-    <motion.article className="card" style={{ background: item.color, rotate: tiltFor(item.id) }}
-      initial={{ opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }} whileHover={{ rotate: 0, y: -4 }} transition={{ duration: 0.35 }}>
-      <span className="card-pin"><Pin size={15} /></span>
-      <div className="card-meta">
-        <span className="card-category"><Emoji src={CATEGORY_EMOJI[item.category]} size={15} /> {item.category}</span>
-        {item.seed && <span className="card-seed">Contoh</span>}
-        <span className="card-time">{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</span>
-      </div>
-      <p className="card-text" onClick={() => onDetail(item)} style={{ cursor: 'pointer' }}><RichText text={item.text} onToken={(t) => window.dispatchEvent(new CustomEvent('unsaid-token', { detail: t }))} /></p>
-      <p className="card-alias">— {item.alias}</p>
-      {item.kampus && <button type="button" className="card-kampus" onClick={() => onKampus(item.kampus as string)}>{item.kampus}</button>}
-      <div className="card-actions">
-        {REACTIONS.map(({ key, label, emoji }) => (
-          <button key={key} aria-label={label} title={label}
-            className={reactedKeys.includes(key) ? 'reaction active' : 'reaction'}
-            onClick={() => onReact(item.id, key)}>
-            <Emoji src={emoji} size={19} /> {item.reactions[key]}
-          </button>
-        ))}
-        <button className="icon-btn" aria-label="Komentar" title="Komentar" onClick={() => setOpen((v) => !v)}>
+    <Card style={{ ['--card-color' as string]: item.color }}>
+      <CardMeta>
+        <CategoryLabel>{item.category}</CategoryLabel>
+        {item.seed && <SeedLabel>Contoh</SeedLabel>}
+        <TimeLabel>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</TimeLabel>
+      </CardMeta>
+      <CardText onClick={() => onDetail(item)}>
+        <RichText text={item.text} onToken={(t) => window.dispatchEvent(new CustomEvent('unsaid-token', { detail: t }))} />
+      </CardText>
+      <Alias>— {item.alias}</Alias>
+      {item.kampus && <div style={{ marginBottom: 12 }}><QuietButton onPress={() => onKampus(item.kampus as string)}>{item.kampus}</QuietButton></div>}
+      <CardActions>
+        <ToggleButtonGroup aria-label="Reaksi" selectionMode="multiple" style={{ display: 'inline-flex', flexWrap: 'nowrap' }}
+          selectedKeys={reactedKeys}
+          onSelectionChange={(keys) => {
+            const next = [...keys] as ReactionKey[]
+            const changed = REACTIONS.map((r) => r.key).find((k) => next.includes(k) !== reactedKeys.includes(k))
+            if (changed) onReact(item.id, changed)
+          }}>
+          {REACTIONS.map(({ key, label, Icon }) => (
+            <ReactionButton key={key} id={key} aria-label={label}>
+              <Icon size={17} /> {item.reactions[key]}
+            </ReactionButton>
+          ))}
+        </ToggleButtonGroup>
+        <IconButton aria-label="Komentar" onPress={() => setOpen((v) => !v)}>
           <MessageCircle size={16} /> {item.comments.length}
-        </button>
-        <button className="icon-btn" aria-label="Bagikan" title="Bagikan sebagai gambar" onClick={() => onShare(item)}>
-          <Share2 size={16} />
-        </button>
-        <button className="icon-btn muted" aria-label="Laporkan" title="Laporkan kartu" onClick={() => onReport(item.id)}>
-          <Flag size={15} />
-        </button>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div className="comments" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-            {item.comments.length === 0 && <p className="comment-empty">Belum ada komentar. Jadilah yang pertama menyemangati.</p>}
-            {item.comments.map((c) => (
-              <div key={c.id} className={c.parentId ? 'comment reply' : 'comment'}>
-                <strong>{c.alias}</strong>
-                <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}</span>
-                <p>{c.text}</p>
-                <button type="button" className="comment-reply" onClick={() => setReplyTo(c.id)}>Balas</button>
-              </div>
-            ))}
-            <input className="text-input small" value={commentAlias || ''} maxLength={24}
-              onChange={(e) => setCommentAlias(e.target.value)} placeholder="Nama samaran (opsional)" />
-            <div className="comment-form">
-              <input className="text-input small" value={commentText} maxLength={240}
+        </IconButton>
+        <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={16} /></IconButton>
+        <span style={{ marginLeft: 'auto' }}>
+          <IconButton aria-label="Laporkan kartu" onPress={() => onReport(item.id)}><Flag size={15} /></IconButton>
+        </span>
+      </CardActions>
+      {open && (
+        <Comments>
+          {item.comments.length === 0 && <Note>Belum ada komentar. Jadilah yang pertama menyemangati.</Note>}
+          {item.comments.map((c) => (
+            <CommentBox key={c.id} className={c.parentId ? 'reply' : ''}>
+              <strong>{c.alias}</strong>
+              <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}</span>
+              <p>{c.text}</p>
+              <QuietButton onPress={() => setReplyTo(c.id)}>Balas</QuietButton>
+            </CommentBox>
+          ))}
+          <Field>
+            <FieldLabel>Nama samaran (opsional)</FieldLabel>
+            <TextInput value={commentAlias || ''} maxLength={24} placeholder="Anonim"
+              onChange={(e) => setCommentAlias(e.target.value)} />
+          </Field>
+          <CommentForm>
+            <Field aria-label="Komentar">
+              <TextInput value={commentText} maxLength={240}
                 onChange={(e) => setCommentText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') sendComment() }}
-                placeholder={replyTo ? "Balas komentar…" : "Komentar anonim…"} />
-              <button aria-label="Kirim komentar" onClick={sendComment}><Send size={16} /></button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.article>
+                placeholder={replyTo ? 'Balas komentar…' : 'Komentar anonim…'} />
+            </Field>
+            <PrimaryButton aria-label="Kirim komentar" onPress={sendComment} style={{ padding: '12px 16px' }}>
+              <Send size={16} />
+            </PrimaryButton>
+          </CommentForm>
+        </Comments>
+      )}
+    </Card>
   )
 }
 
@@ -550,7 +702,7 @@ function MyPage({ deviceId, onShare, showToast }: {
 }) {
   const [mine, setMine] = useState<Confession[]>([])
   const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState<string>('')
+  const [editing, setEditing] = useState('')
   const [editText, setEditText] = useState('')
   const [replyText, setReplyText] = useState<Record<string, string>>({})
   const [recovery] = useLocalStorage('unsaid-recovery-code', '')
@@ -568,88 +720,101 @@ function MyPage({ deviceId, onShare, showToast }: {
   useEffect(() => { load() }, [deviceId]) // eslint-disable-line react-hooks/exhaustive-deps
   const unread = mine.reduce((n, p) => n + p.comments.filter((c) => !c.readAt && c.ownerId !== deviceId).length, 0)
   return (
-    <main className="page-section">
-      <div className="board-head"><h2>Pengakuan Saya</h2>
-        <p>Satu HP satu ID akun. Hapus cookie/data tidak mengubah ID; ganti browser di HP yang sama diantisipasi lewat pemetaan sidik jari. Browser membatasi sinyal demi privasi, jadi simpan kode pemulihanmu untuk klaim yang pasti.</p></div>
-      <div className="account-card">
+    <PageMain>
+      <H2>Pengakuan Saya</H2>
+      <Sub>Satu HP satu ID akun. Hapus cookie/data tidak mengubah ID; ganti browser di HP yang sama diantisipasi lewat pemetaan sidik jari. Browser membatasi sinyal demi privasi, jadi simpan kode pemulihanmu untuk klaim yang pasti.</Sub>
+      <Panel>
         <p><strong>ID perangkat:</strong> <code>{deviceId || 'memuat…'}</code></p>
-        {recovery ? <p><strong>Kode pemulihan:</strong> <code>{recovery}</code>{' '}
-          <button className="mini-btn" onClick={() => { copy(recovery); showToast('Kode pemulihan disalin. Simpan baik-baik.') }}>Salin</button></p>
+        {recovery
+          ? <p><strong>Kode pemulihan:</strong> <code>{recovery}</code>{' '}
+              <QuietButton onPress={() => { copy(recovery); showToast('Kode pemulihan disalin. Simpan baik-baik.') }}>Salin</QuietButton></p>
           : <p>Kode pemulihan muncul saat akun perangkat pertama dibuat di browser ini.</p>}
-        <div className="claim-row">
-          <input className="text-input small" value={claimCode} onChange={(e) => setClaimCode(e.target.value)} placeholder="Punya kode pemulihan? Tempel di sini" />
-          <button className="mini-btn" onClick={async () => {
+        <CommentForm>
+          <Field aria-label="Kode pemulihan">
+            <TextInput value={claimCode} onChange={(e) => setClaimCode(e.target.value)} placeholder="Punya kode pemulihan? Tempel di sini" />
+          </Field>
+          <GhostButton onPress={async () => {
             const id = await claimWithCode(claimCode.trim())
             showToast(id ? 'Akun berhasil diklaim di perangkat ini.' : 'Kode pemulihan tidak ditemukan.')
             if (id) setTimeout(() => window.location.reload(), 600)
-          }}>Klaim Akun</button>
-        </div>
-      </div>
-      {unread > 0 && <button className="btn-ghost" onClick={async () => {
+          }}>Klaim Akun</GhostButton>
+        </CommentForm>
+      </Panel>
+      {unread > 0 && <Row style={{ marginBottom: 20 }}><GhostButton onPress={async () => {
         await fetch('/api/me/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId }) })
         showToast('Semua komentar ditandai dibaca.'); load()
-      }}>Tandai {unread} komentar baru dibaca</button>}
-      {loading ? <p className="page-note">Memuat pengakuanmu…</p>
-        : mine.length === 0 ? <div className="empty"><Pin size={28} /><p>Belum ada pengakuan dari perangkat ini. Tempel pengakuan pertamamu dari tombol tulis di bawah.</p></div>
+      }}>Tandai {unread} komentar baru dibaca</GhostButton></Row>}
+      {loading ? <Note>Memuat pengakuanmu…</Note>
+        : mine.length === 0 ? <Empty><p>Belum ada pengakuan dari perangkat ini. Tempel pengakuan pertamamu dari tombol tulis di bawah.</p></Empty>
         : mine.map((item) => (
-          <article key={item.id} className="card my-card" style={{ background: item.color }}>
-            <div className="card-meta">
-              <span className="card-category"><Emoji src={CATEGORY_EMOJI[item.category]} size={15} /> {item.category}</span>
-              <span className={`status-badge ${item.status}`}>{item.status === 'lolos' ? 'Tampil' : item.status === 'tahan' ? 'Antrean moderasi' : 'Ditolak'}</span>
-              <span className="card-time">{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</span>
-            </div>
+          <Card key={item.id} style={{ ['--card-color' as string]: item.color }}>
+            <CardMeta>
+              <CategoryLabel>{item.category}</CategoryLabel>
+              <StatusBadge className={item.status}>{item.status === 'lolos' ? 'Tampil' : item.status === 'tahan' ? 'Antrean moderasi' : 'Ditolak'}</StatusBadge>
+              <TimeLabel>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</TimeLabel>
+            </CardMeta>
             {editing === item.id ? (
-              <>
-                <textarea className="text-input" rows={4} maxLength={500} value={editText} onChange={(e) => setEditText(e.target.value)} />
-                <div className="card-actions" style={{ marginTop: 10 }}>
-                  <button className="reaction" onClick={async () => {
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <Field aria-label="Edit pengakuan">
+                  <TextAreaInput value={editText} maxLength={500} onChange={(e) => setEditText(e.target.value)} />
+                </Field>
+                <Row>
+                  <PrimaryButton onPress={async () => {
                     const res = await fetch(`/api/posts/${item.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId, text: editText }) })
                     const data = await res.json()
                     showToast(data.ok ? 'Pengakuan diperbarui, moderasi ulang selesai.' : 'Gagal memperbarui pengakuan.')
                     setEditing(''); load()
-                  }}>Simpan</button>
-                  <button className="reaction" onClick={() => setEditing('')}>Batal</button>
-                </div>
-              </>
-            ) : <p className="card-text">{item.text}</p>}
-            {item.moderationReason && item.status !== 'lolos' && <p className="page-note">Alasan moderasi: {item.moderationReason}</p>}
-            <p className="card-alias">— {item.alias}{item.kampus ? ` · ${item.kampus}` : ''}</p>
-            <div className="card-actions">
-              {REACTIONS.map(({ key, emoji }) => <span key={key} className="reaction"><Emoji src={emoji} size={19} /> {item.reactions[key]}</span>)}
-              <button className="icon-btn" onClick={() => onShare(item)}><Share2 size={16} /> Gambar</button>
-              <button className="icon-btn" onClick={() => { setEditing(item.id); setEditText(item.text) }}>Edit</button>
-              <button className="icon-btn danger" onClick={async () => {
-                const res = await fetch(`/api/posts/${item.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
-                showToast((await res.json()).ok ? 'Pengakuan dihapus.' : 'Gagal menghapus.')
-                load()
-              }}><Trash2 size={15} /> Hapus</button>
-            </div>
-            <div className="comments">
-              {item.comments.length === 0 && <p className="comment-empty">Belum ada komentar masuk.</p>}
+                  }}>Simpan</PrimaryButton>
+                  <GhostButton onPress={() => setEditing('')}>Batal</GhostButton>
+                </Row>
+              </div>
+            ) : <CardText style={{ cursor: 'default' }}>{item.text}</CardText>}
+            {item.moderationReason && item.status !== 'lolos' && <Note style={{ marginBottom: 10 }}>Alasan moderasi: {item.moderationReason}</Note>}
+            <Alias>— {item.alias}{item.kampus ? ` · ${item.kampus}` : ''}</Alias>
+            <CardActions>
+              {REACTIONS.map(({ key, label, Icon }) => (
+                <span key={key} aria-label={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 10px', fontWeight: 600, fontSize: 13.5, color: token.inkSoft }}>
+                  <Icon size={17} /> {item.reactions[key]}
+                </span>
+              ))}
+              <IconButton onPress={() => onShare(item)}><Share2 size={16} /> Gambar</IconButton>
+              <IconButton onPress={() => { setEditing(item.id); setEditText(item.text) }}>Edit</IconButton>
+              <span style={{ marginLeft: 'auto' }}>
+                <IconButton aria-label="Hapus pengakuan" onPress={async () => {
+                  const res = await fetch(`/api/posts/${item.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
+                  showToast((await res.json()).ok ? 'Pengakuan dihapus.' : 'Gagal menghapus.')
+                  load()
+                }}><Trash2 size={15} /> Hapus</IconButton>
+              </span>
+            </CardActions>
+            <Comments>
+              {item.comments.length === 0 && <Note>Belum ada komentar masuk.</Note>}
               {item.comments.map((c) => (
-                <div key={c.id} className={c.parentId ? 'comment reply' : 'comment'}>
+                <CommentBox key={c.id} className={c.parentId ? 'reply' : ''}>
                   <strong>{c.alias}</strong>
                   <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}{!c.readAt && c.ownerId !== deviceId ? ' · baru' : ''}</span>
                   <p>{c.text}</p>
-                  <div className="comment-form">
-                    <input className="text-input small" value={replyText[c.id] || ''} maxLength={240}
-                      onChange={(e) => setReplyText({ ...replyText, [c.id]: e.target.value })} placeholder="Balas komentar ini…" />
-                    <button aria-label="Balas" onClick={async () => {
+                  <CommentForm>
+                    <Field aria-label="Balas komentar">
+                      <TextInput value={replyText[c.id] || ''} maxLength={240}
+                        onChange={(e) => setReplyText({ ...replyText, [c.id]: e.target.value })} placeholder="Balas komentar ini…" />
+                    </Field>
+                    <PrimaryButton aria-label="Balas" style={{ padding: '12px 16px' }} onPress={async () => {
                       const text = (replyText[c.id] || '').trim()
                       if (text.length < 2) return
                       await fetch(`/api/posts/${item.id}/comments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId, alias: item.alias, text, parentId: c.id }) })
                       setReplyText({ ...replyText, [c.id]: '' }); showToast('Balasan terkirim.'); load()
-                    }}><Send size={16} /></button>
-                    {c.ownerId === deviceId && <button aria-label="Hapus komentar" onClick={async () => {
+                    }}><Send size={16} /></PrimaryButton>
+                    {c.ownerId === deviceId && <IconButton aria-label="Hapus komentar" onPress={async () => {
                       await fetch(`/api/comments/${c.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' }); load()
-                    }}><Trash2 size={15} /></button>}
-                  </div>
-                </div>
+                    }}><Trash2 size={15} /></IconButton>}
+                  </CommentForm>
+                </CommentBox>
               ))}
-            </div>
-          </article>
+            </Comments>
+          </Card>
         ))}
-    </main>
+    </PageMain>
   )
 }
 
@@ -661,40 +826,44 @@ function KampusPage({ items, onPick }: { items: Confession[]; onPick: (nama: str
   items.forEach((i) => { if (i.kampus) counts.set(i.kampus, (counts.get(i.kampus) || 0) + 1) })
   const shown = list.filter((k) => !q || `${k.nama} ${k.singkatan} ${k.kota} ${k.provinsi}`.toLowerCase().includes(q.toLowerCase()))
   return (
-    <main className="page-section">
-      <div className="board-head"><h2>Papan Kampus</h2><p>Pilih kampus untuk melihat pengakuan dari kampus itu. Data kampus berbasis PDDikti.</p></div>
-      <label className="search"><Search size={17} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari kampus, kota, provinsi…" /></label>
-      <div className="kampus-grid">
+    <PageMain>
+      <H2>Papan Kampus</H2>
+      <Sub>Pilih kampus untuk melihat pengakuan dari kampus itu. Data kampus berbasis PDDikti.</Sub>
+      <SearchBox aria-label="Cari kampus" value={q} onChange={setQ}>
+        <Search size={17} />
+        <TextInput placeholder="Cari kampus, kota, provinsi…" />
+        {q && <IconButton aria-label="Hapus pencarian" onPress={() => setQ('')}><X size={15} /></IconButton>}
+      </SearchBox>
+      <KampusGrid>
         {shown.map((k) => (
-          <button key={k.id} className="kampus-card" onClick={() => onPick(k.nama)}>
-            <Emoji src={CATEGORY_EMOJI['Sekolah/Kampus']} size={26} />
+          <KampusCard key={k.id} onPress={() => onPick(k.nama)}>
             <strong>{k.nama}</strong>
             <small>{k.kelompok} · {k.kota}{k.kota ? ', ' : ''}{k.provinsi}</small>
             <span>{counts.get(k.nama) || 0} pengakuan di papan</span>
-          </button>
+          </KampusCard>
         ))}
-      </div>
-    </main>
+      </KampusGrid>
+    </PageMain>
   )
 }
 
 function InfoPage({ kind }: { kind: 'aturan' | 'tentang' }) {
   return (
-    <main className="page-section">
-      <div className="board-head"><h2>{kind === 'aturan' ? 'Aturan Papan' : 'Tentang Unsaid'}</h2></div>
-      <div className="info-card">
+    <PageMain>
+      <H2>{kind === 'aturan' ? 'Aturan Papan' : 'Tentang Unsaid'}</H2>
+      <Sub>{kind === 'aturan' ? 'Agar papan tetap aman untuk semua orang.' : 'Papan pengakuan anonim untuk kampus dan umum.'}</Sub>
+      <Panel>
         {kind === 'aturan' ? <>
           <p><strong>Jaga orang lain.</strong> Jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi siapa pun. Fitnah, doxing, pelecehan, ancaman, dan spam ditahan atau ditolak moderasi.</p>
           <p><strong>Moderasi berlapis.</strong> Pengakuan dinilai AI dan filter lokal sebelum tampil. Yang meragukan masuk antrean. Kartu yang dilaporkan 3 perangkat berbeda otomatis disembunyikan.</p>
           <p><strong>Satu HP satu ID.</strong> Akunmu terikat perangkat lewat sidik jari browser. Hapus cookie tidak mengubah ID, ganti browser di HP yang sama diantisipasi pemetaan sidik jari. Simpan kode pemulihan di halaman Saya untuk klaim yang pasti, karena browser membatasi sinyal demi privasi.</p>
           <p><strong>Butuh bantuan?</strong> Bila kamu sedang tertekan, cerita ke orang terdekat atau tenaga profesional. Papan ini tempat curhat, bukan pengganti bantuan darurat.</p>
         </> : <>
-          <p><strong>Unsaid — tulis yang tak terucap.</strong> Papan pengakuan anonim berbentuk sticky notes: tempel, beri reaksi, komentar, lalu bagikan sebagai gambar ke WA dan sosial.</p>
-          <p>Dibangun dengan Next.js, Neon, moderasi AI Bynara, notifikasi Firebase, dan emoji Twemoji (CC BY 4.0). Data kampus berbasis PDDikti.</p>
+          <p><strong>Unsaid — tulis yang tak terucap.</strong> Papan pengakuan anonim: tempel, beri reaksi, komentar, lalu bagikan sebagai gambar ke WA dan sosial.</p>
+          <p>Dibangun dengan Next.js, React Aria, Emotion, Neon, moderasi AI Bynara, dan notifikasi Firebase. Data kampus berbasis PDDikti.</p>
           <p>Pengakuanmu bisa dikelola di halaman Saya: edit, hapus, balas komentar, dan lihat status moderasinya.</p>
         </>}
-      </div>
-    </main>
+      </Panel>
+    </PageMain>
   )
 }
