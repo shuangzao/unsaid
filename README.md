@@ -71,8 +71,9 @@ Emoji SVG: Twemoji (https://github.com/jdecked/twemoji), lisensi CC BY 4.0.
 - `/` board, `/write`, `/me`, `/campuses`, `/campuses/[id]`,
   `/confessions/[id]`, `/explore`, `/rules`, `/about`
 - Legacy Indonesian routes redirect to the English routes.
-- Visual: editorial black-and-white paper (fiber texture, dog-ear folds,
-  crease lines, moderation stamp) with Instagram-gradient accents.
+- Visual: professional modern social UI — neutral light background, white
+  surfaces, layered soft shadows, consistent radius, Instagram-gradient
+  accents only for the logo, primary buttons, and active states.
 - Instagram posting: owner posts an approved confession from `/me`;
   server renders a 1080x1350 JPEG card at `/api/posts/[id]/card` and
   publishes via Graph API container + publish. Instagram mentions are
