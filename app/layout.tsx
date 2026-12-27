@@ -12,13 +12,16 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://unsaid-shuangzao.vercel.app'),
+  metadataBase: new URL('https://unsaid.invitnesia.com'),
+  alternates: { canonical: '/' },
+  keywords: ['menfess','pengakuan anonim','curhat anonim','menfess kampus','unsaid'],
+  robots: { index: true, follow: true },
   title: 'Unsaid — tulis yang tak terucap',
   description: 'Unsaid — tulis yang tak terucap. Pengakuan dan curhatan anonim, tempel di papan, dapatkan reaksi dan komentar tanpa nama, bagikan sebagai gambar ke WA dan sosial.',
   openGraph: {
     title: 'Unsaid — tulis yang tak terucap',
     description: 'Pengakuan anonim di papan sticky notes. Tempel, beri reaksi, bagikan sebagai gambar.',
-    type: 'website', locale: 'id_ID', siteName: 'Unsaid',
+    type: 'website', locale: 'id_ID', siteName: 'Unsaid', url: 'https://unsaid.invitnesia.com',
   },
   twitter: { card: 'summary_large_image', title: 'Unsaid — tulis yang tak terucap', description: 'Pengakuan anonim, tempel di papan, bagikan sebagai gambar.' },
 }
