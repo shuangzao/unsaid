@@ -67,7 +67,7 @@ export const IconButton = styled(AriaButton)`
 export const Chip = styled(AriaToggleButton)`
   display: inline-flex; align-items: center; gap: 6px; min-height: 38px;
   border: 1px solid ${token.line}; border-radius: 999px; padding: 7px 14px;
-  background: ${token.surface}; color: ${token.inkSoft}; font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer;
+  background: ${token.surface}; color: ${token.inkSoft}; font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; flex: none;
   &[data-hovered] { border-color: ${token.lineStrong}; color: ${token.ink}; }
   &[data-selected] { background: ${token.ink}; border-color: ${token.ink}; color: #FFFFFF; }
   &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 2px; }
