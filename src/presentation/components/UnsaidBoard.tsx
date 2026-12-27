@@ -103,7 +103,6 @@ const H1 = styled.h1`
   font-size: clamp(24px, 6.4vw, 31px); line-height: 1.18; margin: 0 0 10px; max-width: 560px;
   em { font-style: normal; color: ${token.accentDark}; }
 `
-const Lead = styled.p`margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
 const HeroActions = styled.div`display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%;
   > button { width: 100%; min-width: 0; min-height: 40px; height: 40px; padding: 0 8px; justify-content: center; white-space: nowrap; font-size: 14px; font-weight: 650; gap: 7px; }
@@ -1136,7 +1135,6 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
           </Chip>
         ))}
       </Row>
-      <Note style={{ marginTop: 6 }}>Akun ini dimention di caption bila pengakuan diposting ke Instagram.</Note>
     </div>
   )}
   <div>
@@ -1180,7 +1178,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   <PrimaryButton type="submit" isDisabled={board.submitting} style={{ width: '100%' }}>
     {board.submitting ? <SpinIcon size={16} /> : <Send size={16} />} {board.submitting ? 'Memeriksa moderasi…' : 'Tempel ke Papan'}
   </PrimaryButton>
-  <Note style={{ textAlign: 'center' }}>Moderasi AI server-side + filter lokal, batas {MAX_CONFESSION_LENGTH} karakter, jeda 30 detik. Yang meragukan masuk antrean. Draf tersimpan otomatis di perangkat ini.</Note>
+  <Note style={{ textAlign: 'center' }}>Maks {MAX_CONFESSION_LENGTH} karakter · jeda 30 detik</Note>
   {watched.text.trim() && (
     <QuietButton style={{ alignSelf: 'center', color: token.danger }} onPress={() => confirmAction({
       title: 'Buang draf ini?', body: 'Teks pengakuan yang sedang kamu tulis akan dihapus dari perangkat ini dan tidak bisa dikembalikan.',
@@ -1210,7 +1208,6 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             <div>
               <Eyebrow>Pengakuan anonim · moderasi ketat</Eyebrow>
               <H1>Tulis yang selama ini cuma kamu <em>simpan sendiri.</em></H1>
-              <Lead>Tempel pengakuan atau curhatanmu di papan. Orang lain bisa memberi hati, api, tawa, dan komentar — semuanya tanpa nama.</Lead>
               <HeroActions>
                 <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={16} strokeWidth={2} /> Tempel Pengakuan</PrimaryButton>
                 <GhostButton onPress={() => boardRef.current?.scrollIntoView({ behavior: 'smooth' })}><LayoutList size={16} strokeWidth={2} /> Lihat Papan</GhostButton>
@@ -1248,7 +1245,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
 
         <Wrap><Main ref={boardRef}>
           <H2>{view === 'campus-detail' ? (ui.campusFilter || 'Papan Kampus') : 'Papan hari ini'}</H2>
-          <Sub>{board.totalVisible} pengakuan · anonim, tanpa daftar.{board.serverConfigured ? '' : ' Pengakuan yang kamu tempel tersimpan di perangkat ini.'}</Sub>
+          <Sub>{board.totalVisible} pengakuan</Sub>
           {board.error && (
             <ErrorBox role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
               <span>Papan gagal dimuat dari server. Menampilkan data terakhir di perangkat ini.</span>
@@ -1300,7 +1297,6 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             <Empty>
               <EmptyIcon aria-hidden="true"><i><SearchX size={26} /></i></EmptyIcon>
               <strong>Belum ada pengakuan yang cocok</strong>
-              <p>Coba kata lain, longgarkan filternya, atau tempel pengakuan pertamamu di papan ini.</p>
               <Row style={{ justifyContent: 'center' }}>
                 <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={16} /> Tulis Pengakuan</PrimaryButton>
                 {(ui.query || ui.filter !== 'Semua' || ui.campusFilter || ui.range) && (
@@ -1322,8 +1318,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
           {board.fetchingMore && <FeedSkeleton label="Memuat pengakuan berikutnya" rows={2} />}
           <div ref={sentinelRef} aria-hidden="true" />
           <Footer>
-            Jaga papan tetap aman: jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi orang lain.
-            Kartu yang dilaporkan 3 kali otomatis disembunyikan. <Link href="/rules">Baca aturan papan</Link> · <Link href="/about">Tentang Unsaid</Link>
+            <Link href="/rules">Aturan</Link> · <Link href="/about">Tentang</Link>
           </Footer>
         </Main></Wrap>
       </>)}
@@ -1332,7 +1327,6 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
         <PageMain>
           <SectionEyebrow>Pengakuan baru</SectionEyebrow>
           <H2>Tulis Pengakuan</H2>
-          <Sub>Tempel pengakuan atau curhatanmu. Moderasi AI menilai sebelum tampil; yang meragukan masuk antrean.</Sub>
           {composerInner}
         </PageMain>
       )}
@@ -1497,7 +1491,6 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               ui.showToast('Gambar PNG diunduh.')
             } catch { ui.showToast('Gagal mengunduh gambar. Coba lagi.') } finally { setDownloadBusy(false) }
           }}>{downloadBusy ? <SpinIcon size={15} /> : null} {downloadBusy ? 'Menyiapkan…' : 'Unduh PNG'}</GhostButton>
-          <Note style={{ textAlign: 'center' }}>Gambar 1080px, tajam untuk WA Story, status, dan feed sosial.</Note>
         </Sheet>
       </BottomSheet>
 
@@ -1689,10 +1682,17 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
       {open && (
         <motion.div initial={reduceMotion ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.22 }}>
         <Comments>
-          {localComments.length === 0 && <Note>Belum ada komentar. Jadilah yang pertama menyemangati.</Note>}
+          {localComments.length === 0 && <Note>Belum ada komentar.</Note>}
           {(() => {
-            const roots = localComments.filter((c) => !c.parentId || !localComments.some((p) => p.id === c.parentId))
             const repliesOf = (id: string) => localComments.filter((c) => c.parentId === id)
+              .sort((x, y) => x.at - y.at)
+            // Teratas gaya Threads/Twitter: suka + balasan + kesegaran, seri = terbaru dulu.
+            const topScore = (c: typeof localComments[number]) =>
+              (c.likes || 0) * 4 + repliesOf(c.id).length * 3 +
+              Math.max(0, 24 - (Date.now() - c.at) / 3_600_000) / 12
+            const roots = localComments
+              .filter((c) => !c.parentId || !localComments.some((p) => p.id === c.parentId))
+              .sort((x, y) => topScore(y) - topScore(x) || y.at - x.at)
             const renderComment = (c: typeof localComments[number], isReply: boolean) => (
               <CommentBox key={c.id} className={isReply ? 'reply' : ''}>
                 <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
@@ -1731,6 +1731,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
             )
             const shown = roots.slice(0, visibleRoots)
             return (<>
+              {roots.length > 1 && <Note style={{ margin: '0 0 4px' }}>Komentar teratas</Note>}
               {shown.flatMap((root) => [
                 renderComment(root, false),
                 ...repliesOf(root.id).map((reply) => renderComment(reply, true)),
@@ -1906,7 +1907,6 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
         <div>
           <h2>{profileName}</h2>
           <p className="alias">@{profileName.toLowerCase().replace(/\s+/g, '')}</p>
-          <p className="bio">Pengakuan anonimku di Unsaid. Satu HP satu ID, tanpa daftar.</p>
           <p className="stats"><strong>{mine.length}</strong> pengakuan · <strong>{totalReactionsMine}</strong> reaksi · <strong>{totalCommentsMine}</strong> komentar</p>
         </div>
         <ProfileAvatar aria-hidden="true">
@@ -1930,13 +1930,12 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
         <ProfileTab aria-pressed={tab === 'akun'} className={tab === 'akun' ? 'active' : ''} onPress={() => setTab('akun')}>Akun</ProfileTab>
       </ProfileTabs>
       {tab === 'akun' && (<>
-      <Sub style={{ marginTop: 16 }}>Satu HP satu ID akun. Hapus cookie/data tidak mengubah ID; ganti browser di HP yang sama diantisipasi lewat pemetaan sidik jari. Browser membatasi sinyal demi privasi, jadi simpan kode pemulihanmu untuk klaim yang pasti.</Sub>
       <Panel>
         <p><strong>ID perangkat:</strong> <code>{deviceId || 'memuat…'}</code></p>
         {recovery
           ? <p><strong>Kode pemulihan:</strong> <code>{recovery}</code>{' '}
               <QuietButton onPress={() => { copy(recovery); showToast('Kode pemulihan disalin. Simpan baik-baik.') }}>Salin</QuietButton></p>
-          : <p>Kode pemulihan muncul saat akun perangkat pertama dibuat di browser ini.</p>}
+          : <p>Kode pemulihan belum tersedia.</p>}
         <CommentForm>
           <Field aria-label="Kode pemulihan">
             <TextInput value={claimCode} onChange={(e) => setClaimCode(e.target.value)} placeholder="Punya kode pemulihan? Tempel di sini" />
@@ -1964,7 +1963,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
       </>)}
       {tab === 'pengakuan' && (<>
       {loading ? <FeedSkeleton label="Memuat pengakuanmu" rows={3} />
-        : mine.length === 0 ? <Empty><EmptyIcon aria-hidden="true"><i><PenLine size={24} /></i></EmptyIcon><strong>Belum ada pengakuanmu</strong><p>Tempel pengakuan pertamamu dari tombol tulis di bawah, lalu kelola semuanya dari halaman ini.</p></Empty>
+        : mine.length === 0 ? <Empty><EmptyIcon aria-hidden="true"><i><PenLine size={24} /></i></EmptyIcon><strong>Belum ada pengakuanmu</strong></Empty>
         : mine.map((item) => (
           <Card key={item.id} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: CATEGORY_THEME[item.category].bg, ['--cat-ink' as string]: CATEGORY_THEME[item.category].ink, ['--cat-bar' as string]: CATEGORY_THEME[item.category].bar }}>
             <CardMeta className="me-meta">
@@ -2039,8 +2038,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
         loading ? <FeedSkeleton label="Memuat komentar masuk" rows={3} />
         : incoming.length === 0 ? (
           <Empty><EmptyIcon aria-hidden="true"><i><MessageCircle size={24} /></i></EmptyIcon>
-            <strong>Belum ada balasan</strong>
-            <p>Komentar yang masuk ke pengakuanmu akan tampil di sini.</p></Empty>
+            <strong>Belum ada balasan</strong></Empty>
         ) : (
           <Comments>
             {incoming.map(({ item, c }) => (
@@ -2089,8 +2087,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
         loading ? <FeedSkeleton label="Memuat media pengakuanmu" rows={3} />
         : mine.length === 0 ? (
           <Empty><EmptyIcon aria-hidden="true"><i><Share2 size={24} /></i></EmptyIcon>
-            <strong>Belum ada media</strong>
-            <p>Pengakuanmu bisa dibagikan sebagai gambar dari sini.</p></Empty>
+            <strong>Belum ada media</strong></Empty>
         ) : (
           <MediaGrid>
             {mine.map((item) => (
@@ -2119,7 +2116,6 @@ function CampusesPage({ items, onPick }: { items: Confession[]; onPick: (k: { id
     <PageMain>
       <SectionEyebrow>Kampus Indonesia</SectionEyebrow>
       <H2>Papan Kampus</H2>
-      <Sub>Pilih kampus untuk melihat pengakuan dari kampus itu. Data kampus berbasis PDDikti, logo dari Wikimedia.</Sub>
       <SearchBox aria-label="Cari kampus" value={q} onChange={setQ}>
         <Search size={17} />
         <TextInput placeholder="Cari kampus…" />
@@ -2150,7 +2146,6 @@ function InfoPage({ kind }: { kind: 'rules' | 'about' }) {
     <PageMain>
       <SectionEyebrow>{kind === 'rules' ? 'Keamanan papan' : 'Unsaid'}</SectionEyebrow>
       <H2>{kind === 'rules' ? 'Aturan Papan' : 'Tentang Unsaid'}</H2>
-      <Sub>{kind === 'rules' ? 'Agar papan tetap aman untuk semua orang.' : 'Papan pengakuan anonim untuk kampus dan umum.'}</Sub>
       <Panel>
         {kind === 'rules' ? <>
           <RuleRow><RuleIcon><HeartHandshake size={19} /></RuleIcon>
@@ -2160,16 +2155,12 @@ function InfoPage({ kind }: { kind: 'rules' | 'about' }) {
           <RuleRow><RuleIcon><Scale size={19} /></RuleIcon>
             <p><strong>Dilarang dan ditolak:</strong> ujaran kebencian berbasis suku, agama, ras, antargolongan, atau identitas; ancaman kekerasan; pelecehan dan perundungan terarah; menyebar data pribadi orang lain; fitnah dan tuduhan menyebut nama orang; konten seksual melibatkan anak; dorongan bunuh diri atau menyakiti diri; penipuan; spam; dan ajakan melakukan tindak kriminal. Papan ini taat hukum Indonesia, termasuk UU ITE dan perlindungan data pribadi.</p></RuleRow>
           <RuleRow><RuleIcon><Smartphone size={19} /></RuleIcon>
-            <p><strong>Satu HP satu ID.</strong> Akunmu terikat perangkat lewat sidik jari browser. Hapus cookie tidak mengubah ID, ganti browser di HP yang sama diantisipasi pemetaan sidik jari. Simpan kode pemulihan di halaman Saya untuk klaim yang pasti, karena browser membatasi sinyal demi privasi.</p></RuleRow>
+            <p><strong>Satu HP satu ID.</strong> Simpan kode pemulihan di halaman Saya.</p></RuleRow>
           <RuleRow><RuleIcon><Heart size={19} /></RuleIcon>
             <p><strong>Butuh bantuan?</strong> Bila kamu sedang tertekan, cerita ke orang terdekat atau tenaga profesional. Papan ini tempat curhat, bukan pengganti bantuan darurat.</p></RuleRow>
         </> : <>
           <RuleRow><RuleIcon><MessagesSquare size={19} /></RuleIcon>
-            <p><strong>Unsaid — tulis yang tak terucap.</strong> Papan pengakuan anonim: tempel, beri reaksi, komentar, lalu bagikan sebagai gambar ke WA dan sosial.</p></RuleRow>
-          <RuleRow><RuleIcon><ShieldCheck size={19} /></RuleIcon>
-            <p>Dibangun dengan Next.js, React Aria, Emotion, Neon, moderasi AI Bynara, dan notifikasi Firebase. Data kampus berbasis PDDikti.</p></RuleRow>
-          <RuleRow><RuleIcon><UserRound size={19} /></RuleIcon>
-            <p>Pengakuanmu bisa dikelola di halaman Saya: edit, hapus, balas komentar, dan lihat status moderasinya.</p></RuleRow>
+            <p><strong>Unsaid — tulis yang tak terucap.</strong></p></RuleRow>
         </>}
       </Panel>
     </PageMain>
