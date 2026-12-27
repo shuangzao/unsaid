@@ -4,6 +4,9 @@ export interface ModerationResult {
   decision: ModerationDecision
   reason: string
   source: 'ai' | 'lokal'
+  /** Skor emosi AI 0-100 + label unggulan untuk ranking papan (bila AI menilai). */
+  aiScore?: number
+  aiLabel?: 'pedas' | 'terasa' | 'menyentuh' | 'lucu' | 'biasa'
 }
 
 const BAD_WORDS = [
