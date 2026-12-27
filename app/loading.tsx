@@ -1,17 +1,17 @@
 const shimmer = {
-  background: 'linear-gradient(100deg, #EEF0F3 40%, #F4F5F7 50%, #EEF0F3 60%)',
+  background: 'linear-gradient(100deg, #1E1E1E 40%, #101010 50%, #1E1E1E 60%)',
   backgroundSize: '200% 100%',
   animation: 'unsaid-shimmer 1.4s ease-in-out infinite',
 } as const
 
 export default function Loading() {
   return (
-    <main style={{ minHeight: '100dvh', background: '#F4F5F7', color: '#16181D', padding: '28px 18px', fontFamily: 'system-ui, sans-serif' }}>
+    <main style={{ minHeight: '100dvh', background: '#101010', color: '#F3F5F7', padding: '28px 18px', fontFamily: 'system-ui, sans-serif' }}>
       <style>{`@keyframes unsaid-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }`}</style>
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 34 }}>
-          <div style={{ width: 34, height: 34, borderRadius: 11, background: 'linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>U</div>
+          <div style={{ width: 34, height: 34, borderRadius: 11, background: '#F3F5F7', color: '#101010', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>U</div>
           <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-.03em' }}>Unsaid</div>
         </div>
         <div aria-hidden="true" style={{ ...shimmer, height: 26, width: '46%', borderRadius: 999, marginBottom: 18 }} />
@@ -28,7 +28,7 @@ export default function Loading() {
             boxShadow: '0 10px 28px -14px rgba(16,24,40,.16)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-              <div style={{ width: 38, height: 38, borderRadius: '50%', padding: 2.5, background: 'linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)' }}>
+              <div style={{ width: 38, height: 38, borderRadius: '50%', padding: 2.5, background: '#262626' }}>
                 <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: card.dark ? '#17181D' : '#fff' }} />
               </div>
               <div style={{ ...shimmer, height: 12, width: '26%', borderRadius: 999 }} />
