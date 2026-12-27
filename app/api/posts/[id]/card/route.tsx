@@ -34,25 +34,33 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const date = new Date(post.at).toLocaleDateString('id-ID', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta',
   }).toUpperCase()
-  const fontSize = post.text.length > 260 ? 44 : post.text.length > 150 ? 54 : 64
+  const fontSize = post.text.length > 260 ? 42 : post.text.length > 150 ? 52 : 60
   const image = new ImageResponse((
-    <div style={{ width: '100%', height: '100%', display: 'flex', background: '#E9E6DE', padding: 72, fontFamily: 'Plus Jakarta Sans' }}>
-      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: '100%', background: '#FCFBF6', border: '2px solid #141311', boxShadow: '14px 18px 0 rgba(20,19,17,.16)', padding: '0 68px 44px' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', background: '#F5F6F8', padding: 64, fontFamily: 'Plus Jakarta Sans' }}>
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: '100%', background: '#FFFFFF', border: '2px solid #E5E8EE', borderRadius: 44, boxShadow: '0 34px 70px rgba(16,24,40,.18)', padding: '0 64px 48px', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 12, background: IG_GRADIENT, display: 'flex' }} />
-        <div style={{ position: 'absolute', top: 0, bottom: 0, left: '46%', width: 90, background: 'linear-gradient(90deg,rgba(20,19,17,0),rgba(20,19,17,.07),rgba(255,255,255,0))', display: 'flex' }} />
-        <div style={{ position: 'absolute', top: 12, right: 0, width: 0, height: 0, borderTop: '64px solid #E9E6DE', borderLeft: '64px solid #E4E0D2', display: 'flex' }} />
-        <div style={{ marginTop: 58, fontSize: 21, fontWeight: 800, letterSpacing: 4, color: '#4C4A44', display: 'flex' }}>{date}</div>
-        <div style={{ marginTop: 18, textAlign: 'center', fontFamily: 'Fraunces', fontSize: 104, fontWeight: 700, color: '#141311', display: 'flex', justifyContent: 'center' }}>Unsaid</div>
-        <div style={{ marginTop: 22, height: 6, background: IG_GRADIENT, display: 'flex' }} />
-        <div style={{ marginTop: 8, height: 2, background: '#141311', display: 'flex' }} />
-        <div style={{ marginTop: 44, fontSize: 27, fontWeight: 800, letterSpacing: 5, color: '#141311', display: 'flex' }}>{post.category.toUpperCase()}</div>
-        <div style={{ marginTop: 36, fontFamily: 'Fraunces', fontSize, fontWeight: 600, lineHeight: 1.42, color: '#141311', display: 'flex' }}>{post.text}</div>
+        <div style={{ marginTop: 64, display: 'flex', alignItems: 'center', gap: 18 }}>
+          <div style={{ width: 72, height: 72, borderRadius: 22, background: IG_GRADIENT, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40, fontWeight: 800 }}>U</div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1, color: '#111318', display: 'flex' }}>Unsaid</div>
+            <div style={{ fontSize: 24, fontWeight: 600, color: '#8A919E', display: 'flex' }}>Tulis yang tak terucap</div>
+          </div>
+          <div style={{ marginLeft: 'auto', fontSize: 23, fontWeight: 800, color: '#4B5563', background: '#F1F3F6', borderRadius: 999, padding: '10px 20px', display: 'flex' }}>{post.category}</div>
+        </div>
+        <div style={{ marginTop: 72, fontSize, fontWeight: 600, lineHeight: 1.45, color: '#111318', display: 'flex' }}>{post.text}</div>
         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: 27, fontWeight: 800, letterSpacing: 3, color: '#4C4A44', display: 'flex' }}>{`— ${post.alias.toUpperCase()}`}</div>
-          {post.campus ? <div style={{ marginTop: 10, fontSize: 25, fontWeight: 600, color: '#4C4A44', display: 'flex' }}>{post.campus.slice(0, 52)}</div> : null}
-          <div style={{ marginTop: 26, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 25, fontWeight: 600, color: '#85827A', display: 'flex' }}>unsaid-shuangzao.vercel.app</div>
-            <div style={{ border: '3px solid rgba(166,43,31,.75)', color: 'rgba(166,43,31,.85)', fontSize: 26, fontWeight: 800, letterSpacing: 3, padding: '8px 22px', transform: 'rotate(-4deg)', display: 'flex' }}>UNSAID</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ width: 62, height: 62, borderRadius: 999, background: IG_GRADIENT, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 54, height: 54, borderRadius: 999, background: '#FFFFFF', color: '#111318', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 800 }}>{(post.alias || 'A').trim().charAt(0).toUpperCase()}</div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div style={{ fontSize: 31, fontWeight: 800, color: '#111318', display: 'flex' }}>{post.alias}</div>
+              {post.campus ? <div style={{ fontSize: 24, fontWeight: 600, color: '#8A919E', display: 'flex' }}>{post.campus.slice(0, 52)}</div> : null}
+            </div>
+          </div>
+          <div style={{ marginTop: 36, paddingTop: 28, borderTop: '2px solid #E5E8EE', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontSize: 25, fontWeight: 700, color: '#B91C5C', display: 'flex' }}>@unsaid.official.menfess</div>
+            <div style={{ fontSize: 24, fontWeight: 600, color: '#8A919E', display: 'flex' }}>unsaid-shuangzao.vercel.app</div>
           </div>
         </div>
       </div>
