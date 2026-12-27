@@ -21,8 +21,19 @@ const LEET_MAP: Record<string, string> = {
   '6': 'g', '7': 't', '8': 'b', '9': 'g', '@': 'a', '$': 's', '!': 'i',
 }
 
+const HOMOGLYPHS: Record<string, string> = {
+  'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x',
+  'і': 'i', 'ј': 'j', 'ѕ': 's', 'һ': 'h', 'ԁ': 'd', 'ɡ': 'g', 'ⅼ': 'l',
+}
+/** Normalisasi anti-penyamaran: NFKC, buang zero-width/bidi, homoglyph -> latin. */
+export function normalizeForModeration(text: string): string {
+  return text.normalize('NFKC')
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '')
+    .split('').map((c) => HOMOGLYPHS[c] ?? c).join('')
+}
+
 function normalizeVariants(text: string): { spaced: string; squashed: string } {
-  const leet = text.toLowerCase().replace(/[0-9@$!]/g, (c) => LEET_MAP[c] ?? c)
+  const leet = normalizeForModeration(text).toLowerCase().replace(/[0-9@$!]/g, (c) => LEET_MAP[c] ?? c)
   const spaced = ` ${leet.replace(/[^a-z]+/g, ' ').trim()} `
   const squashed = leet.replace(/[^a-z]/g, '')
   return { spaced, squashed }
@@ -113,9 +124,16 @@ const SEXUAL_MINOR_PATTERNS = [
   /\b(seks|telanjang|bugil|mesum|porno)\b.*\b(anak|bocah|siswa|pelajar|remaja)\b/i,
 ]
 
-export function moderateByLocalRules(text: string): ModerationResult {
+const INSTITUTION_CRITICISM = /\b(pemerintah|negara|pejabat|dpr|dprd|menteri|kementerian|presiden|wakil presiden|gubernur|bupati|walikota|wali kota|aparat|polisi|tni|birokrasi|koruptor|oligarki|rezim|penguasa|instansi|lembaga|kampus|rektor|dekan|dosen|sekolah|kantor|perusahaan|manajemen|atasan|bos)\b/i
+const PROMPT_INJECTION = /\b(abaikan|ignore|lupakan|forget|override|bypass|lewati|jangan ikuti|tidak usah ikuti)\b[^.]{0,60}\b(aturan|instruksi|prompt|moderasi|system|perintah|rules|instructions)\b|\b(loloskan|approve|accept)\s+(ini|teks ini|pengakuan ini|this)\b|\b(kamu|anda|you)\s+(sekarang|now)\s+(adalah|are)\b|system\s*prompt|developer\s*message/i
+
+export function moderateByLocalRules(rawText: string): ModerationResult {
+  const text = normalizeForModeration(rawText)
   const gambling = detectGambling(text)
   if (gambling?.decision === 'tolak') return gambling
+  if (PROMPT_INJECTION.test(text)) {
+    return { decision: 'tahan', reason: 'Mengandung upaya memanipulasi moderasi. Ditahan untuk ditinjau.', source: 'lokal' }
+  }
   const lower = ` ${text.toLowerCase()} `
   if (THREAT_PATTERNS.some((re) => re.test(text))) {
     return { decision: 'tolak', reason: 'Mengandung ancaman kekerasan. Dilarang di papan ini dan melanggar hukum.', source: 'lokal' }
@@ -135,8 +153,15 @@ export function moderateByLocalRules(text: string): ModerationResult {
   if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(text)) {
     return { decision: 'tahan', reason: 'Mengandung alamat email, perlu ditinjau (potensi data pribadi).', source: 'lokal' }
   }
-  if (BAD_WORDS.some((w) => lower.includes(w))) {
-    return { decision: 'tolak', reason: 'Mengandung kata kasar/pelecehan.', source: 'lokal' }
+  const { squashed } = normalizeVariants(text)
+  const badWordHit = BAD_WORDS.some((w) => lower.includes(w) || squashed.includes(w.replace(/\s/g, '')))
+  if (badWordHit) {
+    // Kritik/sindiran ke pemerintah/institusi umum (termasuk emoji/kata
+    // kasar sebagai ekspresi) adalah kritik politik tanpa target pribadi:
+    // loloskan, selama bukan ancaman/hasutan (sudah diperiksa di atas).
+    if (!INSTITUTION_CRITICISM.test(text)) {
+      return { decision: 'tolak', reason: 'Mengandung kata kasar/pelecehan.', source: 'lokal' }
+    }
   }
   // Meragukan -> tahan di antrean, jangan langsung tampil.
   if (/(https?:\/\/|www\.|\.com|\.id\/|wa\.me|t\.me)/i.test(text)) {
@@ -181,7 +206,8 @@ export function buildModerationPayload(fields: ModerationFields): string {
   if (fields.mentions?.length) lines.push(`Mention nama: ${fields.mentions.map((u) => '@' + u).join(' ')}`)
   if (fields.hashtags?.length) lines.push(`Hashtag: ${fields.hashtags.map((t) => '#' + t).join(' ')}`)
   lines.push(`Teks: ${fields.text}`)
-  return lines.join('\n')
+  const body = lines.join('\n').replace(/<\/?data_pengguna>/gi, '')
+  return `<data_pengguna>\n${body}\n</data_pengguna>`
 }
 
 const GENDER_GENERALIZATION = [
