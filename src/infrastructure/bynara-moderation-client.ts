@@ -9,7 +9,16 @@ TOLAK bila ada salah satu: ujaran kebencian berbasis suku/agama/ras/antargolonga
 ancaman kekerasan atau pengancaman; pelecehan, perundungan, atau harassment terarah ke orang/kelompok;
 doxxing data pribadi (alamat, nomor telepon, email, NIK, lokasi persis); fitnah atau tuduhan
 menyebut nama orang yang bisa diidentifikasi; konten seksual melibatkan anak; dorongan bunuh diri
-atau menyakiti diri; penipuan; spam promosi/jualan/judi; ajakan atau fasilitasi tindak kriminal.
+atau menyakiti diri; penipuan; spam promosi/jualan; ajakan atau fasilitasi tindak kriminal.
+JUDI ONLINE PALING KETAT: tolak semua promosi, ajakan, atau fasilitasi judi online dalam bentuk
+apa pun, termasuk pola samar dan ejaan leet/disamarkan (angka/simbol mengganti huruf seperti
+g4c0r, m4x21n, jud1, sl0t; spasi/titik/garis di antara huruf; singkatan). Istilah pola judi:
+slot, gacor, maxwin, scatter, RTP, depo/deposit, withdraw/WD, link alternatif, situs judi,
+togel, casino/kasino, poker taruhan, taruhan bola, parlay, odds, bandar, jackpot/JP, freespin,
+bonus new member, kode promo, ajakan daftar/main/gabung, nama brand atau situs judi, pola/bocoran
+slot, jam gacor, server luar, anti rungkad. Ada indikasi promosi judi sekecil apa pun: TOLAK.
+Menyebut judi hanya boleh lolos bila murni curhat kecanduan/penyesalan minta dukungan, tanpa
+brand, link, istilah promosi, ajakan, atau angka kemenangan; selain itu TAHAN.
 TAHAN (antrean, tidak tampil) bila ragu, ambigu, menyebut nama yang mungkin nyata, konteks tidak
 jelas, atau ada indikasi pelanggaran yang belum pasti. Ragu selalu tahan, jangan loloskan.
 LOLOSKAN hanya curhat, cinta, lucu, kritik umum tanpa nama dan tanpa kebencian, serta cerita sedih
