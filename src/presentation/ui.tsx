@@ -62,9 +62,10 @@ export const IconButton = styled(AriaButton)`
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   border: 0; background: transparent; border-radius: 0; padding: 6px 4px; min-width: 36px; min-height: 36px;
   -webkit-tap-highlight-color: transparent;
-  color: ${token.inkFaint}; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+  color: ${token.inkFaint}; font: inherit; font-weight: 600; font-size: 13px; line-height: 1; cursor: pointer;
+  font-variant-numeric: tabular-nums;
   transition: transform .15s ease, background .15s ease;
-  svg { color: ${token.ink}; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+  svg { display: block; flex: none; color: ${token.ink}; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
   &[data-hovered] { background: transparent; color: ${token.ink}; }
   &[data-pressed] { transform: scale(.92); }
   &[data-pressed] svg { transform: scale(1.18); }
