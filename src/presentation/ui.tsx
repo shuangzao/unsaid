@@ -34,10 +34,10 @@ export const instagramGradient = 'linear-gradient(45deg, #FEDA75 0%, #FA7E1E 28%
 
 export const PrimaryButton = styled(AriaButton)`
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border: 0; border-radius: 999px; padding: 12px 22px; box-shadow: none;
-  background: ${token.ink}; color: #101010; font: inherit; font-weight: 700; font-size: 15px;
+  border: 1px solid ${token.lineStrong}; border-radius: 999px; padding: 12px 22px; box-shadow: none;
+  background: ${token.neutralSoft}; color: ${token.ink}; font: inherit; font-weight: 700; font-size: 15px;
   cursor: pointer; min-height: 46px; white-space: nowrap;
-  &[data-hovered] { background: #D9DDE2; }
+  &[data-hovered] { background: ${token.line}; }
   &[data-pressed] { transform: scale(.98); }
   &[data-disabled] { opacity: .55; cursor: default; }
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 2px; }
@@ -60,11 +60,11 @@ export const QuietButton = styled(AriaButton)`
 `
 export const IconButton = styled(AriaButton)`
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  border: 0; background: none; border-radius: 999px; padding: 8px; min-width: 38px; min-height: 38px;
-  color: ${token.inkSoft}; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+  border: 0; background: none; border-radius: 0; padding: 6px 4px; min-width: 36px; min-height: 36px;
+  color: ${token.inkFaint}; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
   transition: transform .15s ease, background .15s ease;
-  svg { transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
-  &[data-hovered] { background: ${token.neutralSoft}; color: ${token.ink}; }
+  svg { color: ${token.ink}; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+  &[data-hovered] { background: none; color: ${token.ink}; }
   &[data-pressed] { transform: scale(.92); }
   &[data-pressed] svg { transform: scale(1.18); }
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 1px; }
@@ -76,7 +76,7 @@ export const Chip = styled(AriaToggleButton)`
   transition: transform .15s ease, background .15s ease, border-color .15s ease;
   &[data-hovered] { border-color: ${token.lineStrong}; color: ${token.ink}; }
   &[data-pressed] { transform: scale(.96); }
-  &[data-selected] { background: ${token.ink}; border-color: ${token.ink}; color: #101010; }
+  &[data-selected] { background: ${token.neutralSoft}; border-color: ${token.lineStrong}; color: ${token.ink}; }
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 2px; }
 `
 export const Field = styled(AriaTextField)`
@@ -164,11 +164,11 @@ export const FilterPill = styled(AriaButton)`
   transition: transform .15s ease, background .15s ease;
   &[data-pressed] { background: ${token.neutralSoft}; transform: scale(.96); }
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 2px; }
-  &.active { background: ${token.ink}; border-color: ${token.ink}; color: #101010; }
-  &.active svg { color: rgba(16,16,16,.65); }
+  &.active { background: ${token.neutralSoft}; border-color: ${token.lineStrong}; color: ${token.ink}; }
+  &.active svg { color: ${token.inkSoft}; }
 `
 const SheetOverlay = styled(AriaModalOverlay)`
-  position: fixed; inset: 0; z-index: 56; background: rgba(17,19,24,.48);
+  position: fixed; inset: 0; z-index: 56; background: rgba(0,0,0,.68);
   display: flex; align-items: flex-end; justify-content: center;
   &[data-entering] { animation: unsaid-fade-in .18s ease-out; }
   &[data-exiting] { animation: unsaid-fade-out .14s ease-in; }
