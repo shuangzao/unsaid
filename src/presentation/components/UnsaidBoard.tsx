@@ -28,7 +28,7 @@ import { useBoard } from '../hooks/use-board'
 import type { ShareFormat } from '../share-image'
 const loadShareImage = () => import('../share-image').then((m) => m.renderShareImage)
 import {
-  token, paperTexture, instagramGradient, PrimaryButton, GhostButton, QuietButton, IconButton, Chip,
+  token, shadowCard, shadowPop, instagramGradient, PrimaryButton, GhostButton, QuietButton, IconButton, Chip,
   Field, FieldLabel, TextInput, TextAreaInput, SearchBox, FilterSelect,
 } from '../ui'
 
@@ -38,92 +38,102 @@ const REACTIONS: { key: ReactionKey; label: string; Icon: typeof Heart }[] = [
   { key: 'tertawa', label: 'Tertawa', Icon: Laugh },
 ]
 
-/* ---------- Emotion layout ---------- */
-const App = styled.div`min-height: 100dvh; background: ${token.paper} ${paperTexture}; color: ${token.ink};`
-const Wrap = styled.div`max-width: 1040px; margin: 0 auto; padding: 0 20px;`
+/* ---------- Emotion layout: profesional modern ---------- */
+const App = styled.div`min-height: 100dvh; background: ${token.paper}; color: ${token.ink};`
+const Wrap = styled.div`max-width: 1040px; margin: 0 auto; padding: 0 18px;`
 const TopBar = styled.header`
-  border-top: 6px solid transparent; border-image: ${instagramGradient} 1; border-bottom: 3px double ${token.ink};
-  background: ${token.surface} ${paperTexture};
-  > div { padding-top: 10px; padding-bottom: 14px; }
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255,255,255,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid ${token.line};
+  > div { padding-top: 12px; padding-bottom: 12px; }
 `
-const MastMeta = styled.div`display: flex; justify-content: space-between; gap: 12px; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: ${token.inkSoft}; border-bottom: 1px solid ${token.ink}; padding-bottom: 8px;`
-const MastRow = styled.div`display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding-top: 10px;`
-const Brand = styled.span`font-family: var(--font-display), Georgia, serif; font-size: clamp(40px, 11vw, 58px); line-height: .95; font-weight: 700; letter-spacing: -.02em;`
-const Hero = styled.section`padding: 44px 0 40px; border-bottom: 3px double ${token.ink};`
-const Eyebrow = styled.p`margin: 0 0 16px; font-size: 11.5px; font-weight: 800; letter-spacing: .22em; color: ${token.ink}; display: flex; align-items: center; gap: 12px; &::after { content: ''; flex: 1; border-top: 1px solid ${token.ink}; }`
+const MastMeta = styled.div`display: none;`
+const MastRow = styled.div`display: flex; align-items: center; justify-content: space-between; gap: 14px;`
+const Brand = styled.span`display: inline-flex; align-items: center; gap: 10px; font-size: 22px; line-height: 1; font-weight: 800; letter-spacing: -.03em;
+  i { width: 34px; height: 34px; border-radius: 11px; background: ${instagramGradient}; color: #fff; font-style: normal;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
+      box-shadow: 0 8px 18px -8px rgba(214,41,118,.65); }`
+const Hero = styled.section`padding: 40px 0 8px;`
+const Eyebrow = styled.p`margin: 0 0 16px; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; letter-spacing: .04em; color: ${token.accentDark};
+  background: ${token.accentSoft}; border: 1px solid #F6D9E7; border-radius: 999px; padding: 6px 12px;
+  &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: ${instagramGradient}; }`
 const H1 = styled.h1`
-  font-family: var(--font-display), Georgia, serif; font-weight: 700; letter-spacing: -.02em;
-  font-size: clamp(42px, 11vw, 72px); line-height: 1.02; margin: 0 0 20px; max-width: 680px;
-  em { font-style: italic; font-weight: 600; }
+  font-weight: 800; letter-spacing: -.035em;
+  font-size: clamp(34px, 9vw, 56px); line-height: 1.08; margin: 0 0 16px; max-width: 660px;
+  em { font-style: normal; background: ${instagramGradient}; -webkit-background-clip: text; background-clip: text; color: transparent; }
 `
-const Lead = styled.p`margin: 0 0 28px; font-size: 16.5px; line-height: 1.72; color: ${token.inkSoft}; max-width: 560px; border-left: 3px solid ${token.ink}; padding-left: 16px;`
+const Lead = styled.p`margin: 0 0 26px; font-size: 16px; line-height: 1.7; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
-const Stats = styled.p`margin: 30px 0 0; padding-top: 12px; border-top: 1px solid ${token.ink}; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: ${token.inkSoft};
-  strong { color: ${token.ink}; font-family: var(--font-display), Georgia, serif; font-size: 17px; } span + span::before { content: '  ·  '; }`
-const Main = styled.main`padding: 40px 0 150px;`
-const H2 = styled.h2`font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: clamp(32px, 8vw, 44px); letter-spacing: -.015em; margin: 0 0 8px; border-bottom: 3px double ${token.ink}; padding-bottom: 12px;`
-const Sub = styled.p`margin: 0 0 26px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
-const Toolbar = styled.div`display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;
+const Stats = styled.div`margin: 30px 0 0; display: flex; gap: 0; background: ${token.surface}; border: 1px solid ${token.line};
+  border-radius: 18px; box-shadow: ${shadowCard}; overflow: hidden;
+  > span { flex: 1; padding: 16px 18px; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint}; line-height: 1.45; }
+  > span + span { border-left: 1px solid ${token.line}; }
+  strong { display: block; color: ${token.ink}; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }`
+const Main = styled.main`padding: 34px 0 150px;`
+const H2 = styled.h2`font-weight: 800; font-size: clamp(26px, 7vw, 36px); letter-spacing: -.03em; margin: 0 0 8px;`
+const Sub = styled.p`margin: 0 0 24px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
+const Toolbar = styled.div`display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;
   @media (min-width: 720px) { flex-direction: row; align-items: center; }`
 const FilterBar = styled.div`
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
-  padding: 16px; background: ${token.surface} ${paperTexture}; border: 1.5px solid ${token.ink}; border-radius: 2px; box-shadow: 5px 5px 0 rgba(20,19,17,.85);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px;
+  padding: 16px; background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 18px; box-shadow: ${shadowCard};
   @media (min-width: 720px) { grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end; }
   > :last-child { grid-column: span 2; }
   @media (min-width: 720px) { > :last-child { grid-column: auto; } }
 `
 const Segmented = styled(ToggleButtonGroup)`
-  display: flex; border: 1px solid ${token.lineStrong}; border-radius: 2px; padding: 3px; background: ${token.surface};
+  display: flex; border: 1px solid ${token.line}; border-radius: 999px; padding: 4px; background: #EEF0F3;
   button {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    border: 0; background: transparent; border-radius: 1px; padding: 8px 13px; min-height: 38px;
+    border: 0; background: transparent; border-radius: 999px; padding: 8px 13px; min-height: 38px;
     font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft}; cursor: pointer; white-space: nowrap;
   }
-  button[data-selected] { background: ${instagramGradient}; color: #FFFFFF; }
-  button[data-focus-visible] { outline: 3px solid rgba(20,19,17,.45); outline-offset: 1px; }
+  button[data-selected] { background: ${token.surface}; color: ${token.ink}; box-shadow: 0 1px 4px rgba(16,24,40,.14); }
+  button[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); outline-offset: 1px; }
 `
 const ChipRow = styled(ToggleButtonGroup)`display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;`
-const Masonry = styled.div`columns: 1; column-gap: 20px; margin-top: 10px;
+const Masonry = styled.div`columns: 1; column-gap: 18px; margin-top: 6px;
   @media (min-width: 620px) { columns: 2; } @media (min-width: 980px) { columns: 3; }`
 const Card = styled.article`
-  position: relative; break-inside: avoid; margin: 0 0 22px;
-  background:
-    linear-gradient(105deg, transparent 46%, rgba(20,19,17,.045) 49.5%, rgba(255,255,255,.7) 50.5%, transparent 54%),
-    ${token.surface} ${paperTexture};
-  border: 1px solid ${token.ink}; border-top: 6px solid transparent; border-image: linear-gradient(90deg, #FA7E1E, #D62976, #962FBF, #4F5BD5) 1;
-  border-radius: 1px; padding: 20px 20px 14px;
-  box-shadow: 0 1px 2px rgba(20,19,17,.14), 4px 6px 0 rgba(20,19,17,.10);
-  &::before { /* lipatan sudut (dog-ear) */
-    content: ''; position: absolute; top: -1px; right: -1px; width: 26px; height: 26px;
-    background: linear-gradient(225deg, ${token.paper} 0 49%, #D8D3C6 50%, #F1EEE3 100%);
-    border-left: 1px solid rgba(20,19,17,.35); border-bottom: 1px solid rgba(20,19,17,.35);
-    box-shadow: -3px 3px 5px rgba(20,19,17,.16);
-  }
+  position: relative; break-inside: avoid; margin: 0 0 18px;
+  background: ${token.surface};
+  border: 1px solid ${token.line}; border-radius: 20px; padding: 18px 18px 12px;
+  box-shadow: ${shadowCard};
+  transition: box-shadow .2s ease, transform .2s ease;
+  &:hover { box-shadow: ${shadowPop}; }
 `
-const CardMeta = styled.div`display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; padding-right: 34px;`
-const CategoryLabel = styled.span`font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: ${token.ink}; border-bottom: 3px solid transparent; border-image: ${instagramGradient} 1; padding-bottom: 2px;`
-const SeedLabel = styled.span`font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: ${token.danger}; border: 1.5px solid ${token.danger}; padding: 2px 7px; border-radius: 1px; transform: rotate(-3deg); opacity: .85;`
-const TimeLabel = styled.span`margin-left: auto; font-size: 12px; color: ${token.inkFaint}; white-space: nowrap;`
-const CardText = styled.p`margin: 0 0 14px; font-family: var(--font-display), Georgia, serif; font-size: 18.5px; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; cursor: pointer;`
-const Alias = styled.p`margin: 0 0 14px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: ${token.inkSoft};`
-const CardActions = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 2px; border-top: 1px solid ${token.ink}; padding-top: 8px;`
+const CardMeta = styled.div`display: flex; align-items: center; gap: 10px; margin-bottom: 12px;`
+const Avatar = styled.span`flex: none; width: 38px; height: 38px; border-radius: 50%; padding: 2.5px; background: ${instagramGradient};
+  i { width: 100%; height: 100%; border-radius: 50%; background: ${token.surface}; color: ${token.ink};
+      display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 15px; }`
+const Who = styled.span`flex: 1; display: flex; flex-direction: column; min-width: 0; line-height: 1.3;
+  strong { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  small { font-size: 12px; color: ${token.inkFaint}; }`
+const CategoryLabel = styled.span`flex: none; white-space: nowrap; font-size: 11.5px; font-weight: 700; color: ${token.inkSoft};
+  background: #F1F3F6; border-radius: 999px; padding: 5px 10px;`
+const SeedLabel = styled.span`font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ${token.accentDark};
+  background: ${token.accentSoft}; border-radius: 999px; padding: 4px 8px;`
+const TimeLabel = styled.span`font-size: 12px; color: ${token.inkFaint}; white-space: nowrap;`
+const CardText = styled.p`margin: 0 0 12px; font-size: 16.5px; font-weight: 550; line-height: 1.62; overflow-wrap: anywhere; cursor: pointer;`
+const Alias = styled.p`margin: 0 0 12px; font-size: 13px; font-weight: 700; color: ${token.inkSoft};`
+const CardActions = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 2px; border-top: 1px solid ${token.line}; padding-top: 8px;`
 const ReactionButton = styled(ToggleButton)`
   display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer;
-  border-radius: 2px; padding: 8px 7px; min-height: 38px; font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft};
-  &[data-hovered] { background: rgba(20,19,17,.06); color: ${token.ink}; }
-  &[data-selected] { color: ${token.ink}; box-shadow: inset 0 3px 0 ${token.ink}; }
-  &[data-selected] svg { fill: #FBE3EF; }
-  &[data-focus-visible] { outline: 3px solid rgba(20,19,17,.45); outline-offset: 1px; }
+  border-radius: 999px; padding: 8px 10px; min-height: 38px; font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft};
+  &[data-hovered] { background: #F1F3F6; color: ${token.ink}; }
+  &[data-selected] { color: ${token.accentDark}; background: ${token.accentSoft}; }
+  &[data-selected] svg { fill: #F9C6DC; color: ${token.accent}; }
+  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); outline-offset: 1px; }
 `
 const TokenChip = styled(Button)`
-  border: 0; background: transparent; color: ${token.ink}; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
-  border-radius: 1px; padding: 0 6px; cursor: pointer;
-  &[data-focus-visible] { outline: 3px solid rgba(20,19,17,.45); }
+  border: 0; background: none; color: ${token.accentDark}; font: inherit; font-weight: 700;
+  border-radius: 6px; padding: 0 2px; cursor: pointer;
+  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); }
 `
 const Comments = styled.div`margin-top: 12px; border-top: 1px solid ${token.line}; padding-top: 14px; display: flex; flex-direction: column; gap: 10px;`
 const CommentBox = styled.div`
-  background: repeating-linear-gradient(${token.surface} 0 27px, rgba(20,19,17,.10) 27px 28px) ${paperTexture};
-  border: 1px solid ${token.line}; border-left: 3px solid ${token.ink}; border-radius: 1px; padding: 10px 12px;
+  background: #F7F8FA; border: 1px solid ${token.line}; border-radius: 14px; padding: 10px 12px;
   &.reply { margin-left: 20px; }
   strong { font-size: 13px; } span { font-size: 11.5px; color: ${token.inkFaint}; margin-left: 6px; }
   p { margin: 3px 0 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
@@ -131,15 +141,17 @@ const CommentBox = styled.div`
 const CommentForm = styled.div`display: flex; gap: 8px; align-items: stretch;
   > div { flex: 1; }`
 const Empty = styled.div`
-  text-align: center; padding: 52px 22px; border: 1.5px dashed ${token.ink}; border-radius: 1px; background: ${token.surface} ${paperTexture};
+  text-align: center; padding: 48px 22px; border: 1px dashed ${token.lineStrong}; border-radius: 20px; background: ${token.surface};
   color: ${token.inkSoft}; display: flex; flex-direction: column; align-items: center; gap: 16px;
   p { margin: 0; max-width: 380px; line-height: 1.65; }
 `
-const Footer = styled.footer`margin-top: 44px; padding-top: 20px; border-top: 3px double ${token.ink};
-  color: ${token.inkFaint}; font-size: 13px; line-height: 1.7; max-width: 640px;`
+const Footer = styled.footer`margin-top: 40px; padding-top: 20px; border-top: 1px solid ${token.line};
+  color: ${token.inkFaint}; font-size: 13px; line-height: 1.7; max-width: 640px;
+  a { color: ${token.accentDark}; font-weight: 700; }`
 const BottomNav = styled.nav`
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
-  background: rgba(252,251,246,.97) ${paperTexture}; border-top: 2px solid ${token.ink};
+  background: rgba(255,255,255,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid ${token.line};
   padding-bottom: env(safe-area-inset-bottom);
   > div { max-width: 560px; margin: 0 auto; display: flex; align-items: stretch; justify-content: space-around; }
 `
@@ -148,111 +160,111 @@ const NavButton = styled(ToggleButton)`
   flex: 1; border: 0; background: none; cursor: pointer; font: inherit;
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   font-size: 11px; font-weight: 700; color: ${token.inkFaint}; padding: 10px 4px 8px; min-height: 56px;
-  &[data-selected] { color: #D62976; }
-  &[data-focus-visible] { outline: 3px solid rgba(20,19,17,.45); outline-offset: -3px; }
+  &[data-selected] { color: ${token.accentDark}; }
+  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); outline-offset: -3px; }
 `
 const NavLink = styled(Link)`
   flex: 1; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  font-size: 11px; font-weight: 700; color: ${token.inkFaint}; padding: 10px 4px 8px; min-height: 56px;
-  &.active { color: ${token.ink}; background: ${instagramGradient} top / 100% 3px no-repeat; }
-  &:focus-visible { outline: 3px solid rgba(20,19,17,.45); outline-offset: -3px; }
+  font-size: 11px; font-weight: 700; color: ${token.inkFaint}; padding: 10px 4px 8px; min-height: 56px; position: relative;
+  &.active { color: ${token.ink}; }
+  &.active::after { content: ''; position: absolute; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: ${instagramGradient}; }
+  &:focus-visible { outline: 3px solid rgba(214,41,118,.4); outline-offset: -3px; }
 `
 const WriteLink = styled(Link)`
-  flex: none; width: 52px; height: 52px; margin: 6px 8px; border-radius: 2px; transform: rotate(-2deg);
-  border: 1.5px solid ${token.ink}; background: ${instagramGradient}; color: #FFFFFF; text-decoration: none;
-  display: flex; align-items: center; justify-content: center; box-shadow: 3px 3px 0 rgba(20,19,17,.35);
-  &.active { filter: saturate(1.2); }
-  &:focus-visible { outline: 3px solid rgba(20,19,17,.45); outline-offset: 2px; }
+  flex: none; width: 52px; height: 52px; margin: 4px 8px; border-radius: 18px;
+  background: ${instagramGradient}; color: #FFFFFF; text-decoration: none;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 10px 22px -8px rgba(214,41,118,.65);
+  &.active { filter: saturate(1.15); }
+  &:focus-visible { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
 `
 const LinkButton = styled(Link)`
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
-  border: 1.5px solid ${token.ink}; border-radius: 2px; padding: 11px 18px; min-height: 44px;
-  background: transparent; color: ${token.ink}; font-weight: 700; font-size: 14.5px;
-  &:hover { background: ${token.ink}; color: #FCFBF6; }
-  &:focus-visible { outline: 3px solid rgba(20,19,17,.45); outline-offset: 2px; }
+  border: 0; border-radius: 999px; padding: 11px 18px; min-height: 44px;
+  background: ${instagramGradient}; color: #FFFFFF; font-weight: 700; font-size: 14.5px;
+  box-shadow: 0 8px 20px -8px rgba(214,41,118,.55);
+  &:hover { filter: saturate(1.12) brightness(1.03); }
+  &:focus-visible { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
 `
 const WriteButton = styled(Button)`
-  flex: none; width: 52px; height: 52px; margin: 6px 8px; border-radius: 2px; transform: rotate(-2deg);
-  border: 1.5px solid ${token.ink}; background: ${token.ink}; color: #FCFBF6; cursor: pointer;
-  box-shadow: 3px 3px 0 rgba(20,19,17,.35);
+  flex: none; width: 52px; height: 52px; margin: 4px 8px; border-radius: 18px;
+  border: 0; background: ${instagramGradient}; color: #FFFFFF; cursor: pointer;
+  box-shadow: 0 10px 22px -8px rgba(214,41,118,.65);
   display: flex; align-items: center; justify-content: center;
-  &[data-hovered] { background: #000; }
-  &[data-focus-visible] { outline: 3px solid rgba(20,19,17,.45); outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
 `
 const SheetOverlay = styled(ModalOverlay)`
-  position: fixed; inset: 0; z-index: 50; background: rgba(20,19,17,.55);
+  position: fixed; inset: 0; z-index: 50; background: rgba(17,19,24,.5);
   display: flex; align-items: flex-end; justify-content: center;
   @media (min-width: 720px) { align-items: center; padding: 20px; }
 `
 const SheetModal = styled(Modal)`
   width: 100%; max-width: 560px; max-height: 94dvh; overflow-y: auto; outline: none;
-  background: ${token.surface} ${paperTexture}; border-top: 6px solid transparent; border-image: ${instagramGradient} 1; border-radius: 2px 2px 0 0;
-  @media (min-width: 720px) { border: 1.5px solid ${token.ink}; border-top: 6px solid ${token.ink}; border-radius: 2px; box-shadow: 8px 8px 0 rgba(20,19,17,.85); }
+  background: ${token.surface}; border-radius: 24px 24px 0 0; box-shadow: ${shadowPop};
+  @media (min-width: 720px) { border-radius: 24px; }
 `
-const Sheet = styled(Dialog)`padding: 24px 22px calc(24px + env(safe-area-inset-bottom)); outline: none;
+const Sheet = styled(Dialog)`padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); outline: none;
   display: flex; flex-direction: column; gap: 16px;`
-const SheetHead = styled.div`font-family: var(--font-display), Georgia, serif; display: flex; align-items: center; justify-content: space-between;
-  h3 { font-family: var(--font-display), Georgia, serif; font-size: 26px; font-weight: 600; margin: 0; }`
+const SheetHead = styled.div`display: flex; align-items: center; justify-content: space-between;
+  h3 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin: 0; }`
 const Preview = styled.div`
-  position: relative;
-  background: linear-gradient(105deg, transparent 46%, rgba(20,19,17,.045) 49.5%, rgba(255,255,255,.7) 50.5%, transparent 54%), ${token.surface} ${paperTexture};
-  border: 1px solid ${token.ink}; border-top: 6px solid transparent; border-image: linear-gradient(90deg, #FA7E1E, #D62976, #962FBF, #4F5BD5) 1;
-  border-radius: 1px; padding: 20px; box-shadow: 4px 6px 0 rgba(20,19,17,.10);
-  &::before { content: ''; position: absolute; top: -1px; right: -1px; width: 26px; height: 26px;
-    background: linear-gradient(225deg, ${token.paper} 0 49%, #D8D3C6 50%, #F1EEE3 100%);
-    border-left: 1px solid rgba(20,19,17,.35); border-bottom: 1px solid rgba(20,19,17,.35); }
-  p { margin: 0 0 10px; font-family: var(--font-display), Georgia, serif; font-size: 18.5px; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; }
+  position: relative; overflow: hidden;
+  background: ${token.surface};
+  border: 1px solid ${token.line}; border-radius: 20px; padding: 20px; box-shadow: ${shadowCard};
+  &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: ${instagramGradient}; }
+  p { margin: 6px 0 10px; font-size: 17px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
   small { font-size: 13px; font-weight: 600; color: ${token.inkSoft}; }
 `
 const Note = styled.p`margin: 0; font-size: 12.5px; color: ${token.inkFaint}; line-height: 1.6;`
-const ErrorBox = styled.p`margin: 0; background: #F6E9E4; border: 1px solid ${token.danger}; color: ${token.danger}; border-radius: 2px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.55;`
-const SuggestList = styled.div`display: flex; flex-direction: column; border: 1.5px solid ${token.ink}; border-radius: 1px; overflow: hidden; background: ${token.surface}; box-shadow: 4px 4px 0 rgba(20,19,17,.8);`
+const ErrorBox = styled.p`margin: 0; background: #FDF0F0; border: 1px solid #F3C2C4; color: ${token.danger}; border-radius: 14px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.55;`
+const SuggestList = styled.div`display: flex; flex-direction: column; border: 1px solid ${token.line}; border-radius: 16px; overflow: hidden; background: ${token.surface}; box-shadow: ${shadowPop};`
 const SuggestItem = styled(Button)`
   display: flex; justify-content: space-between; gap: 12px; text-align: left; border: 0; cursor: pointer;
   background: none; padding: 11px 14px; font: inherit; color: ${token.ink};
   & + & { border-top: 1px solid ${token.line}; }
-  &[data-hovered] { background: ${token.paper}; }
+  &[data-hovered] { background: ${token.accentSoft}; }
   small { color: ${token.inkFaint}; }
-  &[data-focus-visible] { outline: 3px solid rgba(20,19,17,.45); outline-offset: -3px; }
+  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); outline-offset: -3px; }
 `
 const Swatches = styled(ToggleButtonGroup)`display: flex; gap: 10px; flex-wrap: wrap;`
 const Swatch = styled(ToggleButton)`
-  width: 40px; height: 40px; border-radius: 2px; cursor: pointer;
-  border: 1px solid rgba(20,19,17,.4);
-  &[data-selected] { outline: 2px solid ${token.ink}; outline-offset: 2px; }
-  &[data-focus-visible] { outline: 3px solid rgba(20,19,17,.45); outline-offset: 2px; }
+  width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+  border: 1px solid ${token.lineStrong};
+  &[data-selected] { outline: 2.5px solid ${token.accent}; outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
 `
 const Toast = styled.div`
   position: fixed; left: 18px; right: 18px; margin: 0 auto; width: fit-content; z-index: 60;
   bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100vw - 36px);
-  background: ${token.ink}; color: #FCFBF6; font-weight: 600; font-size: 14px;
-  padding: 12px 18px; border-radius: 1px; text-align: center; line-height: 1.5; box-shadow: 4px 4px 0 rgba(20,19,17,.3);
+  background: ${token.ink}; color: #FFFFFF; font-weight: 600; font-size: 14px;
+  padding: 12px 18px; border-radius: 999px; text-align: center; line-height: 1.5; box-shadow: ${shadowPop};
 `
-const PageMain = styled.main`max-width: 760px; margin: 0 auto; padding: 44px 20px 150px;`
-const Panel = styled.section`background: ${token.surface} ${paperTexture}; border: 1.5px solid ${token.ink}; border-radius: 1px; box-shadow: 5px 5px 0 rgba(20,19,17,.85); padding: 20px; margin-bottom: 24px; line-height: 1.7; font-size: 14.5px;
+const PageMain = styled.main`max-width: 760px; margin: 0 auto; padding: 36px 18px 150px;`
+const Panel = styled.section`background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 20px; box-shadow: ${shadowCard}; padding: 20px; margin-bottom: 20px; line-height: 1.7; font-size: 14.5px;
   p { margin: 0 0 12px; } p:last-child { margin-bottom: 0; }
-  code { background: ${token.paper}; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 1px; font-size: 13px; word-break: break-all; }`
-const StatusBadge = styled.span`font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 3px 8px; border-radius: 1px; border: 1.5px solid ${token.ink}; color: ${token.ink}; transform: rotate(-2deg); opacity: .9;
-  &.tahan { border-color: #8A6D1F; color: #8A6D1F; } &.tolak { border-color: ${token.danger}; color: ${token.danger}; }`
+  code { background: #F1F3F6; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 8px; font-size: 13px; word-break: break-all; }`
+const StatusBadge = styled.span`font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #E7F6EC; color: #177245;
+  &.tahan { background: #FBF3DC; color: #8A6D1F; } &.tolak { background: #FDF0F0; color: ${token.danger}; }`
 const CampusGrid = styled.div`display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px;
   @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }`
 const CampusCard = styled(Button)`
-  text-align: left; background: repeating-linear-gradient(${token.surface} 0 27px, rgba(20,19,17,.08) 27px 28px) ${paperTexture}; border: 1px solid ${token.ink}; border-radius: 1px; box-shadow: 3px 4px 0 rgba(20,19,17,.12);
+  text-align: left; background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 18px; box-shadow: ${shadowCard};
   padding: 18px; display: flex; flex-direction: column; gap: 5px; color: ${token.ink}; font: inherit; cursor: pointer;
-  &[data-hovered] { border-color: ${token.lineStrong}; }
-  &[data-focus-visible] { outline: 3px solid rgba(20,19,17,.45); outline-offset: 2px; }
-  small { color: ${token.inkFaint}; } span { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ${token.ink}; }
+  transition: box-shadow .2s ease;
+  &[data-hovered] { box-shadow: ${shadowPop}; }
+  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
+  small { color: ${token.inkFaint}; } span { font-size: 12px; font-weight: 800; color: ${token.accentDark}; }
 `
 const SharePreview = styled.div`
-  margin: 0 auto; border-radius: 1px; overflow: hidden; background: ${token.surface};
-  border: 1.5px solid ${token.ink}; box-shadow: 6px 6px 0 rgba(20,19,17,.85); display: flex; align-items: center; justify-content: center;
+  margin: 0 auto; border-radius: 20px; overflow: hidden; background: ${token.surface};
+  border: 1px solid ${token.line}; box-shadow: ${shadowPop}; display: flex; align-items: center; justify-content: center;
   &.story { width: min(262px, 72vw); aspect-ratio: 9/16; }
   &.square { width: min(360px, 86vw); aspect-ratio: 1/1; }
   img { width: 100%; height: 100%; object-fit: cover; display: block; }
   p { color: ${token.inkFaint}; font-weight: 600; }
 `
 const FilterNote = styled.div`display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-  background: ${token.surface} ${paperTexture}; border: 1.5px solid ${token.ink}; border-radius: 1px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px;`
+  background: ${token.accentSoft}; border: 1px solid #F6D9E7; border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px;`
 
 function RichText({ text, onToken }: { text: string; onToken?: (token: string) => void }) {
   const parts = text.split(/([@#][A-Za-z0-9_]{2,30})/g)
@@ -501,8 +513,8 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
     </ChipRow>
   </div>
   <div>
-    <FieldLabel>Warna kertas</FieldLabel>
-    <Swatches aria-label="Warna kertas" selectionMode="single" disallowEmptySelection style={{ marginTop: 8 }}
+    <FieldLabel>Warna aksen</FieldLabel>
+    <Swatches aria-label="Warna aksen" selectionMode="single" disallowEmptySelection style={{ marginTop: 8 }}
       selectedKeys={[watched.color]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k) form.setValue('color', String(k)) }}>
       {CARD_COLORS.map((c) => <Swatch key={c.value} id={c.value} aria-label={c.name} style={{ background: c.value }} />)}
     </Swatches>
@@ -543,19 +555,15 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
     <App>
       <motion.div key={pathname} initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.28, ease: 'easeOut' }}>
       <TopBar><Wrap>
-        <MastMeta>
-          <span suppressHydrationWarning>{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
-          <span>Edisi Pengakuan Anonim</span>
-        </MastMeta>
         <MastRow>
-          <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}><Brand>Unsaid</Brand></Link>
+          <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}><Brand><i>U</i>Unsaid</Brand></Link>
           <LinkButton href="/write"><PenLine size={16} /> Tulis</LinkButton>
         </MastRow>
       </Wrap></TopBar>
 
       {(view === 'board' || view === 'campus-detail') && (<>
         {view === 'board' && <Wrap><Hero>
-          <Eyebrow>Surat Pembaca · Tanpa Nama</Eyebrow>
+          <Eyebrow>Pengakuan anonim · moderasi ketat</Eyebrow>
           <H1>Tulis yang selama ini cuma kamu <em>simpan sendiri.</em></H1>
           <Lead>Tempel pengakuan atau curhatanmu di papan. Orang lain bisa memberi hati, peluk, tawa, dan komentar — semuanya tanpa nama.</Lead>
           <Row>
@@ -563,9 +571,9 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             <GhostButton onPress={() => boardRef.current?.scrollIntoView({ behavior: 'smooth' })}>Lihat Papan <ChevronDown size={17} /></GhostButton>
           </Row>
           <Stats>
-            <span><strong>{board.totalVisible}</strong> kartu di papan</span>
-            <span><strong>{board.totalReactions.toLocaleString('id-ID')}</strong> reaksi</span>
-            <span>moderasi AI berlapis</span>
+            <span><strong>{board.totalVisible}</strong>pengakuan di papan</span>
+            <span><strong>{board.totalReactions.toLocaleString('id-ID')}</strong>reaksi terkumpul</span>
+            <span><strong>100%</strong>anonim, tanpa daftar</span>
           </Stats>
           <Row style={{ marginTop: 18 }}>
             <QuietButton onPress={turnOnNotifications}>
@@ -748,19 +756,19 @@ function ConfessionCard({ item, index = 0, reactedKeys, onReact, onReport, onSha
   }
   const reduceMotion = useReducedMotion()
   return (
-    <motion.div initial={reduceMotion ? false : { opacity: 0, y: 18, rotate: -0.4 }}
+    <motion.div initial={reduceMotion ? false : { opacity: 0, y: 18, rotate: 0 }}
       whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: reduceMotion ? 0 : 0.4, delay: reduceMotion ? 0 : Math.min(index % 6, 5) * 0.05, ease: 'easeOut' }}>
     <Card style={{ ['--card-color' as string]: item.color }}>
       <CardMeta>
-        <CategoryLabel>{item.category}</CategoryLabel>
+        <Avatar aria-hidden="true"><i>{(item.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
+        <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small></Who>
         {item.seed && <SeedLabel>Contoh</SeedLabel>}
-        <TimeLabel>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</TimeLabel>
+        <CategoryLabel>{item.category}</CategoryLabel>
       </CardMeta>
       <CardText onClick={() => onDetail(item)}>
         <RichText text={item.text} onToken={(t) => window.dispatchEvent(new CustomEvent('unsaid-token', { detail: t }))} />
       </CardText>
-      <Alias>— {item.alias}</Alias>
       {item.campus && <div style={{ marginBottom: 12 }}><QuietButton onPress={() => onCampus(item.campus as string)}>{item.campus}</QuietButton></div>}
       {(item.instagramMentions || []).length > 0 && (
         <Row style={{ marginBottom: 12, gap: 8 }}>
@@ -888,9 +896,10 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
         : mine.map((item) => (
           <Card key={item.id} style={{ ['--card-color' as string]: item.color }}>
             <CardMeta>
-              <CategoryLabel>{item.category}</CategoryLabel>
+              <Avatar aria-hidden="true"><i>{(item.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
+              <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small></Who>
               <StatusBadge className={item.status}>{item.status === 'lolos' ? 'Tampil' : item.status === 'tahan' ? 'Antrean moderasi' : 'Ditolak'}</StatusBadge>
-              <TimeLabel>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</TimeLabel>
+              <CategoryLabel>{item.category}</CategoryLabel>
             </CardMeta>
             {editing === item.id ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
