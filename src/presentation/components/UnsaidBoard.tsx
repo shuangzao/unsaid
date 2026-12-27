@@ -7,9 +7,10 @@ import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import styled from '@emotion/styled'
 import {
-  Button, Dialog, Heading, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover,
+  Button, Menu, MenuItem, MenuTrigger, Popover,
   ToggleButton, ToggleButtonGroup,
 } from 'react-aria-components'
+import { BottomSheet } from './BottomSheet'
 import {
   ArrowLeft, ArrowUpRight, Bell, Briefcase, ChevronDown, Clock3, EyeOff, Flag, Flame, GraduationCap, HandHeart, Heart,
   HeartHandshake, Home, Instagram, Laugh, Link2, MessageCircle, MessagesSquare, MoreHorizontal, Pencil, PenLine, Quote, Scale, ScrollText, Search, SearchX,
@@ -99,6 +100,9 @@ const H1 = styled.h1`
 `
 const Lead = styled.p`margin: 0 0 18px; font-size: 14.5px; line-height: 1.65; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
+const HeroActions = styled.div`display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%;
+  > button { width: 100%; min-width: 0; min-height: 48px; height: 48px; padding: 0 8px; justify-content: center; white-space: nowrap; font-size: 14px; }
+  @media (max-width: 359px) { grid-template-columns: 1fr; }`
 const Stats = styled.div`margin: 20px -16px 0; display: flex; gap: 0;
   border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; overflow: hidden;
   > span { flex: 1; min-width: 0; padding: 12px 14px; font-size: 12px; font-weight: 550; color: ${token.inkFaint}; line-height: 1.45; }
@@ -283,18 +287,17 @@ function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }
       <IconButton aria-label={label} aria-haspopup="dialog" onPress={() => setOpen(true)}>
         <MoreHorizontal size={18} />
       </IconButton>
-      <SheetOverlay isOpen={open} onOpenChange={setOpen} isDismissable>
-        <SheetModal><Sheet aria-label={label} style={{ gap: 0, paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' }}>
-          <SheetHandle aria-hidden="true" />
-          <SheetHead><Heading slot="title">{label}</Heading></SheetHead>
+      <BottomSheet open={open} onOpenChange={setOpen} label={label} snapPoints={[0.42, 0.75]}>
+        <Sheet style={{ gap: 0, paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' }}>
+          <SheetHead><h3>{label}</h3></SheetHead>
           {items.map(({ id, label: itemLabel, Icon, danger, disabled, onAction }) => (
             <SheetRow key={id} isDisabled={disabled} className={danger ? 'danger' : ''}
               onPress={() => { setOpen(false); onAction() }}>
               <Icon size={21} strokeWidth={1.8} aria-hidden="true" />{itemLabel}
             </SheetRow>
           ))}
-        </Sheet></SheetModal>
-      </SheetOverlay>
+        </Sheet>
+      </BottomSheet>
     </span>
   )
 }
@@ -433,35 +436,11 @@ const WriteButton = styled(Button)`
   display: flex; align-items: center; justify-content: center;
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
-/* Sheet gaya Threads: naik dari bawah, sudut atas membulat, handle kecil,
-   latar gelap terangkat, judul tengah, baris pilihan bersih. */
-const SheetOverlay = styled(ModalOverlay)`
-  position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55);
-  &[data-entering] { animation: unsaid-fade-in .18s ease-out; }
-  &[data-exiting] { animation: unsaid-fade-out .14s ease-in; }
-  @keyframes unsaid-fade-in { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes unsaid-fade-out { from { opacity: 1; } to { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
-  display: flex; align-items: flex-end; justify-content: center;
-  @media (min-width: 720px) { align-items: center; padding: 20px; }
-`
-const SheetModal = styled(Modal)`
-  width: 100%; max-width: 560px; max-height: 94dvh; overflow-y: auto; outline: none;
-  &[data-entering] { animation: unsaid-sheet-up .3s cubic-bezier(.32,.72,.24,1); }
-  &[data-exiting] { animation: unsaid-sheet-down .18s ease-in; }
-  @keyframes unsaid-sheet-up { from { transform: translateY(64px); opacity: .5; } to { transform: none; opacity: 1; } }
-  @keyframes unsaid-sheet-down { from { transform: none; opacity: 1; } to { transform: translateY(48px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
-  background: ${token.surfaceRaised}; border-top: 1px solid ${token.line}; border-radius: 24px 24px 0 0; box-shadow: ${shadowPop};
-  @media (min-width: 720px) { border-radius: 24px; }
-`
-const Sheet = styled(Dialog)`padding: 0 20px calc(20px + env(safe-area-inset-bottom)); outline: none;
+const Sheet = styled.div`padding: 0 20px calc(20px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 16px;`
-const SheetHandle = styled.span`display: block; width: 36px; height: 4px; border-radius: 999px;
-  background: #4A4A4A; margin: 10px auto -6px; flex: none;`
 const SheetHead = styled.div`position: relative; display: flex; align-items: center; justify-content: center;
   min-height: 40px; margin: 0 -20px; padding: 4px 20px 12px; border-bottom: 1px solid ${token.line};
-  && h3 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; margin: 0; text-align: center; }
+  h3 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; margin: 0; text-align: center; }
   > button { position: absolute; right: 12px; top: 50%; transform: translateY(-62%); }`
 const SheetRow = styled(Button)`
   display: flex; align-items: center; gap: 14px; width: calc(100% + 40px); margin: 0 -20px;
@@ -993,7 +972,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
     ui.showToast(
       result === 'aktif' ? 'Notifikasi Unsaid aktif di perangkat ini.'
         : result === 'ditolak' ? 'Izin notifikasi ditolak. Bisa diubah di pengaturan browser.'
-        : result === 'belum-dikonfigurasi' ? 'Notifikasi Firebase belum terhubung ke project-nya.'
+        : result === 'belum-dikonfigurasi' ? 'Notifikasi belum tersedia saat ini.'
         : 'Browser ini belum mendukung notifikasi web.',
     )
     } catch { ui.showToast('Gagal mengaktifkan notifikasi. Coba lagi.') } finally { setNotifBusy(false) }
@@ -1110,10 +1089,10 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               <Eyebrow>Pengakuan anonim · moderasi ketat</Eyebrow>
               <H1>Tulis yang selama ini cuma kamu <em>simpan sendiri.</em></H1>
               <Lead>Tempel pengakuan atau curhatanmu di papan. Orang lain bisa memberi hati, peluk, tawa, dan komentar — semuanya tanpa nama.</Lead>
-              <Row>
+              <HeroActions>
                 <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={17} /> Tempel Pengakuan</PrimaryButton>
                 <GhostButton onPress={() => boardRef.current?.scrollIntoView({ behavior: 'smooth' })}>Lihat Papan <ChevronDown size={17} /></GhostButton>
-              </Row>
+              </HeroActions>
             </div>
             <HeroCards aria-hidden="true">
               <motion.div style={{ position: 'absolute', inset: 0 }} animate={reduceMotion ? undefined : { y: [0, -7, 0] }} transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}>
@@ -1359,20 +1338,18 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
       )}
 
       {/* Composer dialog dari papan; halaman penuh ada di /write */}
-      <SheetOverlay isOpen={ui.composerOpen} onOpenChange={ui.setComposerOpen} isDismissable>
-        <SheetModal><Sheet aria-label="Tempel pengakuan">
-          <SheetHandle aria-hidden="true" />
-          <SheetHead><Heading slot="title">Tempel pengakuan</Heading>
+      <BottomSheet open={ui.composerOpen} onOpenChange={ui.setComposerOpen} label="Tempel pengakuan" snapPoints={[0.72, 0.94]}>
+        <Sheet>
+          <SheetHead><h3>Tempel pengakuan</h3>
             <IconButton aria-label="Tutup" onPress={() => ui.setComposerOpen(false)}><X size={20} /></IconButton></SheetHead>
           {composerInner}
-        </Sheet></SheetModal>
-      </SheetOverlay>
+        </Sheet>
+      </BottomSheet>
 
       {/* Share gambar */}
-      <SheetOverlay isOpen={!!shareItem} onOpenChange={(open) => { if (!open) setShareItem(null) }} isDismissable>
-        <SheetModal><Sheet aria-label="Bagikan sebagai gambar">
-          <SheetHandle aria-hidden="true" />
-          <SheetHead><Heading slot="title">Bagikan sebagai gambar</Heading>
+      <BottomSheet open={!!shareItem} onOpenChange={(open) => { if (!open) setShareItem(null) }} label="Bagikan sebagai gambar" snapPoints={[0.8, 0.95]}>
+        <Sheet>
+          <SheetHead><h3>Bagikan sebagai gambar</h3>
             <IconButton aria-label="Tutup" onPress={() => setShareItem(null)}><X size={20} /></IconButton></SheetHead>
           <Segmented aria-label="Format gambar" selectionMode="single" disallowEmptySelection
             selectedKeys={[shareFormat]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k) setShareFormat(k as ShareFormat) }}>
@@ -1397,18 +1374,17 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             } catch { ui.showToast('Gagal mengunduh gambar. Coba lagi.') } finally { setDownloadBusy(false) }
           }}>{downloadBusy ? <SpinIcon size={15} /> : null} {downloadBusy ? 'Menyiapkan…' : 'Unduh PNG'}</GhostButton>
           <Note style={{ textAlign: 'center' }}>Gambar 1080px, tajam untuk WA Story, status, dan feed sosial.</Note>
-        </Sheet></SheetModal>
-      </SheetOverlay>
+        </Sheet>
+      </BottomSheet>
 
-      <SheetOverlay isOpen={!!confirm} onOpenChange={(open) => { if (!open && !confirmBusy) setConfirm(null) }} isDismissable={!confirmBusy}>
-        <SheetModal><Sheet aria-label={confirm?.title || 'Konfirmasi'}>
-          <SheetHandle aria-hidden="true" />
+      <BottomSheet open={!!confirm} onOpenChange={(open) => { if (!open && !confirmBusy) setConfirm(null) }} dismissible={!confirmBusy} label={confirm?.title || 'Konfirmasi'} snapPoints={[0.45, 0.75]}>
+        <Sheet>
           <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
             <ConfirmIcon className={confirm?.danger ? 'danger' : ''} aria-hidden="true">
               {confirm?.danger ? <Trash2 size={24} /> : <ShieldCheck size={24} />}
             </ConfirmIcon>
             <div>
-              <Heading slot="title" style={{ fontSize: 19, fontWeight: 800, letterSpacing: '-.02em', margin: '2px 0 8px' }}>{confirm?.title}</Heading>
+              <h3 style={{ fontSize: 19, fontWeight: 800, letterSpacing: '-.02em', margin: '2px 0 8px' }}>{confirm?.title}</h3>
               <p style={{ margin: 0, color: token.inkSoft, fontSize: 14.5, lineHeight: 1.65 }}>{confirm?.body}</p>
             </div>
           </div>
@@ -1425,8 +1401,8 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
                   try { await confirm.onConfirm() } finally { setConfirmBusy(false); setConfirm(null) }
                 }}>{confirmBusy ? <><SpinIcon size={15} /> Memproses…</> : confirm?.confirmLabel}</PrimaryButton>}
           </Row>
-        </Sheet></SheetModal>
-      </SheetOverlay>
+        </Sheet>
+      </BottomSheet>
 
       {ui.toast && (
         <motion.div initial={reduceMotion ? false : { opacity: 0, y: 16, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
