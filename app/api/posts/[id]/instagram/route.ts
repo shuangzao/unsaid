@@ -11,31 +11,30 @@ const bodySchema = z.object({
   dryRun: z.boolean().optional(),
 })
 
-const HOSTS = ['https://graph.facebook.com/v21.0', 'https://graph.instagram.com/v21.0']
+// Token terpasang adalah Facebook system-user token (Unified Login),
+// jadi host yang benar graph.facebook.com, bukan graph.instagram.com.
+const GRAPH_HOST = 'https://graph.facebook.com/v21.0'
 
 async function graph(path: string, params: Record<string, string>, method: 'GET' | 'POST') {
-  let lastError = ''
-  for (const host of HOSTS) {
-    try {
-      const url = new URL(`${host}/${path}`)
-      const init: RequestInit = { method }
-      if (method === 'GET') {
-        Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v))
-      } else {
-        init.headers = { 'Content-Type': 'application/x-www-form-urlencoded' }
-        init.body = new URLSearchParams(params).toString()
-      }
-      const res = await fetch(url, init)
-      const data = await res.json().catch(() => ({}))
-      if (res.ok && !data.error) return { ok: true as const, data }
-      lastError = data?.error?.message || `HTTP ${res.status}`
-      // Token host yang salah biasanya error OAuth; coba host berikutnya.
-      if (!/oauth|token|session|permission/i.test(lastError)) break
-    } catch (e) {
-      lastError = e instanceof Error ? e.message : 'jaringan'
+  try {
+    const url = new URL(`${GRAPH_HOST}/${path}`)
+    const init: RequestInit = { method }
+    if (method === 'GET') {
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v))
+    } else {
+      init.headers = { 'Content-Type': 'application/x-www-form-urlencoded' }
+      init.body = new URLSearchParams(params).toString()
     }
+    const res = await fetch(url, init)
+    const data = await res.json().catch(() => ({}))
+    if (res.ok && !data.error) return { ok: true as const, data }
+    const detail = data?.error
+      ? `${data.error.message || `HTTP ${res.status}`}${data.error.code ? ` (code ${data.error.code}${data.error.error_subcode ? `/${data.error.error_subcode}` : ''})` : ''}`
+      : `HTTP ${res.status}`
+    return { ok: false as const, error: detail }
+  } catch (e) {
+    return { ok: false as const, error: e instanceof Error ? e.message : 'jaringan' }
   }
-  return { ok: false as const, error: lastError }
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
