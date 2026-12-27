@@ -70,15 +70,15 @@ const TopBar = styled.header`
   position: sticky; top: 0; z-index: 40;
   background: rgba(16,16,16,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
-  > div { padding: 12px 16px; }
+  > div { padding: 7px 16px; }
 `
 const MastMeta = styled.div`display: none;`
 const MastRow = styled.div`display: flex; align-items: center; justify-content: space-between; gap: 14px;`
-const Brand = styled.span`display: inline-flex; align-items: center; gap: 10px; font-size: 22px; line-height: 1; font-weight: 800; letter-spacing: -.03em;
-  i { width: 34px; height: 34px; border-radius: 50%; background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; color: ${token.ink}; font-style: normal;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
+const Brand = styled.span`display: inline-flex; align-items: center; gap: 8px; font-size: 19px; line-height: 1; font-weight: 800; letter-spacing: -.03em;
+  i { width: 28px; height: 28px; border-radius: 50%; background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; color: ${token.ink}; font-style: normal;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800;
       box-shadow: none; }`
-const Hero = styled.section`position: relative; padding: 22px 16px 18px;
+const Hero = styled.section`position: relative; padding: 16px 16px 14px;
   &::before { content: ''; position: absolute; inset: 0 0 auto; height: 420px; pointer-events: none;
     background-image: radial-gradient(circle, #2C2C2C 1.2px, transparent 1.2px); background-size: 22px 22px;
     -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); }
@@ -100,22 +100,22 @@ const Eyebrow = styled.p`margin: 0 0 14px; display: inline-flex; align-items: ce
   &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: ${token.accent}; }`
 const H1 = styled.h1`
   font-weight: 800; letter-spacing: -.03em;
-  font-size: clamp(26px, 7vw, 36px); line-height: 1.16; margin: 0 0 10px; max-width: 560px;
+  font-size: clamp(24px, 6.4vw, 31px); line-height: 1.18; margin: 0 0 10px; max-width: 560px;
   em { font-style: normal; color: ${token.accentDark}; }
 `
-const Lead = styled.p`margin: 0 0 18px; font-size: 14.5px; line-height: 1.65; color: ${token.inkSoft}; max-width: 560px;`
+const Lead = styled.p`margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
 const HeroActions = styled.div`display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%;
-  > button { width: 100%; min-width: 0; min-height: 48px; height: 48px; padding: 0 8px; justify-content: center; white-space: nowrap; font-size: 14px; font-weight: 650; gap: 7px; }
+  > button { width: 100%; min-width: 0; min-height: 40px; height: 40px; padding: 0 8px; justify-content: center; white-space: nowrap; font-size: 14px; font-weight: 650; gap: 7px; }
   > button svg { flex: none; width: 16px; height: 16px; }
   @media (max-width: 359px) { grid-template-columns: 1fr; }`
-const Stats = styled.div`margin: 20px -16px 0; display: flex; gap: 0;
+const Stats = styled.div`margin: 14px -16px 0; display: flex; gap: 0;
   border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; overflow: hidden;
-  > span { flex: 1; min-width: 0; padding: 12px 14px; font-size: 12px; font-weight: 550; color: ${token.inkFaint}; line-height: 1.45; }
+  > span { flex: 1; min-width: 0; padding: 9px 14px; font-size: 12px; font-weight: 550; color: ${token.inkFaint}; line-height: 1.45; }
   > span + span { border-left: 1px solid ${token.line}; }
-  strong { display: block; color: ${token.ink}; font-size: 18px; font-weight: 750; letter-spacing: -.02em; }
+  strong { display: block; color: ${token.ink}; font-size: 16px; font-weight: 750; letter-spacing: -.02em; }
   svg { display: none; }`
-const Main = styled.main`padding: 20px 16px 124px;`
+const Main = styled.main`padding: 14px 16px 96px;`
 const H2 = styled.h2`font-weight: 750; font-size: clamp(20px, 5.5vw, 26px); letter-spacing: -.025em; margin: 0 0 6px;`
 const Sub = styled.p`margin: 0 0 16px; color: ${token.inkFaint}; font-size: 13.5px; line-height: 1.6; max-width: 620px;`
 const Toolbar = styled.div`display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;
@@ -193,7 +193,7 @@ const CardArtWrap = styled.div`position: absolute; top: -34px; right: -34px; wid
   article:hover &.flip { transform: scaleX(-1) translate(-6px, 6px) scale(1.06) rotate(-2deg); }
   .featured & { opacity: .8; }`
 const GhostGlyph = styled.span`position: absolute; right: 14px; bottom: 58px; z-index: 0; pointer-events: none;
-  font-family: var(--font-display), serif; font-size: 92px; line-height: 1; font-weight: 700;
+  font-family: inherit; font-size: 92px; line-height: 1; font-weight: 700;
   color: ${token.ink}; opacity: .06; user-select: none;
   .featured & { color: #FFFFFF; opacity: .1; }`
 const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index: 1; pointer-events: none;
@@ -446,7 +446,7 @@ const BottomNav = styled.nav`
   background: ${token.surface}; border-top: 1px solid ${token.line};
   padding-bottom: env(safe-area-inset-bottom);
   > div { max-width: 560px; margin: 0 auto; display: flex; align-items: stretch;
-    justify-content: space-around; padding: 6px 12px 8px; }
+    justify-content: space-around; padding: 2px 8px 4px; }
 `
 const NavGroup = styled(ToggleButtonGroup)`display: contents;`
 const NavButton = styled(ToggleButton)`
@@ -459,7 +459,7 @@ const NavButton = styled(ToggleButton)`
 const NavLink = styled(Link)`
   flex: 1; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   font-size: 0; color: ${token.inkFaint};
-  padding: 6px 2px 4px; min-height: 52px; position: relative; border-radius: 10px;
+  padding: 4px 2px 3px; min-height: 44px; position: relative; border-radius: 10px;
   transition: color .15s ease, transform .15s ease;
   svg { transition: transform .2s cubic-bezier(.34,1.56,.64,1); }
   &:hover { color: ${token.inkSoft}; }
@@ -471,7 +471,7 @@ const NavLink = styled(Link)`
   @media (prefers-reduced-motion: reduce) { transition: none; }
 `
 const WriteLink = styled(Link)`
-  flex: none; align-self: center; width: 64px; height: 38px; margin: 0 8px; border-radius: 12px;
+  flex: none; align-self: center; width: 56px; height: 32px; margin: 0 6px; border-radius: 10px;
   background: ${token.neutralSoft}; color: ${token.inkFaint}; text-decoration: none;
   display: flex; align-items: center; justify-content: center;
   transition: filter .15s ease, transform .15s ease;
@@ -483,8 +483,8 @@ const WriteLink = styled(Link)`
 `
 const LinkButton = styled(Link)`
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
-  border: 1px solid ${token.lineStrong}; border-radius: 999px; padding: 11px 18px; min-height: 44px;
-  background: ${token.neutralSoft}; color: ${token.ink}; font-weight: 700; font-size: 14.5px; white-space: nowrap;
+  border: 1px solid ${token.lineStrong}; border-radius: 999px; padding: 6px 14px; min-height: 34px;
+  background: ${token.neutralSoft}; color: ${token.ink}; font-weight: 650; font-size: 14px; white-space: nowrap;
   &:hover { background: ${token.line}; }
   &:focus-visible { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
@@ -550,19 +550,19 @@ const Toast = styled.div`
   background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; color: ${token.ink}; font-weight: 650; font-size: 14px;
   padding: 12px 18px; border-radius: 999px; text-align: center; line-height: 1.5; box-shadow: ${shadowPop};
 `
-const PageMain = styled.main`width: 100%; max-width: 640px; margin: 0 auto; padding: 32px 16px 124px;
+const PageMain = styled.main`width: 100%; max-width: 640px; margin: 0 auto; padding: 20px 16px 96px;
   /* Kartu feed di halaman detail & Pengakuan Saya: hairline edge-to-edge. */
   > article, > div > article.featured { margin-left: -16px; margin-right: -16px; }
   @media (min-width: 700px) { border-left: 1px solid ${token.line}; border-right: 1px solid ${token.line}; min-height: 100dvh; }`
 /* Bar atas halaman detail/explore: tombol kembali bulat + judul kecil, ala aplikasi sosial. */
 const PageTopBar = styled.div`display: flex; align-items: center; gap: 12px;
-  position: sticky; top: 0; z-index: 40; margin: -32px -16px 20px; padding: 10px 16px;
+  position: sticky; top: 0; z-index: 40; margin: -20px -16px 16px; padding: 7px 16px;
   background: rgba(16,16,16,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
-  h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
+  h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
   p { margin: 1px 0 0; font-size: 12.5px; color: ${token.inkFaint}; font-weight: 600; }`
 const BackButton = styled(Button)`
-  flex: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  flex: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
   border: 0; background: transparent; color: ${token.ink}; -webkit-tap-highlight-color: transparent;
   display: inline-flex; align-items: center; justify-content: center;
   &[data-hovered] { border-color: ${token.lineStrong}; }
@@ -602,7 +602,7 @@ const ExploreActions = styled.div`display: grid; grid-template-columns: minmax(0
 /* Profil gaya Threads: nama besar kiri, avatar kanan, statistik, tab teks. */
 const ProfileHead = styled.div`display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
   > div { flex: 1; min-width: 0; }
-  h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .alias { margin: 2px 0 0; font-size: 14.5px; color: ${token.ink}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bio { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: ${token.ink}; max-width: 420px; }
   .stats { margin: 10px 0 0; font-size: 13.5px; color: ${token.inkFaint}; }
@@ -617,7 +617,7 @@ const ProfileActions = styled.div`display: grid; grid-template-columns: minmax(0
 const ProfileTabs = styled.div`display: flex; margin: 14px -16px 0; border-bottom: 1px solid ${token.line};`
 const ProfileTab = styled(Button)`
   flex: 1; border: 0; background: transparent; cursor: pointer; position: relative;
-  padding: 12px 4px 11px; font: inherit; font-size: 14px; font-weight: 550; color: ${token.inkFaint};
+  padding: 10px 4px 9px; font: inherit; font-size: 14px; font-weight: 550; color: ${token.inkFaint};
   -webkit-tap-highlight-color: transparent; white-space: nowrap;
   &.active { color: ${token.ink}; font-weight: 700; }
   &.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: ${token.ink}; }
@@ -1174,7 +1174,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
       {view !== 'explore' && view !== 'detail' && <TopBar><Wrap>
         <MastRow>
           <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}><Brand><i>U</i>Unsaid</Brand></Link>
-          <LinkButton href="/write"><PenLine size={16} /> Tulis</LinkButton>
+          <LinkButton href="/write"><PenLine size={15} strokeWidth={1.9} /> Tulis</LinkButton>
         </MastRow>
       </Wrap></TopBar>}
 
@@ -1427,11 +1427,11 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
 
       {view !== 'explore' && view !== 'detail' && (
       <BottomNav aria-label="Navigasi utama"><div>
-        <NavLink prefetch href="/" className={pathname === '/' ? 'active' : ''}><Home size={26} strokeWidth={1.8} /><span>Papan</span></NavLink>
-        <NavLink prefetch href="/campuses" className={pathname.startsWith('/campuses') ? 'active' : ''}><GraduationCap size={26} strokeWidth={1.8} /><span>Kampus</span></NavLink>
-        <WriteLink prefetch href="/write" aria-label="Tulis pengakuan" className={pathname === '/write' ? 'active' : ''}><PenLine size={22} strokeWidth={1.9} /></WriteLink>
-        <NavLink prefetch href="/me" className={pathname === '/me' ? 'active' : ''}><UserRound size={26} strokeWidth={1.8} /><span>Saya</span></NavLink>
-        <NavLink prefetch href="/rules" className={pathname === '/rules' || pathname === '/about' ? 'active' : ''}><ScrollText size={26} strokeWidth={1.8} /><span>Aturan</span></NavLink>
+        <NavLink prefetch href="/" className={pathname === '/' ? 'active' : ''}><Home size={24} strokeWidth={1.8} /><span>Papan</span></NavLink>
+        <NavLink prefetch href="/campuses" className={pathname.startsWith('/campuses') ? 'active' : ''}><GraduationCap size={24} strokeWidth={1.8} /><span>Kampus</span></NavLink>
+        <WriteLink prefetch href="/write" aria-label="Tulis pengakuan" className={pathname === '/write' ? 'active' : ''}><PenLine size={20} strokeWidth={1.9} /></WriteLink>
+        <NavLink prefetch href="/me" className={pathname === '/me' ? 'active' : ''}><UserRound size={24} strokeWidth={1.8} /><span>Saya</span></NavLink>
+        <NavLink prefetch href="/rules" className={pathname === '/rules' || pathname === '/about' ? 'active' : ''}><ScrollText size={24} strokeWidth={1.8} /><span>Aturan</span></NavLink>
       </div></BottomNav>
       )}
 
