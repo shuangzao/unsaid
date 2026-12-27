@@ -277,14 +277,20 @@ const CardText = styled.p`margin: 0 0 10px; font-size: 15.5px; font-weight: 450;
   .quote & { font-size: 17px; font-weight: 550; line-height: 1.5; }
   .featured & { font-size: 16.5px; font-weight: 550; line-height: 1.52; }`
 const Alias = styled.p`margin: 0 0 12px; font-size: 13px; font-weight: 700; color: ${token.inkSoft};`
+/* Baris aksi satu baseline: semua tombol tinggi sama 36px, ikon block
+   (tanpa ruang descender inline), angka line-height 1 sejajar tengah ikon. */
 const CardActions = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 14px;
   @media (max-width: 380px) { gap: 8px; }
   margin: 2px 0 0 -4px; padding: 2px 0 0;
+  > *, > div { display: inline-flex; align-items: center; height: 36px; }
+  svg { display: block; flex: none; }
+  .action-count { display: inline-flex; align-items: center; height: 20px; line-height: 1;
+    font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .featured & { border-top-color: rgba(255,255,255,.12); }`
 const ReactionButton = styled(ToggleButton)`
   display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  border-radius: 0; padding: 6px 4px; min-height: 36px; font: inherit; font-weight: 500; font-size: 13px; color: ${token.inkFaint};
+  border-radius: 0; padding: 6px 4px; height: 36px; min-height: 36px; box-sizing: border-box; font: inherit; font-weight: 500; font-size: 13px; line-height: 1; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums;
   transition: transform .15s ease, color .15s ease;
   svg { fill: none; stroke: ${token.ink}; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
@@ -299,8 +305,10 @@ const ReactionButton = styled(ToggleButton)`
   @keyframes unsaid-heart-pulse { 0% { transform: scale(.6); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { svg { transition: none; } &[data-selected] svg { animation: none; } }
   &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: 2px; border-radius: 8px; }
-  .rx-icon { flex: none; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
-  .rx-count { min-width: 1ch; text-align: left; font-variant-numeric: tabular-nums; }
+  .rx-icon { flex: none; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
+    svg { display: block; } }
+  .rx-count { display: inline-flex; align-items: center; height: 20px; min-width: 1ch; text-align: left;
+    line-height: 1; font-variant-numeric: tabular-nums; }
 `
 const MenuPopover = styled(Popover)`
   background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; border-radius: 16px;
@@ -328,7 +336,7 @@ function ActionMenu({ label, items, onOpen }: { label: string; items: ActionMenu
   return (
     <span style={{ marginLeft: 'auto', display: 'inline-flex' }}>
       <IconButton aria-label={label} aria-haspopup="dialog" onPress={() => { onOpen?.(); setOpen(true) }}>
-        <MoreHorizontal size={18} />
+        <MoreHorizontal size={20} strokeWidth={1.8} />
       </IconButton>
       <BottomSheet open={open} onOpenChange={setOpen} label={label} snapPoints={[0.42, 0.75]}>
         <Sheet style={{ gap: 0, paddingBottom: 4 }}>
@@ -369,13 +377,14 @@ const CommentBox = styled.div`
   .comment-head span { flex: none; font-size: 13px; color: ${token.inkFaint}; white-space: nowrap; }
   p { margin: 3px 0 0; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; color: ${token.ink}; }
 `
-const CommentActions = styled.div`display: flex; align-items: center; gap: 20px; margin: 6px 0 0 -4px;`
+const CommentActions = styled.div`display: flex; align-items: center; gap: 20px; margin: 6px 0 0 -4px;
+  > * { height: 32px; } svg { display: block; flex: none; }`
 const CommentActionButton = styled(Button)`
   display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent;
-  padding: 5px 4px; min-height: 32px; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  font: inherit; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint};
+  padding: 5px 4px; height: 32px; min-height: 32px; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums;
-  svg { stroke: ${token.ink}; flex: none; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+  svg { display: block; stroke: ${token.ink}; flex: none; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
   &.liked { color: ${token.ink}; }
   &.liked svg { fill: #FF3040; stroke: #FF3040; }
   &[data-pressed] svg { transform: scale(1.25); }
@@ -571,12 +580,13 @@ const BackButton = styled(Button)`
 `
 /* Aksi sekunder detail: ikon garis sebaris gaya Threads, bukan pill besar. */
 const DetailActions = styled.div`display: flex; align-items: center; gap: 22px;
-  margin: 2px -16px 0; padding: 8px 16px; border-bottom: 1px solid ${token.line};`
+  margin: 2px -16px 0; padding: 8px 16px; border-bottom: 1px solid ${token.line};
+  > * { height: 36px; } svg { display: block; flex: none; }`
 const DetailActionButton = styled(Button)`
   display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent;
-  padding: 6px 0; min-height: 36px; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  font: inherit; font-size: 13.5px; font-weight: 600; color: ${token.ink};
-  svg { stroke: ${token.ink}; flex: none; }
+  padding: 6px 0; height: 36px; min-height: 36px; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1; color: ${token.ink};
+  svg { display: block; stroke: ${token.ink}; flex: none; }
   transition: transform .15s ease, opacity .15s ease;
   &[data-hovered] { opacity: .75; }
   &[data-pressed] { transform: scale(.94); }
@@ -1663,7 +1673,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
           ))}
         </ToggleButtonGroup>
         <IconButton aria-label="Komentar" onPress={() => setOpen((v) => !v)}>
-          <MessageCircle size={20} strokeWidth={1.8} /> {localComments.length}
+          <MessageCircle size={20} strokeWidth={1.8} /><span className="action-count">{localComments.length}</span>
         </IconButton>
         <IconButton aria-label="Bagikan" onPress={() => onShare(item)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></IconButton>
         <ActionMenu label="Aksi lain" items={[{
