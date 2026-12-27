@@ -1,0 +1,106 @@
+import { NextResponse } from 'next/server'
+import { z } from 'zod'
+import { NeonBoardRepository, neonConfigured } from '../../../../../src/infrastructure/neon-post-repository'
+import { extractHashtags } from '../../../../../src/domain/confession'
+
+export const runtime = 'nodejs'
+export const maxDuration = 60
+
+const bodySchema = z.object({
+  deviceId: z.string().min(8).max(80),
+  dryRun: z.boolean().optional(),
+})
+
+const HOSTS = ['https://graph.facebook.com/v21.0', 'https://graph.instagram.com/v21.0']
+
+async function graph(path: string, params: Record<string, string>, method: 'GET' | 'POST') {
+  let lastError = ''
+  for (const host of HOSTS) {
+    try {
+      const url = new URL(`${host}/${path}`)
+      const init: RequestInit = { method }
+      if (method === 'GET') {
+        Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v))
+      } else {
+        init.headers = { 'Content-Type': 'application/x-www-form-urlencoded' }
+        init.body = new URLSearchParams(params).toString()
+      }
+      const res = await fetch(url, init)
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && !data.error) return { ok: true as const, data }
+      lastError = data?.error?.message || `HTTP ${res.status}`
+      // Token host yang salah biasanya error OAuth; coba host berikutnya.
+      if (!/oauth|token|session|permission/i.test(lastError)) break
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : 'jaringan'
+    }
+  }
+  return { ok: false as const, error: lastError }
+}
+
+export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params
+  const parsed = bodySchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success || !neonConfigured()) return NextResponse.json({ ok: false, error: 'Permintaan tidak valid.' }, { status: 400 })
+  const token = process.env.INSTAGRAM_ACCESS_TOKEN
+  const igUserId = process.env.INSTAGRAM_USER_ID
+  if (!token || !igUserId) {
+    return NextResponse.json({ ok: false, error: 'Instagram belum terhubung di server.' }, { status: 503 })
+  }
+  const repo = new NeonBoardRepository()
+  const post = await repo.getMine(id, parsed.data.deviceId)
+  if (!post) return NextResponse.json({ ok: false, error: 'Pengakuan bukan milik perangkat ini.' }, { status: 403 })
+  if (post.status !== 'lolos') return NextResponse.json({ ok: false, error: 'Hanya pengakuan yang lolos moderasi bisa diposting ke Instagram.' }, { status: 422 })
+  if (post.igMediaId) return NextResponse.json({ ok: true, already: true, mediaId: post.igMediaId })
+
+  const origin = new URL(req.url).origin
+  const tags = [...new Set([...extractHashtags(post.text), 'unsaid', 'menfess', 'pengakuananonim'])]
+  const caption = [
+    `“${post.text}”`,
+    `— ${post.alias}${post.campus ? ` · ${post.campus}` : ''}`,
+    '',
+    ...(post.instagramMentions?.length ? [post.instagramMentions.map((u) => `@${u}`).join(' ')] : []),
+    'Tulis pengakuan anonimmu di Unsaid, link di bio.',
+    tags.map((t) => `#${t}`).join(' '),
+  ].join('\n')
+
+  const container = await graph(`${igUserId}/media`, {
+    image_url: `${origin}/api/posts/${id}/card`,
+    caption,
+    access_token: token,
+  }, 'POST')
+  if (!container.ok) {
+    console.error('instagram container failed:', container.error)
+    return NextResponse.json({ ok: false, error: `Instagram menolak membuat postingan: ${container.error}` }, { status: 502 })
+  }
+  const containerId = String(container.data.id)
+  if (parsed.data.dryRun) {
+    return NextResponse.json({ ok: true, dryRun: true, containerId })
+  }
+  // Tunggu container selesai diproses Meta.
+  for (let i = 0; i < 10; i++) {
+    const status = await graph(containerId, { fields: 'status_code', access_token: token }, 'GET')
+    const code = status.ok ? status.data.status_code : ''
+    if (code === 'FINISHED') break
+    if (code === 'ERROR' || code === 'EXPIRED') {
+      return NextResponse.json({ ok: false, error: 'Instagram gagal memproses gambar kartu.' }, { status: 502 })
+    }
+    await new Promise((r) => setTimeout(r, 2000))
+  }
+  const published = await graph(`${igUserId}/media_publish`, {
+    creation_id: containerId,
+    access_token: token,
+  }, 'POST')
+  if (!published.ok) {
+    console.error('instagram publish failed:', published.error)
+    return NextResponse.json({ ok: false, error: `Instagram gagal menerbitkan: ${published.error}` }, { status: 502 })
+  }
+  const mediaId = String(published.data.id)
+  await repo.markInstagramPosted(id, mediaId)
+  const permalink = await graph(mediaId, { fields: 'permalink', access_token: token }, 'GET')
+  return NextResponse.json({
+    ok: true,
+    mediaId,
+    permalink: permalink.ok ? permalink.data.permalink : undefined,
+  })
+}
