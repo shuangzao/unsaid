@@ -16,7 +16,7 @@ export const REACTION_EMOJI = {
   tertawa: '/emoji/1f602.svg',
 } as const
 
-const INK = '#33261B'
+const INK = '#141311'
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -60,65 +60,83 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   const bodyFont = rootStyle.getPropertyValue('--font-body').trim() || '"Plus Jakarta Sans"'
   try { await Promise.all([document.fonts.load(`600 64px ${displayFont}`), document.fonts.load(`700 34px ${bodyFont}`)]) } catch { /* fallback */ }
 
-  ctx.fillStyle = '#FAF6EF'; ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = '#E9E6DE'; ctx.fillRect(0, 0, W, H)
+  // serat kertas: bintik halus deterministik
+  ctx.fillStyle = 'rgba(20,19,17,.06)'
+  for (let i = 0; i < 2600; i++) { const x = (i * 373) % W; const y = (i * 719) % H; ctx.fillRect(x, y, 2, 1) }
 
   const topY = format === 'story' ? 170 : 110
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#2E2118'
+  ctx.fillStyle = '#141311'
   ctx.font = `700 58px ${displayFont}, Georgia, serif`
   ctx.fillText('Unsaid', W / 2, topY)
-  ctx.fillStyle = '#9A8572'
+  ctx.fillStyle = '#85827A'
   ctx.font = `600 29px ${bodyFont}, sans-serif`
-  ctx.fillText('tulis yang tak terucap', W / 2, topY + 52)
+  ctx.fillText('TULIS YANG TAK TERUCAP', W / 2, topY + 52)
+  const mastGrad = ctx.createLinearGradient(90, 0, W - 90, 0); mastGrad.addColorStop(0, '#FA7E1E'); mastGrad.addColorStop(.5, '#D62976'); mastGrad.addColorStop(1, '#4F5BD5'); ctx.fillStyle = mastGrad; ctx.fillRect(90, topY + 84, W - 180, 5); ctx.fillStyle = '#141311'; ctx.fillRect(90, topY + 96, W - 180, 1.5)
 
   const cardW = 880
   const maxTextH = format === 'story' ? 900 : 420
   let fontSize = 58
   let lines: string[] = []
   while (fontSize > 32) {
-    ctx.font = `500 ${fontSize}px ${bodyFont}, sans-serif`
+    ctx.font = `600 ${fontSize}px ${displayFont}, Georgia, serif`
     lines = wrap(ctx, item.text, cardW - 140)
     if (lines.length * fontSize * 1.45 <= maxTextH) break
     fontSize -= 3
   }
   const lineH = fontSize * 1.45
-  const cardH = Math.min(format === 'story' ? 1180 : 600, 280 + lines.length * lineH + (item.kampus ? 58 : 0))
+  const cardH = Math.min(format === 'story' ? 1180 : 600, 280 + lines.length * lineH + (item.campus ? 58 : 0))
   const cardX = (W - cardW) / 2
   const cardY = format === 'story' ? (H - cardH) / 2 + 30 : 230
 
-  ctx.fillStyle = '#FFFDF8'
-  roundRect(ctx, cardX, cardY, cardW, cardH, 28); ctx.fill()
-  ctx.strokeStyle = '#E7DAC6'; ctx.lineWidth = 2
-  roundRect(ctx, cardX, cardY, cardW, cardH, 28); ctx.stroke()
-  ctx.fillStyle = item.color
-  ctx.fillRect(cardX + 28, cardY, cardW - 56, 10)
+  ctx.fillStyle = 'rgba(20,19,17,.16)'; ctx.fillRect(cardX + 14, cardY + 16, cardW, cardH)
+  ctx.fillStyle = '#FCFBF6'; ctx.fillRect(cardX, cardY, cardW, cardH)
+  ctx.strokeStyle = '#141311'; ctx.lineWidth = 2; ctx.strokeRect(cardX, cardY, cardW, cardH)
+  const igGrad = ctx.createLinearGradient(cardX, 0, cardX + cardW, 0)
+  igGrad.addColorStop(0, '#FA7E1E'); igGrad.addColorStop(.45, '#D62976'); igGrad.addColorStop(.75, '#962FBF'); igGrad.addColorStop(1, '#4F5BD5')
+  ctx.fillStyle = igGrad; ctx.fillRect(cardX, cardY, cardW, 12)
+  // garis bekas tekuk vertikal
+  const crease = ctx.createLinearGradient(cardX + cardW * .46, 0, cardX + cardW * .54, 0)
+  crease.addColorStop(0, 'rgba(20,19,17,0)'); crease.addColorStop(.5, 'rgba(20,19,17,.07)'); crease.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = crease; ctx.fillRect(cardX + cardW * .46, cardY, cardW * .08, cardH)
+  // lipatan sudut dog-ear
+  ctx.beginPath(); ctx.moveTo(cardX + cardW - 64, cardY); ctx.lineTo(cardX + cardW, cardY + 64); ctx.lineTo(cardX + cardW - 64, cardY + 64); ctx.closePath()
+  ctx.fillStyle = '#E4E0D2'; ctx.fill(); ctx.strokeStyle = 'rgba(20,19,17,.4)'; ctx.lineWidth = 1.5; ctx.stroke()
+  ctx.beginPath(); ctx.moveTo(cardX + cardW - 64, cardY); ctx.lineTo(cardX + cardW, cardY); ctx.lineTo(cardX + cardW, cardY + 64); ctx.closePath()
+  ctx.fillStyle = '#E9E6DE'; ctx.fill()
 
   ctx.textAlign = 'left'
   ctx.font = `800 27px ${bodyFont}, sans-serif`
-  ctx.fillStyle = '#B84A2B'
+  ctx.fillStyle = '#141311'
   ctx.fillText(item.category.toUpperCase(), cardX + 70, cardY + 92)
 
-  ctx.fillStyle = '#2E2118'
-  ctx.font = `500 ${fontSize}px ${bodyFont}, sans-serif`
+  ctx.fillStyle = '#141311'
+  ctx.font = `600 ${fontSize}px ${displayFont}, Georgia, serif`
   let ty = cardY + 190
   for (const line of lines) { ctx.fillText(line, cardX + 70, ty); ty += lineH }
 
   ctx.font = `600 32px ${bodyFont}, sans-serif`
-  ctx.fillStyle = '#6E5B4C'
-  ctx.fillText(`— ${item.alias}`, cardX + 70, cardY + cardH - (item.kampus ? 108 : 58))
-  if (item.kampus) {
+  ctx.fillStyle = '#4C4A44'
+  ctx.fillText(`— ${item.alias}`, cardX + 70, cardY + cardH - (item.campus ? 108 : 58))
+  if (item.campus) {
     ctx.font = `600 28px ${bodyFont}, sans-serif`
-    ctx.fillStyle = '#96401F'
-    const k = item.kampus.length > 46 ? `${item.kampus.slice(0, 45)}…` : item.kampus
+    ctx.fillStyle = '#141311'
+    const k = item.campus.length > 46 ? `${item.campus.slice(0, 45)}…` : item.campus
     ctx.fillText(k, cardX + 70, cardY + cardH - 56)
   }
 
+  // cap stempel kecil
+  ctx.save(); ctx.translate(cardX + cardW - 150, cardY + cardH - 74); ctx.rotate(-0.06)
+  ctx.strokeStyle = 'rgba(166,43,31,.75)'; ctx.lineWidth = 3; ctx.strokeRect(-104, -30, 208, 52)
+  ctx.fillStyle = 'rgba(166,43,31,.8)'; ctx.textAlign = 'center'; ctx.font = `800 25px ${bodyFont}, sans-serif`
+  ctx.fillText('UNSAID', 0, 9); ctx.restore()
   const footY = H - (format === 'story' ? 190 : 110)
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#6E5B4C'
+  ctx.fillStyle = '#4C4A44'
   ctx.font = `600 32px ${bodyFont}, sans-serif`
   ctx.fillText(`Hati ${item.reactions.hati}   ·   Peluk ${item.reactions.peluk}   ·   Tertawa ${item.reactions.tertawa}`, W / 2, footY)
-  ctx.fillStyle = '#9A8572'
+  ctx.fillStyle = '#85827A'
   ctx.font = `600 29px ${bodyFont}, sans-serif`
   ctx.fillText('unsaid-shuangzao.vercel.app', W / 2, footY + 58)
 
