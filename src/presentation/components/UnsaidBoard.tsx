@@ -9,7 +9,7 @@ import {
   ToggleButton, ToggleButtonGroup,
 } from 'react-aria-components'
 import {
-  ArrowUpRight, Bell, Briefcase, ChevronDown, Clock3, EyeOff, Flag, Flame, GraduationCap, HandHeart, Heart,
+  ArrowLeft, ArrowUpRight, Bell, Briefcase, ChevronDown, Clock3, EyeOff, Flag, Flame, GraduationCap, HandHeart, Heart,
   HeartHandshake, Home, Instagram, Laugh, MessageCircle, MessagesSquare, MoreHorizontal, Pencil, PenLine, Quote, Scale, ScrollText, Search, SearchX,
   Send, Share2, ShieldCheck, Shuffle, Smartphone, Trash2, TrendingUp, UserRound, X,
 } from 'lucide-react'
@@ -30,7 +30,7 @@ import type { ShareFormat } from '../share-image'
 const loadShareImage = () => import('../share-image').then((m) => m.renderShareImage)
 import {
   token, shadowCard, shadowPop, instagramGradient, PrimaryButton, GhostButton, QuietButton, IconButton, Chip,
-  Field, FieldLabel, TextInput, TextAreaInput, SearchBox, FilterSelect,
+  Field, FieldLabel, TextInput, TextAreaInput, SearchBox, FilterSheetPill, FilterPill,
 } from '../ui'
 
 const REACTIONS: { key: ReactionKey; label: string; Icon: typeof Heart }[] = [
@@ -54,47 +54,47 @@ const App = styled.div`min-height: 100dvh; background: ${token.paper}; color: ${
 const Wrap = styled.div`max-width: 1040px; margin: 0 auto; padding: 0;`
 const TopBar = styled.header`
   position: sticky; top: 0; z-index: 40;
-  background: rgba(255,255,255,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: rgba(16,16,16,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
   > div { padding: 12px 20px; }
 `
 const MastMeta = styled.div`display: none;`
 const MastRow = styled.div`display: flex; align-items: center; justify-content: space-between; gap: 14px;`
 const Brand = styled.span`display: inline-flex; align-items: center; gap: 10px; font-size: 22px; line-height: 1; font-weight: 800; letter-spacing: -.03em;
-  i { width: 34px; height: 34px; border-radius: 11px; background: ${instagramGradient}; color: #fff; font-style: normal;
+  i { width: 34px; height: 34px; border-radius: 50%; background: ${token.ink}; color: #101010; font-style: normal;
       display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
       box-shadow: none; }`
-const Hero = styled.section`position: relative; padding: 36px 20px 28px;
+const Hero = styled.section`position: relative; padding: 28px 20px 22px;
   &::before { content: ''; position: absolute; inset: 0 0 auto; height: 420px; pointer-events: none;
-    background-image: radial-gradient(circle, #D8DDE5 1.2px, transparent 1.2px); background-size: 22px 22px;
+    background-image: radial-gradient(circle, #2C2C2C 1.2px, transparent 1.2px); background-size: 22px 22px;
     -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); }
   > * { position: relative; }`
 const HeroGrid = styled.div`display: block;
   @media (min-width: 860px) { display: grid; gap: 30px; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); }`
 const HeroCards = styled.div`display: none;
   @media (min-width: 860px) { display: block; position: relative; min-height: 248px; margin-top: 0; }`
-const MiniCard = styled.div`position: absolute; width: min(300px, 82%); background: ${token.surface};
-  border: 1px solid ${token.line}; border-radius: 18px; box-shadow: ${shadowPop}; padding: 16px 18px;
+const MiniCard = styled.div`position: absolute; width: min(300px, 82%); background: ${token.surfaceRaised};
+  border: 1px solid ${token.line}; border-radius: 18px; padding: 16px 18px;
   p { margin: 8px 0 10px; font-size: 15px; font-weight: 650; line-height: 1.55; }
   small { color: ${token.inkFaint}; font-weight: 600; font-size: 12px; }
   &.back { top: 0; right: 0; transform: rotate(3.5deg); opacity: .92; }
-  &.front { bottom: 0; left: 0; transform: rotate(-2.5deg); border-top: 3px solid ${token.accent}; }`
+  &.front { bottom: 0; left: 0; transform: rotate(-2.5deg); }`
 const SectionEyebrow = styled.p`margin: 0 0 8px; display: flex; align-items: center; gap: 10px;
   font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: ${token.accentDark};
   &::after { content: ''; height: 1px; flex: 0 0 44px; background: ${token.lineStrong}; }`
 const Eyebrow = styled.p`margin: 0 0 14px; display: inline-flex; align-items: center; gap: 8px;
   font-size: 12px; font-weight: 700; letter-spacing: .04em; color: ${token.accentDark};
-  background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 999px; padding: 6px 12px;
+  background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 999px; padding: 6px 12px;
   &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: ${token.accent}; }`
 const H1 = styled.h1`
   font-weight: 800; letter-spacing: -.035em;
-  font-size: clamp(34px, 9vw, 56px); line-height: 1.08; margin: 0 0 16px; max-width: 660px;
+  font-size: clamp(30px, 8vw, 44px); line-height: 1.12; margin: 0 0 12px; max-width: 660px;
   em { font-style: normal; color: ${token.accentDark}; }
 `
 const Lead = styled.p`margin: 0 0 22px; font-size: 16px; line-height: 1.7; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
-const Stats = styled.div`margin: 28px 0 0; display: flex; gap: 0; background: ${token.surface}; border: 1px solid ${token.line};
-  border-radius: 18px; box-shadow: ${shadowCard}; overflow: hidden;
+const Stats = styled.div`margin: 28px 0 0; display: flex; gap: 0; background: ${token.surfaceRaised}; border: 1px solid ${token.line};
+  border-radius: 18px; overflow: hidden;
   > span { flex: 1; padding: 14px 16px; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint}; line-height: 1.45; }
   > span + span { border-left: 1px solid ${token.line}; }
   strong { display: block; color: ${token.ink}; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
@@ -104,11 +104,18 @@ const H2 = styled.h2`font-weight: 800; font-size: clamp(26px, 7vw, 36px); letter
 const Sub = styled.p`margin: 0 0 20px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
 const Toolbar = styled.div`display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;
   @media (min-width: 720px) { flex-direction: row; align-items: center; }`
-const FilterBar = styled.div`
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin-bottom: 12px; align-items: end;
-  padding: 14px; background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 18px; box-shadow: ${shadowCard};
-  > button { width: 100%; min-height: 46px; }
-  @media (min-width: 720px) { grid-template-columns: 1.2fr 1fr 1fr auto; > button { width: auto; } }
+/* Baris filter ala Instagram: chip dan pill geser horizontal, pilihan lewat sheet bawah. */
+const FilterRow = styled.div`
+  display: flex; align-items: center; gap: 8px; min-height: 44px;
+  margin: 0 -20px 18px; padding: 2px 20px 6px; overflow-x: auto; scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  > * { flex: none; }
+  .filter-divider { width: 1px; height: 22px; background: ${token.line}; margin: 0 2px; }
+  && [role='radiogroup'] > button { border: 0 !important; background: none !important; border-radius: 0; padding: 10px 12px 9px;
+    color: ${token.inkFaint}; font-weight: 600; position: relative; }
+  && [role='radiogroup'] > button[data-selected] { background: none !important; color: ${token.ink}; font-weight: 750; }
+  && [role='radiogroup'] > button[data-selected]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0;
+    height: 2px; border-radius: 999px; background: ${token.ink}; }
 `
 const Segmented = styled(ToggleButtonGroup)`
   display: flex; border: 1px solid ${token.line}; border-radius: 999px; padding: 4px; background: ${token.neutralSoft};
@@ -118,30 +125,28 @@ const Segmented = styled(ToggleButtonGroup)`
     font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft}; cursor: pointer; white-space: nowrap;
   }
   button[data-selected] { background: ${token.surface}; color: ${token.ink}; box-shadow: 0 1px 4px rgba(16,24,40,.14); }
-  button[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 1px; }
+  button[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 1px; }
 `
 const ChipRow = styled(ToggleButtonGroup)`
-  display: flex; flex-wrap: nowrap; gap: 8px; min-height: 42px;
-  margin: 0 -20px 20px; padding: 2px 20px 6px; overflow-x: auto; scrollbar-width: none;
+  display: flex; flex-wrap: nowrap; gap: 8px; min-height: 42px; align-items: center;
+  margin: 0; padding: 2px 0; overflow-x: auto; scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
   > button { flex: none; }
 `
-const Masonry = styled.div`columns: 1; column-gap: 16px; margin-top: 0; min-height: 420px;
-  @media (min-width: 620px) { columns: 2; } @media (min-width: 980px) { columns: 3; }`
+const Masonry = styled.div`max-width: 640px; margin: 0 auto; min-height: 420px;`
 const Card = styled.article`
-  position: relative; break-inside: avoid; margin: 0 0 14px; overflow: hidden; isolation: isolate;
-  background: ${token.surface};
-  border: 1px solid ${token.line}; border-radius: 20px; padding: 18px 18px 10px;
-  box-shadow: 0 1px 2px rgba(22,24,29,.04), 0 12px 28px -18px rgba(22,24,29,.18);
-  transition: box-shadow .25s ease, transform .25s ease;
+  position: relative; margin: 0; overflow: hidden; isolation: isolate;
+  background: transparent;
+  border-bottom: 1px solid ${token.line}; padding: 16px 2px 12px 56px;
+  transition: background .2s ease;
 
   > *:not([data-art]) { position: relative; z-index: 1; }
   [data-art] { transition: transform .5s ease, opacity .5s ease; }
-  &:hover { box-shadow: 0 2px 4px rgba(22,24,29,.05), 0 18px 36px -18px rgba(22,24,29,.24); transform: translateY(-2px); }
-  &:active { transform: translateY(-1px) scale(.995); }
-  &.quote { padding: 22px 20px 12px; }
-  &.featured { color: #FFFFFF; border-color: #1B1D23; padding: 22px 20px 12px;
-    background: linear-gradient(165deg, #1B1D23, #121318 75%); }
+  &:hover { background: rgba(255,255,255,.02); }
+  &.quote { padding: 16px 2px 12px 56px; }
+  &.featured { padding: 16px 2px 12px; }
+  &.featured [data-avatar] { position: static; }
+  @media (max-width: 520px) { &:not(.featured) .cat-label { display: none; } }
   &.featured small { color: rgba(255,255,255,.62); }
   &.featured button { color: rgba(255,255,255,.88); }
   &.featured button[data-hovered] { background: rgba(255,255,255,.1); color: #FFFFFF; }
@@ -165,47 +170,48 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
   .featured & { color: rgba(255,255,255,.65); mix-blend-mode: normal; opacity: .8; }`
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
-const CardMeta = styled.div`display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; row-gap: 8px;`
-const Avatar = styled.span`position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; padding: 2px;
-  background: conic-gradient(from 210deg, #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5, #FEDA75);
-  i { width: 100%; height: 100%; border-radius: 50%; background: ${token.surface}; color: ${token.ink};
+const CardMeta = styled.div`display: flex; align-items: center; gap: 8px; margin-bottom: 3px; min-height: 24px;`
+const Avatar = styled.span`position: absolute; left: -54px; top: -2px; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  i { width: 100%; height: 100%; border-radius: 50%; background: ${token.neutralSoft}; border: 1px solid ${token.lineStrong}; color: ${token.ink};
       display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 13.5px; }`
-const Who = styled.span`flex: 1 1 118px; display: flex; flex-direction: column; min-width: 118px; line-height: 1.3;
-  strong { font-size: 14.5px; font-weight: 750; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  small { font-size: 12px; color: ${token.inkFaint}; }`
-const CategoryLabel = styled.span`flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11px; font-weight: 700; color: ${token.inkSoft};
-  background: ${token.neutralSoft}; border-radius: 999px; padding: 4px 9px;
+const Who = styled.span`flex: 1; display: flex; align-items: baseline; gap: 7px; min-width: 0; line-height: 1.3;
+  strong { flex: none; max-width: 52%; font-size: 15px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  small { flex: 1; min-width: 0; font-size: 14px; color: ${token.inkFaint}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`
+const CategoryLabel = styled.span`flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 500; color: ${token.inkFaint};
   svg { color: ${token.inkFaint}; }
   .featured & { background: rgba(255,255,255,.1); color: #FFFFFF; }
   .featured & svg { color: #FFFFFF; }`
-const FeaturedBadge = styled.span`display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800;
-  letter-spacing: .05em; text-transform: uppercase; color: #FFFFFF; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
-  border-radius: 999px; padding: 4px 10px; margin-bottom: 14px;`
-const SeedLabel = styled.span`font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ${token.inkSoft};
-  background: ${token.neutralSoft}; border-radius: 999px; padding: 4px 8px;
+const FeaturedBadge = styled.span`display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600;
+  color: ${token.inkFaint}; margin-bottom: 6px;`
+const SeedLabel = styled.span`font-size: 13px; font-weight: 500; color: ${token.inkFaint};
   .featured & { background: rgba(255,255,255,.12); color: rgba(255,255,255,.85); }`
 const TimeLabel = styled.span`font-size: 12px; color: ${token.inkFaint}; white-space: nowrap;`
-const CardText = styled.p`margin: 0 0 14px; font-size: 17.5px; font-weight: 580; line-height: 1.65; letter-spacing: -.008em; overflow-wrap: anywhere; cursor: pointer;
-  .quote & { font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 650; line-height: 1.48; letter-spacing: -.005em; }
-  .featured & { font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 650; line-height: 1.5; letter-spacing: -.005em; }`
+const CardText = styled.p`margin: 0 0 10px; font-size: 15.5px; font-weight: 450; line-height: 1.55; letter-spacing: -.004em; overflow-wrap: anywhere; cursor: pointer;
+  .quote & { font-size: 17px; font-weight: 550; line-height: 1.5; }
+  .featured & { font-size: 17.5px; font-weight: 600; line-height: 1.52; }`
 const Alias = styled.p`margin: 0 0 12px; font-size: 13px; font-weight: 700; color: ${token.inkSoft};`
-const CardActions = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 2px;
-  margin: 12px -6px 0; padding: 8px 6px 2px; border-top: 1px solid ${token.line};
+const CardActions = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 10px;
+  margin: 4px 0 0 -9px; padding: 2px 0 0;
   .featured & { border-top-color: rgba(255,255,255,.12); }`
 const ReactionButton = styled(ToggleButton)`
   display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; cursor: pointer;
-  border-radius: 999px; padding: 6px 8px; min-height: 36px; font: inherit; font-weight: 650; font-size: 13.5px; color: ${token.inkSoft};
+  border-radius: 999px; padding: 6px 7px; min-height: 34px; font: inherit; font-weight: 550; font-size: 13px; color: ${token.inkSoft};
   font-variant-numeric: tabular-nums;
   transition: transform .15s ease, background .15s ease;
+  svg { transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
   &[data-hovered] { background: ${token.neutralSoft}; color: ${token.ink}; }
   &[data-pressed] { transform: scale(.94); }
+  &[data-pressed] svg { transform: scale(1.28); }
+  &[data-selected] svg { animation: unsaid-heart-pulse .38s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes unsaid-heart-pulse { 0% { transform: scale(.6); } 55% { transform: scale(1.32); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { svg { transition: none; } &[data-selected] svg { animation: none; } }
   &[data-selected] { color: ${token.accentDark}; background: ${token.accentSoft}; }
-  &[data-selected] svg { fill: #F3C2D4; color: ${token.accent}; }
-  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 1px; }
+  &[data-selected] svg { fill: ${token.ink}; color: ${token.ink}; }
+  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 1px; }
 `
 const MenuPopover = styled(Popover)`
-  background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 16px;
+  background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; border-radius: 16px;
   box-shadow: ${shadowPop}; padding: 6px; min-width: 208px; outline: none; z-index: 55;
   &[data-entering] { animation: unsaid-pop-in .16s ease-out; }
   &[data-exiting] { animation: unsaid-pop-out .12s ease-in; }
@@ -244,23 +250,23 @@ function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }
   )
 }
 const TokenChip = styled(Button)`
-  border: 0; background: none; color: ${token.accentDark}; font: inherit; font-weight: 700;
+  border: 0; background: none; color: ${token.ink}; font: inherit; font-weight: 750;
   border-radius: 6px; padding: 0 2px; cursor: pointer;
-  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); }
+  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); }
 `
-const Comments = styled.div`margin-top: 12px; border-top: 1px solid ${token.line}; padding-top: 14px; display: flex; flex-direction: column; gap: 10px;`
+const Comments = styled.div`margin-top: 10px; display: flex; flex-direction: column;`
 const CommentBox = styled.div`
-  background: ${token.paper}; border: 1px solid ${token.line}; border-radius: 14px; padding: 10px 12px;
+  border-top: 1px solid ${token.line}; padding: 12px 0;
   &.reply { margin-left: 20px; }
-  .featured & { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); color: #FFFFFF; }
+  .featured & { background: transparent; color: ${token.ink}; }
   strong { font-size: 13px; } span { font-size: 11.5px; color: ${token.inkFaint}; margin-left: 6px; }
   p { margin: 3px 0 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
 `
-const CommentForm = styled.div`display: flex; gap: 8px; align-items: stretch;
+const CommentForm = styled.div`display: flex; gap: 8px; align-items: center; position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; background: ${token.paper}; padding: 10px 0;
   > div { flex: 1; }`
 const Empty = styled.div`
   text-align: center; padding: 52px 22px; border: 1.5px dashed ${token.lineStrong}; border-radius: 24px;
-  background: ${token.surface};
+  background: transparent;
   color: ${token.inkSoft}; display: flex; flex-direction: column; align-items: center; gap: 16px;
   p { margin: 0; max-width: 380px; line-height: 1.65; }
   strong { color: ${token.ink}; font-size: 17px; letter-spacing: -.01em; }
@@ -284,51 +290,64 @@ const NavButton = styled(ToggleButton)`
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   font-size: 11px; font-weight: 700; color: ${token.inkFaint}; padding: 10px 4px 8px; min-height: 56px;
   &[data-selected] { color: ${token.accentDark}; }
-  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: -3px; }
+  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: -3px; }
 `
 const NavLink = styled(Link)`
   flex: 1; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  font-size: 10.5px; font-weight: 600; letter-spacing: .01em; color: ${token.inkFaint};
+  font-size: 0; color: ${token.inkFaint};
   padding: 6px 2px 4px; min-height: 52px; position: relative; border-radius: 10px;
-  transition: color .15s ease;
+  transition: color .15s ease, transform .15s ease;
+  svg { transition: transform .2s cubic-bezier(.34,1.56,.64,1); }
   &:hover { color: ${token.inkSoft}; }
+  &:active { transform: scale(.93); }
+  &.active svg { transform: scale(1.12); }
   &.active { color: ${token.ink}; font-weight: 750; }
-  &.active::after { content: ''; position: absolute; bottom: 0; width: 18px; height: 2px; border-radius: 999px; background: ${token.accent}; }
-  &:focus-visible { outline: 3px solid rgba(194,37,92,.4); outline-offset: -3px; }
+  &.active { color: ${token.ink}; }
+  &:focus-visible { outline: 3px solid rgba(255,255,255,.4); outline-offset: -3px; }
   @media (prefers-reduced-motion: reduce) { transition: none; }
 `
 const WriteLink = styled(Link)`
-  flex: none; align-self: center; width: 48px; height: 48px; margin: 0 8px; border-radius: 14px;
-  background: ${instagramGradient}; color: #FFFFFF; text-decoration: none;
+  flex: none; align-self: center; width: 64px; height: 38px; margin: 0 8px; border-radius: 12px;
+  background: ${token.neutralSoft}; color: ${token.inkFaint}; text-decoration: none;
   display: flex; align-items: center; justify-content: center;
   transition: filter .15s ease, transform .15s ease;
   &:hover { filter: brightness(1.05); }
   &:active { transform: scale(.96); }
-  &.active { box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
-  &:focus-visible { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
+  &.active { color: ${token.ink}; background: ${token.line}; }
+  &:focus-visible { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { transition: none; }
 `
 const LinkButton = styled(Link)`
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
   border: 0; border-radius: 999px; padding: 11px 18px; min-height: 44px;
-  background: ${token.ink}; color: #FFFFFF; font-weight: 700; font-size: 14.5px;
-  &:hover { background: #23262E; }
-  &:focus-visible { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
+  background: ${token.ink}; color: #101010; font-weight: 700; font-size: 14.5px;
+  &:hover { background: #D9DDE2; }
+  &:focus-visible { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
 const WriteButton = styled(Button)`
   flex: none; width: 52px; height: 52px; margin: 4px 8px; border-radius: 18px;
-  border: 0; background: ${token.ink}; color: #FFFFFF; cursor: pointer;
+  border: 0; background: ${token.ink}; color: #101010; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
 const SheetOverlay = styled(ModalOverlay)`
-  position: fixed; inset: 0; z-index: 50; background: rgba(17,19,24,.5);
+  position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.62);
+  &[data-entering] { animation: unsaid-fade-in .18s ease-out; }
+  &[data-exiting] { animation: unsaid-fade-out .14s ease-in; }
+  @keyframes unsaid-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes unsaid-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
   display: flex; align-items: flex-end; justify-content: center;
   @media (min-width: 720px) { align-items: center; padding: 20px; }
 `
 const SheetModal = styled(Modal)`
   width: 100%; max-width: 560px; max-height: 94dvh; overflow-y: auto; outline: none;
-  background: ${token.surface}; border-radius: 24px 24px 0 0; box-shadow: ${shadowPop};
+  &[data-entering] { animation: unsaid-sheet-up .26s cubic-bezier(.32,.72,.24,1); }
+  &[data-exiting] { animation: unsaid-sheet-down .16s ease-in; }
+  @keyframes unsaid-sheet-up { from { transform: translateY(56px); opacity: .6; } to { transform: none; opacity: 1; } }
+  @keyframes unsaid-sheet-down { from { transform: none; opacity: 1; } to { transform: translateY(36px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
+  background: ${token.surfaceRaised}; border-top: 1px solid ${token.lineStrong}; border-radius: 24px 24px 0 0; box-shadow: ${shadowPop};
   @media (min-width: 720px) { border-radius: 24px; }
 `
 const Sheet = styled(Dialog)`padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); outline: none;
@@ -337,50 +356,80 @@ const SheetHead = styled.div`display: flex; align-items: center; justify-content
   h3 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin: 0; }`
 const Preview = styled.div`
   position: relative; overflow: hidden;
-  background: var(--card-color, ${token.surface});
+  background: ${token.surfaceRaised};
   border: 1px solid ${token.line}; border-radius: 20px; padding: 20px; box-shadow: ${shadowCard};
-  &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: ${token.accent}; }
+  &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--card-color, ${token.lineStrong}); }
   p { margin: 6px 0 10px; font-size: 17px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
   small { font-size: 13px; font-weight: 600; color: ${token.inkSoft}; }
 `
 const Note = styled.p`margin: 0; font-size: 12.5px; color: ${token.inkFaint}; line-height: 1.6;`
 const ErrorBox = styled.p`margin: 0; background: ${token.dangerSoft}; border: 1px solid #F0C8C4; color: ${token.danger}; border-radius: 14px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.55;`
-const SuggestList = styled.div`display: flex; flex-direction: column; border: 1px solid ${token.line}; border-radius: 16px; overflow: hidden; background: ${token.surface}; box-shadow: ${shadowPop};`
+const SuggestList = styled.div`display: flex; flex-direction: column; border: 1px solid ${token.lineStrong}; border-radius: 16px; overflow: hidden; background: ${token.surfaceRaised}; box-shadow: ${shadowPop};`
 const SuggestItem = styled(Button)`
   display: flex; justify-content: space-between; gap: 12px; text-align: left; border: 0; cursor: pointer;
   background: none; padding: 11px 14px; font: inherit; color: ${token.ink};
   & + & { border-top: 1px solid ${token.line}; }
   &[data-hovered] { background: ${token.accentSoft}; }
   small { color: ${token.inkFaint}; }
-  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: -3px; }
+  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: -3px; }
 `
 const Swatches = styled(ToggleButtonGroup)`display: flex; gap: 10px; flex-wrap: wrap;`
 const Swatch = styled(ToggleButton)`
   width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
   border: 1px solid ${token.lineStrong};
   &[data-selected] { outline: 2.5px solid ${token.accent}; outline-offset: 2px; }
-  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
 const Toast = styled.div`
   position: fixed; left: 18px; right: 18px; margin: 0 auto; width: fit-content; z-index: 60;
   bottom: calc(78px + env(safe-area-inset-bottom)); max-width: calc(100vw - 36px);
-  background: ${token.ink}; color: #FFFFFF; font-weight: 600; font-size: 14px;
+  background: ${token.ink}; color: #101010; font-weight: 650; font-size: 14px;
   padding: 12px 18px; border-radius: 999px; text-align: center; line-height: 1.5; box-shadow: ${shadowPop};
 `
 const PageMain = styled.main`max-width: 760px; margin: 0 auto; padding: 32px 20px 124px;`
-const Panel = styled.section`background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 20px; box-shadow: ${shadowCard}; padding: 20px; margin-bottom: 20px; line-height: 1.7; font-size: 14.5px;
+/* Bar atas halaman detail/explore: tombol kembali bulat + judul kecil, ala aplikasi sosial. */
+const PageTopBar = styled.div`display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+  h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
+  p { margin: 1px 0 0; font-size: 12.5px; color: ${token.inkFaint}; font-weight: 600; }`
+const BackButton = styled(Button)`
+  flex: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  border: 1px solid ${token.line}; background: ${token.surfaceRaised}; color: ${token.ink};
+  display: inline-flex; align-items: center; justify-content: center;
+  &[data-hovered] { border-color: ${token.lineStrong}; }
+  &[data-pressed] { background: ${token.neutralSoft}; }
+  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 2px; }
+`
+const DetailActions = styled.div`display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 4px;
+  > button { width: 100%; padding-left: 8px; padding-right: 8px; font-size: 13.5px; }
+  @media (max-width: 420px) { grid-template-columns: 1fr; }`
+const ExploreWrap = styled.div`display: flex; flex-direction: column; gap: 18px;`
+const ExploreCard = styled.article`
+  background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 26px;
+  padding: 26px 24px 22px; min-height: 300px; display: flex; flex-direction: column;
+`
+const ExploreText = styled.p`margin: 18px 0 0; flex: 1; display: flex; align-items: center;
+  font-size: clamp(21px, 5.8vw, 26px);
+  font-weight: 600; line-height: 1.5; letter-spacing: -.01em; overflow-wrap: anywhere;`
+const ExploreFoot = styled.div`[data-avatar] { position: static; } margin-top: 22px; padding-top: 16px; border-top: 1px solid ${token.line};
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  strong { font-size: 14px; font-weight: 750; }
+  small { font-size: 12.5px; color: ${token.inkFaint}; font-weight: 600; }`
+const ExploreActions = styled.div`display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: stretch;
+  > button { min-height: 50px; }
+  @media (max-width: 420px) { grid-template-columns: 1fr 1fr; > button:first-child { grid-column: 1 / -1; } }`
+const Panel = styled.section`background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 20px; padding: 20px; margin-bottom: 20px; line-height: 1.7; font-size: 14.5px;
   p { margin: 0 0 12px; } p:last-child { margin-bottom: 0; }
   code { background: ${token.neutralSoft}; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 8px; font-size: 13px; word-break: break-all; }`
-const StatusBadge = styled.span`font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #EAF4EE; color: #1E6B45;
-  &.tahan { background: #F7F0DC; color: #7A5C14; } &.tolak { background: ${token.dangerSoft}; color: ${token.danger}; }`
+const StatusBadge = styled.span`font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #16281C; color: #7BD88F;
+  &.tahan { background: #2B2410; color: #E3C565; } &.tolak { background: ${token.dangerSoft}; color: ${token.danger}; }`
 const CampusGrid = styled.div`display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px;
   @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }`
 const CampusCard = styled(Button)`
-  text-align: left; background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 18px; box-shadow: ${shadowCard};
+  text-align: left; background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 18px;
   padding: 18px; display: flex; flex-direction: column; gap: 5px; color: ${token.ink}; font: inherit; cursor: pointer;
   transition: box-shadow .22s ease, transform .22s ease;
-  &[data-hovered] { box-shadow: ${shadowPop}; transform: translateY(-2px); }
-  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
+  &[data-hovered] { border-color: ${token.lineStrong}; }
+  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
   small { color: ${token.inkFaint}; } span { font-size: 12px; font-weight: 800; color: ${token.inkSoft}; }
 `
 const CampusTop = styled.span`display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%;
@@ -396,7 +445,7 @@ const RuleIcon = styled.span`flex: none; width: 36px; height: 36px; border-radiu
   background: ${token.neutralSoft}; color: ${token.inkSoft};
   display: inline-flex; align-items: center; justify-content: center;`
 const SharePreview = styled.div`
-  margin: 0 auto; border-radius: 20px; overflow: hidden; background: ${token.surface};
+  margin: 0 auto; border-radius: 20px; overflow: hidden; background: ${token.surfaceRaised};
   border: 1px solid ${token.line}; box-shadow: ${shadowPop}; display: flex; align-items: center; justify-content: center;
   &.story { width: min(262px, 72vw); aspect-ratio: 9/16; }
   &.square { width: min(360px, 86vw); aspect-ratio: 1/1; }
@@ -404,7 +453,7 @@ const SharePreview = styled.div`
   p { color: ${token.inkFaint}; font-weight: 600; }
 `
 const FilterNote = styled.div`display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-  background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px;`
+  background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px;`
 
 function hashSeed(text: string): number {
   let h = 2166136261
@@ -465,7 +514,7 @@ function CardArt({ seedText, color, dark }: { seedText: string; color: string; d
 function CategoryPill({ category }: { category: Category }) {
   const theme = CATEGORY_THEME[category]
   const Icon = theme.Icon
-  return <CategoryLabel><Icon size={13} aria-hidden="true" />{category}</CategoryLabel>
+  return <CategoryLabel className="cat-label"><Icon size={13} aria-hidden="true" />{category}</CategoryLabel>
 }
 
 type ConfirmRequest = {
@@ -478,30 +527,29 @@ function confirmAction(request: ConfirmRequest) {
 const DangerButton = styled(Button)`
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; width: calc(50% - 5px);
   border: 0; border-radius: 999px; padding: 12px 16px; min-height: 48px; white-space: nowrap;
-  background: ${token.danger}; color: #FFFFFF; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+  background: #D92D20; color: #FFFFFF; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
   box-shadow: none;
   &[data-hovered] { filter: brightness(1.06); }
   &[data-disabled] { opacity: .55; cursor: default; }
-  &[data-focus-visible] { outline: 3px solid rgba(192,38,44,.4); outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(255,92,92,.4); outline-offset: 2px; }
 `
 const ConfirmIcon = styled.span`width: 52px; height: 52px; border-radius: 17px; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
   background: ${token.accentSoft}; color: ${token.accentDark};
   &.danger { background: ${token.dangerSoft}; color: ${token.danger}; }`
 const RelatedCard = styled(Link)`display: block; text-decoration: none; color: inherit;
-  background: ${token.surface}; border: 1px solid ${token.line}; border-left: 4px solid var(--cat-bar, ${token.lineStrong});
-  border-radius: 16px; padding: 15px 17px; box-shadow: ${shadowCard};
+  background: transparent; border-bottom: 1px solid ${token.line};
+  border-radius: 0; padding: 16px 2px;
   transition: box-shadow .2s ease, transform .2s ease;
-  &:hover { box-shadow: ${shadowPop}; transform: translateY(-2px); }
+  &:hover { background: rgba(255,255,255,.02); }
   p { margin: 8px 0 6px; font-size: 15px; font-weight: 600; line-height: 1.55;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   small { color: ${token.inkFaint}; font-weight: 600; }`
-const DetailMeta = styled.div`display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 20px;
-  > span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 650;
-    color: ${token.inkSoft}; background: ${token.surface}; border: 1px solid ${token.line};
-    border-radius: 999px; padding: 6px 12px; }`
-const SkeletonCard = styled.div`background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 22px;
-  padding: 24px; box-shadow: ${shadowCard};
+const DetailMeta = styled.div`display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 16px 0 20px;
+  > span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550;
+    color: ${token.inkFaint}; }`
+const SkeletonCard = styled.div`background: transparent; border-bottom: 1px solid ${token.line};
+  padding: 24px 2px;
   .line { border-radius: 8px; margin-bottom: 12px;
     background: linear-gradient(100deg, ${token.neutralSoft} 40%, ${token.paper} 50%, ${token.neutralSoft} 60%); background-size: 200% 100%;
     animation: unsaid-shimmer 1.4s ease-in-out infinite; }
@@ -820,7 +868,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
         </MastRow>
       </Wrap></TopBar>
 
-      <motion.div key={pathname} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+      <motion.div key={pathname} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}>
       {(view === 'board' || view === 'campus-detail') && (<>
         {view === 'board' && <Wrap><Hero>
@@ -876,26 +924,26 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               {ui.query && <IconButton aria-label="Hapus pencarian" onPress={() => ui.setQuery('')}><X size={15} /></IconButton>}
             </SearchBox>
           </Toolbar>
-          <FilterBar>
-            <FilterSelect label="Kategori" value={ui.filter}
-              options={['Semua', ...CATEGORIES].map((c) => ({ id: c, label: c }))}
-              onChange={(v) => ui.setFilter(v as typeof ui.filter)} />
-            <FilterSelect label="Waktu" value={ui.range || 'semua'}
+          <FilterRow aria-label="Filter papan">
+            <ChipRow aria-label="Kategori" selectionMode="single" disallowEmptySelection
+              selectedKeys={[ui.filter]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k) ui.setFilter(k as typeof ui.filter) }}>
+              <Chip id="Semua">Semua</Chip>
+              {CATEGORIES.map((c) => {
+                const Icon = CATEGORY_THEME[c].Icon
+                return <Chip key={c} id={c}><Icon size={15} />{c}</Chip>
+              })}
+            </ChipRow>
+            <span className="filter-divider" aria-hidden="true" />
+            <FilterSheetPill label="Waktu" value={ui.range || 'semua'} defaultValue="semua"
               options={[{ id: 'semua', label: 'Semua waktu' }, { id: 'hari', label: 'Hari ini' }, { id: 'minggu', label: 'Minggu ini' }]}
               onChange={(v) => ui.setRange(v === 'semua' ? '' : v as typeof ui.range)} />
-            <FilterSelect label="Urutkan" value={ui.sort}
+            <FilterSheetPill label="Urutkan" value={ui.sort} defaultValue="terbaru"
               options={[{ id: 'terbaru', label: 'Terbaru' }, { id: 'reaksi', label: 'Reaksi terbanyak' }, { id: 'terpanas', label: 'Terpanas' }]}
               onChange={(v) => ui.setSort(v as typeof ui.sort)} />
-            <GhostButton onPress={randomCard} style={{ width: '100%' }}><Shuffle size={15} /> Jelajah Acak</GhostButton>
-          </FilterBar>
-          <ChipRow aria-label="Kategori cepat" selectionMode="single" disallowEmptySelection
-            selectedKeys={[ui.filter]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k) ui.setFilter(k as typeof ui.filter) }}>
-            <Chip id="Semua">Semua</Chip>
-            {CATEGORIES.map((c) => {
-              const Icon = CATEGORY_THEME[c].Icon
-              return <Chip key={c} id={c}><Icon size={15} />{c}</Chip>
-            })}
-          </ChipRow>
+            <FilterPill onPress={randomCard} aria-label="Jelajah acak satu kartu">
+              <Shuffle size={15} aria-hidden="true" /> Jelajah
+            </FilterPill>
+          </FilterRow>
           {ui.campusFilter && (
             <FilterNote>
               <span>Papan campus: <strong>{ui.campusFilter}</strong></span>
@@ -941,27 +989,46 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
       {view === 'about' && <InfoPage kind="about" />}
       {view === 'explore' && (
         <PageMain>
-          <SectionEyebrow>Jelajah</SectionEyebrow>
-          <H2>Jelajah Satu-Satu</H2>
-          <Sub>Satu kartu sekali tampil, tanpa scroll tanpa ujung.</Sub>
-          {explore ? <>
-            <Preview style={{ ['--card-color' as string]: explore.color }}>
-              <p>{explore.text}</p>
-              <small>{explore.alias} · {explore.category}{explore.campus ? ` · ${explore.campus}` : ''}</small>
-            </Preview>
-            <Row style={{ marginTop: 18 }}>
-              <PrimaryButton onPress={randomCard}>Kartu Berikutnya</PrimaryButton>
-              <GhostButton onPress={() => setShareItem(explore)}>Bagikan sebagai Gambar</GhostButton>
-              <GhostButton onPress={() => router.push(`/confessions/${explore.id}`)}>Buka Detail</GhostButton>
-            </Row>
-          </> : <Note>Memuat kartu…</Note>}
+          <PageTopBar>
+            <BackButton aria-label="Kembali ke papan" onPress={() => router.push('/')}><ArrowLeft size={19} /></BackButton>
+            <div><h2>Jelajah</h2><p>Satu pengakuan sekali tampil</p></div>
+          </PageTopBar>
+          {explore ? (
+            <ExploreWrap>
+              <motion.div key={explore.id} initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: 'easeOut' }}>
+                <ExploreCard>
+                  <div><CategoryPill category={explore.category} /></div>
+                  <ExploreText>{explore.text}</ExploreText>
+                  <ExploreFoot>
+                    <Avatar data-avatar aria-hidden="true"><i>{(explore.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
+                    <span><strong>{explore.alias}</strong><br />
+                      <small>{formatDistanceToNow(explore.at, { addSuffix: true, locale: localeId })}{explore.campus ? ` · ${explore.campus}` : ''}</small></span>
+                  </ExploreFoot>
+                </ExploreCard>
+              </motion.div>
+              <ExploreActions>
+                <PrimaryButton onPress={randomCard}><Shuffle size={16} /> Berikutnya</PrimaryButton>
+                <GhostButton onPress={() => router.push(`/confessions/${explore.id}`)}>Detail</GhostButton>
+                <GhostButton aria-label="Bagikan sebagai gambar" onPress={() => setShareItem(explore)}><Share2 size={16} /> Gambar</GhostButton>
+              </ExploreActions>
+            </ExploreWrap>
+          ) : (
+            <SkeletonCard aria-label="Memuat kartu jelajah">
+              <div className="line" style={{ width: '30%', height: 14 }} />
+              <div className="line" style={{ width: '92%', height: 26 }} />
+              <div className="line" style={{ width: '76%', height: 26 }} />
+              <div className="line" style={{ width: '48%', height: 26, marginBottom: 0 }} />
+            </SkeletonCard>
+          )}
         </PageMain>
       )}
       {view === 'detail' && (
         <PageMain>
-          <SectionEyebrow>Pengakuan</SectionEyebrow>
-          <H2>Detail Pengakuan</H2>
-          <Sub><QuietButton onPress={() => router.back()}>← Kembali ke papan</QuietButton></Sub>
+          <PageTopBar>
+            <BackButton aria-label="Kembali" onPress={() => router.back()}><ArrowLeft size={19} /></BackButton>
+            <div><h2>Pengakuan</h2><p>Detail dan komentar</p></div>
+          </PageTopBar>
           {detailLoading && !detail ? (
             <SkeletonCard aria-label="Memuat pengakuan">
               <div className="line" style={{ width: '34%', height: 14 }} />
@@ -984,24 +1051,23 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
                 <span key={m[1]}>#{m[1]}</span>
               ))}
             </DetailMeta>
-            <Row>
-              <PrimaryButton onPress={() => setShareItem(detail)}><Share2 size={16} /> Bagikan sebagai Gambar</PrimaryButton>
+            <DetailActions>
+              <PrimaryButton onPress={() => setShareItem(detail)}><Share2 size={16} /> Gambar</PrimaryButton>
               <GhostButton onPress={async () => {
                 await copyToClipboard(`${window.location.origin}/confessions/${detail.id}`)
                 ui.showToast('Tautan langsung pengakuan disalin.')
-              }}>Salin Tautan Langsung</GhostButton>
-              <GhostButton onPress={randomCard}><Shuffle size={15} /> Pengakuan Acak</GhostButton>
-            </Row>
+              }}>Salin Tautan</GhostButton>
+              <GhostButton onPress={randomCard}><Shuffle size={15} /> Acak</GhostButton>
+            </DetailActions>
             {(() => {
               const related = board.items
                 .filter((i) => i.id !== detail.id && (i.category === detail.category || (detail.campus && i.campus === detail.campus)))
                 .slice(0, 3)
               if (!related.length) return null
               return (
-                <section style={{ marginTop: 38 }}>
-                  <SectionEyebrow>Masih satu rasa</SectionEyebrow>
-                  <H2 style={{ fontSize: 24 }}>Pengakuan terkait</H2>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 }}>
+                <section style={{ marginTop: 36 }}>
+                  <H2 style={{ fontSize: 19, marginBottom: 4 }}>Pengakuan terkait</H2>
+                  <div style={{ display: 'flex', flexDirection: 'column', marginTop: 8 }}>
                     {related.map((item) => (
                       <RelatedCard key={item.id} prefetch href={`/confessions/${item.id}`}
                         style={{ ['--cat-bar' as string]: CATEGORY_THEME[item.category].bar, ['--cat-bg' as string]: CATEGORY_THEME[item.category].bg, ['--cat-ink' as string]: CATEGORY_THEME[item.category].ink }}>
@@ -1026,11 +1092,11 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
       </motion.div>
 
       <BottomNav aria-label="Navigasi utama"><div>
-        <NavLink prefetch href="/" className={pathname === '/' ? 'active' : ''}><Home size={21} strokeWidth={1.9} /><span>Papan</span></NavLink>
-        <NavLink prefetch href="/campuses" className={pathname.startsWith('/campuses') ? 'active' : ''}><GraduationCap size={21} strokeWidth={1.9} /><span>Kampus</span></NavLink>
-        <WriteLink prefetch href="/write" aria-label="Tulis pengakuan" className={pathname === '/write' ? 'active' : ''}><PenLine size={21} strokeWidth={2} /></WriteLink>
-        <NavLink prefetch href="/me" className={pathname === '/me' ? 'active' : ''}><UserRound size={21} strokeWidth={1.9} /><span>Saya</span></NavLink>
-        <NavLink prefetch href="/rules" className={pathname === '/rules' || pathname === '/about' ? 'active' : ''}><ScrollText size={21} strokeWidth={1.9} /><span>Aturan</span></NavLink>
+        <NavLink prefetch href="/" className={pathname === '/' ? 'active' : ''}><Home size={26} strokeWidth={1.8} /><span>Papan</span></NavLink>
+        <NavLink prefetch href="/campuses" className={pathname.startsWith('/campuses') ? 'active' : ''}><GraduationCap size={26} strokeWidth={1.8} /><span>Kampus</span></NavLink>
+        <WriteLink prefetch href="/write" aria-label="Tulis pengakuan" className={pathname === '/write' ? 'active' : ''}><PenLine size={22} strokeWidth={1.9} /></WriteLink>
+        <NavLink prefetch href="/me" className={pathname === '/me' ? 'active' : ''}><UserRound size={26} strokeWidth={1.8} /><span>Saya</span></NavLink>
+        <NavLink prefetch href="/rules" className={pathname === '/rules' || pathname === '/about' ? 'active' : ''}><ScrollText size={26} strokeWidth={1.8} /><span>Aturan</span></NavLink>
       </div></BottomNav>
 
       {/* Composer dialog dari papan; halaman penuh ada di /write */}
@@ -1136,15 +1202,14 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
   const variant = forceVariant || (index % 8 === 0 ? 'featured' : (item.text.length <= 95 || seed % 3 === 0) ? 'quote' : '')
   const serial = String(seed % 10000).padStart(4, '0')
   return (
-    <motion.div initial={reduceMotion ? false : { opacity: 0 }}
-      whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: reduceMotion ? 0 : 0.28, delay: reduceMotion ? 0 : Math.min(index % 6, 5) * 0.04, ease: 'easeOut' }}>
+    <motion.div initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : Math.min(index % 6, 5) * 0.045, ease: [0.22, 0.68, 0.26, 1] }}>
     <Card className={variant} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: theme.bg, ['--cat-ink' as string]: theme.ink, ['--cat-bar' as string]: theme.bar, ['--orb-x' as string]: `${72 + (seed % 24)}%`, ['--accent-w' as string]: `${18 + (seed % 46)}%` }}>
       {variant === 'featured' && <FeaturedBadge><Flame size={12} /> Paling terasa</FeaturedBadge>}
       <CardMeta>
-        <Avatar aria-hidden="true"><i>{(item.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
+        <Avatar data-avatar aria-hidden="true"><i>{(item.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
         <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small></Who>
-        {item.seed && <SeedLabel>Contoh</SeedLabel>}
         <CategoryPill category={item.category} />
       </CardMeta>
       <CardText onClick={() => onDetail(item)}>
@@ -1169,14 +1234,14 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
           }}>
           {REACTIONS.map(({ key, label, Icon }) => (
             <ReactionButton key={key} id={key} aria-label={label}>
-              <Icon size={17} /> {item.reactions[key]}
+              <Icon size={20} strokeWidth={1.8} /> {item.reactions[key]}
             </ReactionButton>
           ))}
         </ToggleButtonGroup>
         <IconButton aria-label="Komentar" onPress={() => setOpen((v) => !v)}>
-          <MessageCircle size={16} /> {item.comments.length}
+          <MessageCircle size={20} strokeWidth={1.8} /> {item.comments.length}
         </IconButton>
-        <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={16} /></IconButton>
+        <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={20} strokeWidth={1.8} /></IconButton>
         <ActionMenu label="Aksi lain" items={[{
           id: 'report', label: 'Laporkan', Icon: Flag,
           onAction: () => confirmAction({
@@ -1286,7 +1351,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
         : mine.map((item) => (
           <Card key={item.id} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: CATEGORY_THEME[item.category].bg, ['--cat-ink' as string]: CATEGORY_THEME[item.category].ink, ['--cat-bar' as string]: CATEGORY_THEME[item.category].bar }}>
             <CardMeta>
-              <Avatar aria-hidden="true"><i>{(item.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
+              <Avatar data-avatar aria-hidden="true"><i>{(item.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
               <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small></Who>
               <StatusBadge className={item.status}>{item.status === 'lolos' ? 'Tampil' : item.status === 'tahan' ? 'Antrean moderasi' : 'Ditolak'}</StatusBadge>
               <CategoryPill category={item.category} />
@@ -1312,7 +1377,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
             <CardActions>
               {REACTIONS.map(({ key, label, Icon }) => (
                 <span key={key} aria-label={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 8px', fontWeight: 650, fontSize: 13.5, color: token.inkSoft }}>
-                  <Icon size={17} /> {item.reactions[key]}
+                  <Icon size={20} strokeWidth={1.8} /> {item.reactions[key]}
                 </span>
               ))}
               <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={16} /> Gambar</IconButton>
