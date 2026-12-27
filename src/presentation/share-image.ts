@@ -32,12 +32,12 @@ function igGradient(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: n
 }
 
 const CATEGORY_ART: Record<string, { bg: string; ink: string; bar: string }> = {
-  'Cinta': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
-  'Sekolah/Kampus': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
-  'Kerja': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
-  'Keluarga': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
-  'Rahasia': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
-  'Lucu': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
+  'Cinta': { bg: '#EEF0F3', ink: '#C9CDD2', bar: '#B9C0CC' },
+  'Sekolah/Kampus': { bg: '#EEF0F3', ink: '#C9CDD2', bar: '#B9C0CC' },
+  'Kerja': { bg: '#EEF0F3', ink: '#C9CDD2', bar: '#B9C0CC' },
+  'Keluarga': { bg: '#EEF0F3', ink: '#C9CDD2', bar: '#B9C0CC' },
+  'Rahasia': { bg: '#EEF0F3', ink: '#C9CDD2', bar: '#B9C0CC' },
+  'Lucu': { bg: '#EEF0F3', ink: '#C9CDD2', bar: '#B9C0CC' },
 }
 function hashSeed(text: string): number {
   let h = 2166136261
@@ -59,8 +59,8 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   const bodyFont = getComputedStyle(document.documentElement).getPropertyValue('--font-body').trim() || '"Plus Jakarta Sans"'
   try { await document.fonts.load(`700 34px ${bodyFont}`) } catch { /* fallback */ }
 
-  ctx.fillStyle = '#F4F5F7'; ctx.fillRect(0, 0, W, H)
-  ctx.fillStyle = 'rgba(17,19,24,.07)'
+  ctx.fillStyle = '#101010'; ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = 'rgba(255,255,255,.06)'
   for (let y = 40; y < H; y += 44) for (let x = 40; x < W; x += 44) {
     ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill()
   }
@@ -71,10 +71,10 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'
   ctx.font = `800 36px ${bodyFont}, sans-serif`
   ctx.fillText('U', W / 2 - 118, topY - 20)
-  ctx.textAlign = 'left'; ctx.fillStyle = '#16181D'
+  ctx.textAlign = 'left'; ctx.fillStyle = '#F3F5F7'
   ctx.font = `800 52px ${bodyFont}, sans-serif`
   ctx.fillText('Unsaid', W / 2 - 66, topY - 16)
-  ctx.textAlign = 'center'; ctx.fillStyle = '#68707E'
+  ctx.textAlign = 'center'; ctx.fillStyle = '#8A8D91'
   ctx.font = `600 27px ${bodyFont}, sans-serif`
   ctx.fillText('Tulis yang tak terucap', W / 2, topY + 44)
 
@@ -95,7 +95,7 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
 
   ctx.save()
   ctx.shadowColor = 'rgba(16,24,40,.18)'; ctx.shadowBlur = 48; ctx.shadowOffsetY = 22
-  ctx.fillStyle = '#FFFFFF'; roundRect(ctx, cardX, cardY, cardW, cardH, 36); ctx.fill()
+  ctx.fillStyle = '#161616'; roundRect(ctx, cardX, cardY, cardW, cardH, 36); ctx.fill()
   ctx.restore()
   ctx.strokeStyle = '#E2E5EA'; ctx.lineWidth = 2; roundRect(ctx, cardX, cardY, cardW, cardH, 36); ctx.stroke()
   const art = CATEGORY_ART[item.category] || CATEGORY_ART['Rahasia']
@@ -156,7 +156,7 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   ctx.fillStyle = art.ink; ctx.textAlign = 'center'
   ctx.fillText(stampText.split('').join(' '), 0, 9)
   ctx.restore(); ctx.globalAlpha = 1
-  ctx.textAlign = 'right'; ctx.fillStyle = '#68707E'; ctx.font = `700 25px ${bodyFont}, sans-serif`
+  ctx.textAlign = 'right'; ctx.fillStyle = '#8A8D91'; ctx.font = `700 25px ${bodyFont}, sans-serif`
   ctx.fillText(`No. ${String(seed % 10000).padStart(4, '0')}`, cardX + cardW - 70, cardY + cardH - 56)
   ctx.textAlign = 'left'
 
@@ -165,38 +165,38 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   ctx.beginPath(); ctx.arc(avX + 38, avY + 38, 38, 0, Math.PI * 2); ctx.fill()
   ctx.strokeStyle = art.bar; ctx.globalAlpha = 0.55; ctx.lineWidth = 3; ctx.setLineDash([7, 9])
   ctx.beginPath(); ctx.arc(avX + 38, avY + 38, 47, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1
-  ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(avX + 38, avY + 38, 33, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = '#16181D'; ctx.textAlign = 'center'
+  ctx.fillStyle = '#262626'; ctx.beginPath(); ctx.arc(avX + 38, avY + 38, 33, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = '#F3F5F7'; ctx.textAlign = 'center'
   ctx.font = `800 34px ${bodyFont}, sans-serif`
   ctx.fillText((item.alias || 'A').trim().charAt(0).toUpperCase(), avX + 38, avY + 50)
   ctx.textAlign = 'left'
   ctx.font = `700 34px ${bodyFont}, sans-serif`
   ctx.fillText(item.alias, avX + 96, avY + 34)
-  ctx.fillStyle = '#68707E'; ctx.font = `600 27px ${bodyFont}, sans-serif`
+  ctx.fillStyle = '#8A8D91'; ctx.font = `600 27px ${bodyFont}, sans-serif`
   ctx.fillText(item.category, avX + 96, avY + 72)
 
   ctx.fillStyle = art.bar; ctx.globalAlpha = 0.12; ctx.textAlign = 'right'
   ctx.font = `700 300px Georgia, serif`
   ctx.fillText('”', cardX + cardW - 36, cardY + cardH - 90)
   ctx.globalAlpha = 1; ctx.textAlign = 'left'
-  ctx.fillStyle = '#16181D'
+  ctx.fillStyle = '#F3F5F7'
   ctx.font = `600 ${fontSize}px ${bodyFont}, sans-serif`
   let ty = cardY + 230
   for (const line of lines) { ctx.fillText(line, cardX + 70, ty); ty += lineH }
 
   if (item.campus) {
     ctx.font = `600 28px ${bodyFont}, sans-serif`
-    ctx.fillStyle = '#474E5A'
+    ctx.fillStyle = '#C9CDD2'
     const k = item.campus.length > 46 ? `${item.campus.slice(0, 45)}…` : item.campus
     ctx.fillText(k, cardX + 70, cardY + cardH - 56)
   }
 
   const footY = H - (format === 'story' ? 180 : 104)
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#474E5A'
+  ctx.fillStyle = '#C9CDD2'
   ctx.font = `600 31px ${bodyFont}, sans-serif`
   ctx.fillText(`Hati ${item.reactions.hati}   ·   Peluk ${item.reactions.peluk}   ·   Tertawa ${item.reactions.tertawa}`, W / 2, footY)
-  ctx.fillStyle = '#68707E'
+  ctx.fillStyle = '#8A8D91'
   ctx.font = `600 28px ${bodyFont}, sans-serif`
   ctx.fillText('@unsaid.official.menfess', W / 2, footY + 56)
 
