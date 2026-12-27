@@ -13,6 +13,7 @@ export interface Confession {
   comments: CommentItem[]
   reports: number
   seed?: boolean
+  kampus?: string
 }
 
 export const CATEGORIES: Category[] = ['Cinta', 'Sekolah/Kampus', 'Kerja', 'Keluarga', 'Rahasia', 'Lucu']
@@ -44,6 +45,7 @@ export interface NewConfessionInput {
   category: Category
   color: string
   alias: string
+  kampus?: string
 }
 
 export function totalReactions(item: Confession): number {

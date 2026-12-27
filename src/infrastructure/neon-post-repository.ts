@@ -14,14 +14,14 @@ function sql() {
 
 interface PostRow {
   id: string; text: string; category: Confession['category']; color: string
-  alias: string; reports: number; created_at: string
+  alias: string; kampus_nama: string | null; reports: number; created_at: string
   hati: number; peluk: number; tertawa: number
 }
 
 export class NeonPostRepository implements ConfessionRepository {
   async listApproved(): Promise<Confession[]> {
     const rows = (await sql()`
-      select p.id, p.text, p.category, p.color, p.alias, p.reports, p.created_at,
+      select p.id, p.text, p.category, p.color, p.alias, p.kampus_nama, p.reports, p.created_at,
         count(r.*) filter (where r.reaction = 'hati')::int as hati,
         count(r.*) filter (where r.reaction = 'peluk')::int as peluk,
         count(r.*) filter (where r.reaction = 'tertawa')::int as tertawa
@@ -38,7 +38,7 @@ export class NeonPostRepository implements ConfessionRepository {
     }[]
     return rows.map((row) => ({
       id: row.id, text: row.text, category: row.category, color: row.color,
-      alias: row.alias, at: new Date(row.created_at).getTime(), reports: row.reports,
+      alias: row.alias, kampus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
       reactions: { hati: row.hati, peluk: row.peluk, tertawa: row.tertawa },
       comments: comments.filter((c) => c.post_id === row.id)
         .map((c) => ({ id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime() })),
@@ -47,12 +47,12 @@ export class NeonPostRepository implements ConfessionRepository {
 
   async create(input: NewConfessionInput, status: 'lolos' | 'tahan', reason: string): Promise<Confession> {
     const rows = (await sql()`
-      insert into unsaid_posts (text, category, color, alias, status, moderation_reason)
-      values (${input.text}, ${input.category}, ${input.color}, ${input.alias}, ${status}, ${reason})
+      insert into unsaid_posts (text, category, color, alias, kampus_nama, status, moderation_reason)
+      values (${input.text}, ${input.category}, ${input.color}, ${input.alias}, ${input.kampus || null}, ${status}, ${reason})
       returning id, created_at`) as { id: string; created_at: string }[]
     return {
       id: rows[0].id, text: input.text, category: input.category, color: input.color,
-      alias: input.alias, at: new Date(rows[0].created_at).getTime(), reports: 0,
+      alias: input.alias, kampus: input.kampus, at: new Date(rows[0].created_at).getTime(), reports: 0,
       reactions: { hati: 0, peluk: 0, tertawa: 0 }, comments: [],
     }
   }

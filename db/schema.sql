@@ -5,6 +5,8 @@ create table if not exists unsaid_posts (
   category text not null check (category in ('Cinta','Sekolah/Kampus','Kerja','Keluarga','Rahasia','Lucu')),
   color text not null default '#FFE89A',
   alias text not null default 'Anonim' check (char_length(alias) <= 24),
+  kampus_id text,
+  kampus_nama text check (char_length(kampus_nama) <= 160),
   status text not null default 'tahan' check (status in ('lolos','tahan','tolak')),
   moderation_reason text,
   reports int not null default 0,

@@ -11,6 +11,7 @@ interface UiState {
   composerOpen: boolean
   toast: string
   visibleCount: number
+  kampusFilter: string
   setQuery: (value: string) => void
   setFilter: (value: BoardFilter) => void
   setSort: (value: BoardSort) => void
@@ -18,6 +19,7 @@ interface UiState {
   showToast: (value: string) => void
   showMore: () => void
   resetVisible: () => void
+  setKampusFilter: (value: string) => void
 }
 
 /** State UI ringan (Zustand): pencarian, filter, urutan, composer, toast. */
@@ -28,6 +30,7 @@ export const useUiStore = create<UiState>((set) => ({
   composerOpen: false,
   toast: '',
   visibleCount: 12,
+  kampusFilter: '',
   setQuery: (query) => set({ query, visibleCount: 12 }),
   setFilter: (filter) => set({ filter, visibleCount: 12 }),
   setSort: (sort) => set({ sort, visibleCount: 12 }),
@@ -35,4 +38,5 @@ export const useUiStore = create<UiState>((set) => ({
   showToast: (toast) => set({ toast }),
   showMore: () => set((state) => ({ visibleCount: state.visibleCount + 12 })),
   resetVisible: () => set({ visibleCount: 12 }),
+  setKampusFilter: (kampusFilter) => set({ kampusFilter, visibleCount: 12 }),
 }))

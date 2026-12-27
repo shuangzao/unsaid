@@ -53,3 +53,12 @@ npm install
 npm run dev
 npm run build
 ```
+
+## Data kampus (JSON)
+
+`src/data/kampus.json` — subset terverifikasi berbasis data PDDikti
+(Pangkalan Data Pendidikan Tinggi, Kemdiktisaintek), diambil 2026-12-27.
+Ambil massal 4.295 kampus dari API publik PDDikti terblokir saat pengambilan,
+jadi subset awal 40 kampus dan siap dilengkapi dari ekspor PDDikti resmi.
+Autocomplete membaca JSON ini secara lazy; pengakuan di Neon hanya menyimpan
+nama kampus terpilih (`kampus_nama`), papan bisa difilter per kampus.

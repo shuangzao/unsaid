@@ -222,3 +222,11 @@ input, textarea { font-family: inherit; }
   border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: 13.5px;
 }
 .notif-note { font-size: 12px; color: #A98A70; margin: 8px 0 0; }
+
+.card-kampus { border: 0; background: rgba(255,255,255,0.65); color: #7A3B2E; font-weight: 700; font-size: 12.5px; border-radius: 999px; padding: 6px 12px; margin: 0 0 14px; }
+.kampus-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #fff; border: 1.5px solid #EEDFC8; border-radius: 16px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; }
+.kampus-filter button { display: inline-flex; gap: 5px; align-items: center; border: 0; background: #F3E4CC; color: #7A3B2E; font-weight: 700; border-radius: 999px; padding: 7px 12px; }
+.kampus-chosen { font-size: 13.5px; color: #7A3B2E; margin: 8px 2px 0; }
+.kampus-suggestions { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.kampus-suggestions button { text-align: left; border: 1.5px solid #EEDFC8; background: #fff; border-radius: 14px; padding: 10px 14px; font-size: 14px; color: #33261B; }
+.kampus-suggestions small { display: block; color: #A98A70; margin-top: 2px; }

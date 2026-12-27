@@ -83,10 +83,11 @@ export function useBoard() {
     const list = items.filter((item) =>
       isVisibleOnBoard(item) &&
       (ui.filter === 'Semua' || item.category === ui.filter) &&
+      (!ui.kampusFilter || item.kampus === ui.kampusFilter) &&
       (!q || item.text.toLowerCase().includes(q) || item.alias.toLowerCase().includes(q) || item.category.toLowerCase().includes(q)),
     )
     return [...list].sort((a, b) => ui.sort === 'terbaru' ? b.at - a.at : totalReactions(b) - totalReactions(a))
-  }, [items, debouncedQuery, ui.filter, ui.sort])
+  }, [items, debouncedQuery, ui.filter, ui.sort, ui.kampusFilter])
 
   const submitMutation = useMutation({
     mutationFn: async (input: NewConfessionInput) => {

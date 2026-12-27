@@ -30,6 +30,7 @@ const composerSchema = z.object({
   category: z.enum(CATEGORIES),
   color: z.string(),
   alias: z.string().max(24),
+  kampus: z.string().max(160).optional(),
 })
 type ComposerValues = z.infer<typeof composerSchema>
 
@@ -52,10 +53,19 @@ export default function UnsaidBoard() {
   const [deviceId] = useLocalStorage('unsaid-device-id', `device-${Math.random().toString(36).slice(2, 10)}`)
   const [notifState, setNotifState] = useState<'idle' | 'aktif' | 'ditolak' | 'belum-dikonfigurasi' | 'tidak-didukung'>('idle')
   const [formError, setFormError] = useState('')
+  const [kampusList, setKampusList] = useState<{ id: string; nama: string; singkatan: string; provinsi: string; kota: string; kelompok: string }[]>([])
+  const [kampusQuery, setKampusQuery] = useState('')
+  useEffect(() => {
+    if (!ui.composerOpen || kampusList.length > 0) return
+    import('../../data/kampus.json').then((m) => setKampusList(m.default.kampus))
+  }, [ui.composerOpen, kampusList.length])
+  const kampusSuggestions = kampusQuery.trim().length >= 2
+    ? kampusList.filter((k) => `${k.nama} ${k.singkatan} ${k.kota} ${k.provinsi}`.toLowerCase().includes(kampusQuery.trim().toLowerCase())).slice(0, 6)
+    : []
 
   const form = useForm<ComposerValues>({
     resolver: zodResolver(composerSchema),
-    defaultValues: { text: savedDraft || '', category: 'Rahasia', color: CARD_COLORS[0].value, alias: savedAlias || '' },
+    defaultValues: { text: savedDraft || '', category: 'Rahasia', color: CARD_COLORS[0].value, alias: savedAlias || '', kampus: '' },
   })
   const watched = form.watch()
 
@@ -71,7 +81,7 @@ export default function UnsaidBoard() {
     if (outcome.kind === 'rejected') { setFormError(outcome.reason); return }
     setSavedAlias(values.alias)
     setSavedDraft('')
-    form.reset({ text: '', category: values.category, color: values.color, alias: values.alias })
+    form.reset({ text: '', category: values.category, color: values.color, alias: values.alias, kampus: '' })
     setTimeout(() => boardRef.current?.scrollIntoView({ behavior: 'smooth' }), 80)
   }
 
@@ -152,6 +162,13 @@ export default function UnsaidBoard() {
           ))}
         </div>
 
+        {ui.kampusFilter && (
+          <div className="kampus-filter">
+            <span>Papan kampus: <strong>{ui.kampusFilter}</strong></span>
+            <button onClick={() => ui.setKampusFilter('')}><X size={14} /> Semua kampus</button>
+          </div>
+        )}
+
         {board.visible.length === 0 ? (
           <div className="empty">
             <Pin size={28} />
@@ -163,7 +180,7 @@ export default function UnsaidBoard() {
             <AnimatePresence>
               {board.visible.map((item) => (
                 <ConfessionCard key={item.id} item={item} reactedKeys={board.reacted[item.id] || []}
-                  onReact={board.react} onReport={board.report} onShare={share} onComment={board.comment} />
+                  onReact={board.react} onReport={board.report} onShare={share} onComment={board.comment} onKampus={(nama) => ui.setKampusFilter(nama)} />
               ))}
             </AnimatePresence>
           </div>
@@ -213,6 +230,21 @@ export default function UnsaidBoard() {
               </div>
               <label className="field-label">Nama samaran (opsional)</label>
               <input className="text-input" {...form.register('alias')} maxLength={24} placeholder="Anonim" />
+              <label className="field-label">Kampus (opsional)</label>
+              <input className="text-input" value={kampusQuery}
+                onChange={(e) => { setKampusQuery(e.target.value); form.setValue('kampus', '') }}
+                placeholder="Ketik nama kampus, mis. Mardira / UGM…" />
+              {watched.kampus && <p className="kampus-chosen">Terpilih: <strong>{watched.kampus}</strong></p>}
+              {kampusSuggestions.length > 0 && (
+                <div className="kampus-suggestions">
+                  {kampusSuggestions.map((k) => (
+                    <button type="button" key={k.id} onClick={() => { form.setValue('kampus', k.nama); setKampusQuery(k.nama) }}>
+                      <strong>{k.nama}</strong>{k.singkatan ? ` (${k.singkatan})` : ''}
+                      <small>{k.kelompok} · {k.kota}{k.kota ? ', ' : ''}{k.provinsi}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
               {(formError || form.formState.errors.text?.message) && (
                 <p className="form-error">{formError || form.formState.errors.text?.message}</p>
               )}
@@ -236,13 +268,14 @@ export default function UnsaidBoard() {
   )
 }
 
-function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComment }: {
+function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComment, onKampus }: {
   item: Confession
   reactedKeys: ReactionKey[]
   onReact: (id: string, key: ReactionKey) => void
   onReport: (id: string) => void
   onShare: (item: Confession) => void
   onComment: (id: string, alias: string, text: string) => boolean
+  onKampus: (nama: string) => void
 }) {
   const [open, setOpen] = useState(false)
   const [commentText, setCommentText] = useState('')
@@ -264,6 +297,7 @@ function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComme
       </div>
       <p className="card-text">{item.text}</p>
       <p className="card-alias">— {item.alias}</p>
+      {item.kampus && <button type="button" className="card-kampus" onClick={() => onKampus(item.kampus as string)}>{item.kampus}</button>}
       <div className="card-actions">
         {REACTIONS.map(({ key, label, icon: Icon }) => (
           <button key={key} aria-label={label} title={label}

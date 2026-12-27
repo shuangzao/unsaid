@@ -22,6 +22,7 @@ const inputSchema = z.object({
   category: z.enum(CATEGORIES),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   alias: z.string().max(24).default(''),
+  kampus: z.string().max(160).optional(),
 })
 
 export async function POST(req: Request) {
