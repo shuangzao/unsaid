@@ -24,7 +24,7 @@ function localRepository(onPublished: (item: Confession) => void) {
       const item: Confession = {
         id: `p-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         ...input, at: Date.now(), reports: 0,
-        reactions: { hati: 0, peluk: 0, tertawa: 0 }, comments: [],
+        reactions: { hati: 0, api: 0, tertawa: 0 }, comments: [],
       }
       if (status === 'tahan') localBoardRepository.enqueueHeld({ ...input, at: item.at, reason })
       else onPublished(item)
