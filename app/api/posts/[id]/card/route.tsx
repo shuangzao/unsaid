@@ -38,22 +38,18 @@ function fonts() {
   return fontsPromise
 }
 
-// Avatar marble deterministik sepalet Boring Avatars di web; komponen
-// library-nya membuat rute ini error di Workers/satori, jadi SVG-nya
-// digenerate di server dan ditanam sebagai data URI. Tanpa teks inisial.
-function avatarDataUri(seed: string): string {
-  let h = 2166136261
-  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) }
-  const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296 }
-  const pick = () => AVATAR_COLORS[Math.floor(rnd() * AVATAR_COLORS.length)]
-  const blobs = Array.from({ length: 4 }, () => {
-    const cx = Math.round(15 + rnd() * 70)
-    const cy = Math.round(15 + rnd() * 70)
-    const r = Math.round(28 + rnd() * 34)
-    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${pick()}" opacity="0.85"/>`
-  }).join('')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 100 100"><defs><clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath><filter id="b"><feGaussianBlur stdDeviation="9"/></filter></defs><g clip-path="url(#c)"><rect width="100" height="100" fill="${pick()}"/><g filter="url(#b)">${blobs}</g></g></svg>`
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
+// Avatar inisial nama: lingkaran bersih warna tenang deterministik dari
+// alias, huruf inisial putih di tengah. Sama seperti avatar di web.
+const AVATAR_BG = ['#37505C', '#5E7A6B', '#8C6D4F', '#6B5B73', '#4A5D8F', '#7A4A4A']
+function initialsOf(name: string): string {
+  const words = (name || 'Anonim').replace(/^@/, '').trim().split(/\s+/).filter(Boolean)
+  const letters = words.slice(0, 2).map((w) => (w.match(/[\p{L}\p{N}]/u)?.[0] || '')).join('')
+  return (letters || 'A').toUpperCase()
+}
+function avatarColor(name: string): string {
+  let h = 0
+  for (let i = 0; i < name.length; i++) h = (Math.imul(h, 31) + name.charCodeAt(i)) >>> 0
+  return AVATAR_BG[h % AVATAR_BG.length]
 }
 
 function relativeTime(at: number): string {
@@ -100,7 +96,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: BG, padding: '72px 72px 60px', fontFamily: 'Plus Jakarta Sans' }}>
       {/* Header penulis ala feed Threads */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-        <img src={avatarDataUri(`${post.alias || 'Anonim'}-${post.id}`)} width={88} height={88} style={{ borderRadius: 999, flexShrink: 0 }} />
+        <div style={{ width: 88, height: 88, borderRadius: 999, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: avatarColor(post.alias || 'Anonim'), color: '#FFFFFF', fontSize: initialsOf(post.alias || 'Anonim').length > 1 ? 34 : 40, fontWeight: 800 }}>{initialsOf(post.alias || 'Anonim')}</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
             <span style={{ display: 'flex', fontSize: 42, fontWeight: 800, letterSpacing: -0.5, color: INK }}>{post.alias || 'Anonim'}</span>
