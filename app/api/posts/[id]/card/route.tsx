@@ -133,9 +133,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       <div style={{ marginTop: 36, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
           <span style={{ display: 'flex', fontSize: 36, fontWeight: 800, letterSpacing: -0.5, color: INK }}>Unsaid</span>
-          <span style={{ display: 'flex', fontSize: 28, fontWeight: 600, color: MUTED }}>@unsaid.official.menfess</span>
+          <span style={{ display: 'flex', fontSize: 25, fontWeight: 600, color: MUTED }}>@unsaid.official.menfess</span>
         </div>
-        <div style={{ display: 'flex', fontSize: 27, fontWeight: 600, color: MUTED }}>unsaid.dadanhidayt0.workers.dev</div>
+        <div style={{ display: 'flex', fontSize: 23, fontWeight: 600, color: MUTED }}>unsaid.dadanhidayt0.workers.dev</div>
       </div>
     </div>
   ), { width: 1080, height: 1350, fonts: await fonts() })
