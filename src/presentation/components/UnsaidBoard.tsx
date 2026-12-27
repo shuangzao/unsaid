@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
-  Bell, ChevronDown, Clock3, Flag, MessageCircle, PenLine, Pin,
+  Bell, ChevronDown, Clock3, Flame, Flag, GraduationCap, Home, Info, MessageCircle, PenLine, Pin, ScrollText, Trash2, UserRound,
   Search, Send, Share2, ShieldCheck, TrendingUp, X,
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
@@ -17,6 +17,7 @@ import {
   type Category, type Confession, type ReactionKey,
 } from '../../domain/confession'
 import { enableNotifications, firebaseConfigured } from '../../infrastructure/firebase-notifications'
+import { claimWithCode } from '../../infrastructure/device-identity'
 import { useBoard } from '../hooks/use-board'
 import { CATEGORY_EMOJI, REACTION_EMOJI, renderShareImage, type ShareFormat } from '../share-image'
 
@@ -25,6 +26,7 @@ const REACTIONS: { key: ReactionKey; label: string; emoji: string }[] = [
   { key: 'peluk', label: 'Peluk', emoji: REACTION_EMOJI.peluk },
   { key: 'tertawa', label: 'Tertawa', emoji: REACTION_EMOJI.tertawa },
 ]
+const SparklesIcon = () => <Emoji src="/emoji/2728.svg" size={16} />
 const Emoji = ({ src, size = 18 }: { src: string; size?: number }) => (
   // eslint-disable-next-line @next/next/no-img-element
   <img src={src} alt="" width={size} height={size} loading="lazy" style={{ display: 'inline-block', verticalAlign: '-3px' }} />
@@ -60,6 +62,23 @@ export default function UnsaidBoard() {
   const [formError, setFormError] = useState('')
   const [kampusList, setKampusList] = useState<{ id: string; nama: string; singkatan: string; provinsi: string; kota: string; kelompok: string }[]>([])
   const [kampusQuery, setKampusQuery] = useState('')
+  const [view, setView] = useState<'papan' | 'saya' | 'kampus' | 'aturan' | 'tentang'>('papan')
+  const [detail, setDetail] = useState<Confession | null>(null)
+  const goView = (v: typeof view) => { setView(v); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  const [explore, setExplore] = useState<Confession | null>(null)
+  const randomCard = () => {
+    const pool = board.items.filter((i) => !i.seed)
+    const list = pool.length ? pool : board.items
+    if (list.length) setExplore(list[Math.floor(Math.random() * list.length)])
+  }
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('post')
+    if (!id) return
+    const found = board.items.find((i) => i.id === id)
+    if (found) setDetail(found)
+    else fetch(`/api/posts/${id}`).then((r) => r.json()).then((d) => { if (d.post) setDetail(d.post) }).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board.items.length])
   useEffect(() => {
     if (!ui.composerOpen || kampusList.length > 0) return
     import('../../data/kampus.json').then((m) => setKampusList(m.default.kampus))
@@ -76,7 +95,7 @@ export default function UnsaidBoard() {
 
   useEffect(() => { setSavedDraft(watched.text) }, [watched.text, setSavedDraft])
   useEffect(() => {
-    if (intersection?.isIntersecting && board.hasMore) ui.showMore()
+    if (intersection?.isIntersecting && board.hasMore) board.loadMore()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intersection?.isIntersecting, board.hasMore])
 
@@ -144,7 +163,7 @@ export default function UnsaidBoard() {
 
   return (
     <div className="app">
-      <header className="hero">
+      {view === 'papan' && (<header className="hero">
         <nav className="nav">
           <span className="brand"><Pin size={18} /> Unsaid</span>
           <button className="nav-cta" onClick={() => ui.setComposerOpen(true)}><PenLine size={16} /> Tulis Pengakuan</button>
@@ -173,9 +192,9 @@ export default function UnsaidBoard() {
           {isWide && <motion.span style={{ background: '#C3D4DE' }} animate={{ y: [0, 10, 0], rotate: [3, 5, 3] }} transition={{ repeat: Infinity, duration: 6 }}>pura-pura paham di kelas</motion.span>}
           <motion.span style={{ background: '#F6DC8F' }} animate={{ y: [0, -8, 0], rotate: [-2, 1, -2] }} transition={{ repeat: Infinity, duration: 5.5 }}>gajian tinggal kenangan</motion.span>
         </div>
-      </header>
+      </header>)}
 
-      <main ref={boardRef} className="board-section">
+      {view === 'papan' && (<main ref={boardRef} className="board-section">
         <div className="board-head">
           <h2>Papan hari ini</h2>
           <p>Kartu berlabel <em>Contoh</em> adalah contoh isi papan.{board.serverConfigured ? '' : ' Pengakuan yang kamu tempel tersimpan di perangkat ini.'}</p>
@@ -189,7 +208,8 @@ export default function UnsaidBoard() {
           </label>
           <div className="sort-toggle" role="group" aria-label="Urutkan">
             <button className={ui.sort === 'terbaru' ? 'active' : ''} onClick={() => ui.setSort('terbaru')}><Clock3 size={15} /> Terbaru</button>
-            <button className={ui.sort === 'reaksi' ? 'active' : ''} onClick={() => ui.setSort('reaksi')}><TrendingUp size={15} /> Terbanyak Reaksi</button>
+            <button className={ui.sort === 'reaksi' ? 'active' : ''} onClick={() => ui.setSort('reaksi')}><TrendingUp size={15} /> Reaksi</button>
+            <button className={ui.sort === 'terpanas' ? 'active' : ''} onClick={() => ui.setSort('terpanas')}><Flame size={15} /> Terpanas</button>
           </div>
         </div>
 
@@ -199,6 +219,12 @@ export default function UnsaidBoard() {
           ))}
         </div>
 
+        <div className="chips range-chips">
+          {([['', 'Semua waktu'], ['hari', 'Hari ini'], ['minggu', 'Minggu ini']] as const).map(([v, label]) => (
+            <button key={label} className={ui.range === v ? 'chip active' : 'chip'} onClick={() => ui.setRange(v)}>{label}</button>
+          ))}
+          <button className="chip explore-chip" onClick={randomCard}><SparklesIcon /> Jelajah Acak</button>
+        </div>
         {ui.kampusFilter && (
           <div className="kampus-filter">
             <span>Papan kampus: <strong>{ui.kampusFilter}</strong></span>
@@ -217,7 +243,7 @@ export default function UnsaidBoard() {
             <AnimatePresence>
               {board.visible.map((item) => (
                 <ConfessionCard key={item.id} item={item} reactedKeys={board.reacted[item.id] || []}
-                  onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment} onKampus={(nama) => ui.setKampusFilter(nama)} />
+                  onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment} onDetail={setDetail} onKampus={(nama) => ui.setKampusFilter(nama)} />
               ))}
             </AnimatePresence>
           </div>
@@ -227,9 +253,20 @@ export default function UnsaidBoard() {
         <footer className="footer">
           <p><ShieldCheck size={15} /> Jaga papan tetap aman: jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi orang lain. Kartu yang dilaporkan 3 kali otomatis disembunyikan. Emoji: Twemoji (CC BY 4.0).</p>
         </footer>
-      </main>
 
-      <button className="fab" onClick={() => ui.setComposerOpen(true)} aria-label="Tulis pengakuan"><PenLine size={22} /></button>
+      </main>)}
+      {view === 'saya' && <MyPage deviceId={board.myDeviceId} onShare={setShareItem} showToast={ui.showToast} />}
+      {view === 'kampus' && <KampusPage items={board.items} onPick={(nama) => { ui.setKampusFilter(nama); goView('papan') }} />}
+      {view === 'aturan' && <InfoPage kind="aturan" />}
+      {view === 'tentang' && <InfoPage kind="tentang" />}
+
+      <nav className="bottom-nav" aria-label="Navigasi utama">
+        <button className={view === 'papan' ? 'active' : ''} onClick={() => goView('papan')}><Home size={21} /><span>Papan</span></button>
+        <button className={view === 'kampus' ? 'active' : ''} onClick={() => goView('kampus')}><GraduationCap size={21} /><span>Kampus</span></button>
+        <button className="bottom-write" onClick={() => ui.setComposerOpen(true)} aria-label="Tulis pengakuan"><PenLine size={23} /></button>
+        <button className={view === 'saya' ? 'active' : ''} onClick={() => goView('saya')}><UserRound size={21} /><span>Saya</span></button>
+        <button className={view === 'aturan' || view === 'tentang' ? 'active' : ''} onClick={() => goView('aturan')}><ScrollText size={21} /><span>Aturan</span></button>
+      </nav>
 
       <AnimatePresence>
         {ui.composerOpen && (
@@ -295,6 +332,47 @@ export default function UnsaidBoard() {
       </AnimatePresence>
 
       <AnimatePresence>
+        {explore && (
+          <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setExplore(null)}>
+            <motion.div className="sheet" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} onClick={(e) => e.stopPropagation()}>
+              <div className="sheet-head"><h3>Jelajah satu-satu</h3>
+                <button type="button" aria-label="Tutup" onClick={() => setExplore(null)}><X size={20} /></button></div>
+              <motion.div key={explore.id} className="preview" style={{ background: explore.color }}
+                initial={{ opacity: 0, x: 40, rotate: 2 }} animate={{ opacity: 1, x: 0, rotate: -1 }}>
+                <span className="preview-pin"><Pin size={16} /></span>
+                <p>{explore.text}</p>
+                <small>{explore.alias} · {explore.category}{explore.kampus ? ` · ${explore.kampus}` : ''}</small>
+              </motion.div>
+              <button className="btn-primary full" onClick={randomCard}>Kartu Berikutnya</button>
+              <button className="btn-ghost full share-download" onClick={() => { setShareItem(explore); setExplore(null) }}>Bagikan sebagai Gambar</button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {detail && (
+          <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDetail(null)}>
+            <motion.div className="sheet" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} onClick={(e) => e.stopPropagation()}>
+              <div className="sheet-head"><h3>Detail pengakuan</h3>
+                <button type="button" aria-label="Tutup" onClick={() => setDetail(null)}><X size={20} /></button></div>
+              <div className="preview" style={{ background: detail.color }}>
+                <span className="preview-pin"><Pin size={16} /></span>
+                <p>{detail.text}</p>
+                <small>{detail.alias} · {detail.category}{detail.kampus ? ` · ${detail.kampus}` : ''}</small>
+              </div>
+              <p className="detail-meta">{formatDistanceToNow(detail.at, { addSuffix: true, locale: localeId })} · {detail.comments.length} komentar</p>
+              <button className="btn-primary full" onClick={() => { setShareItem(detail); setDetail(null) }}><Share2 size={17} /> Bagikan sebagai Gambar</button>
+              <button className="btn-ghost full share-download" onClick={async () => {
+                await copyToClipboard(`${window.location.origin}/?post=${detail.id}`)
+                ui.showToast('Tautan langsung pengakuan disalin.')
+              }}>Salin Tautan Langsung</button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {shareItem && (
           <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setShareItem(null)}>
@@ -335,21 +413,23 @@ export default function UnsaidBoard() {
   )
 }
 
-function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComment, onKampus }: {
+function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComment, onKampus, onDetail }: {
   item: Confession
   reactedKeys: ReactionKey[]
   onReact: (id: string, key: ReactionKey) => void
   onReport: (id: string) => void
   onShare: (item: Confession) => void
-  onComment: (id: string, alias: string, text: string) => boolean
+  onComment: (id: string, alias: string, text: string, parentId?: string) => boolean
   onKampus: (nama: string) => void
+  onDetail: (item: Confession) => void
 }) {
   const [open, setOpen] = useState(false)
   const [commentText, setCommentText] = useState('')
   const [commentAlias, setCommentAlias] = useLocalStorage('unsaid-alias', '')
+  const [replyTo, setReplyTo] = useState<string | undefined>(undefined)
 
   const sendComment = () => {
-    if (commentText.trim().length >= 2 && onComment(item.id, commentAlias || '', commentText.trim())) setCommentText('')
+    if (commentText.trim().length >= 2 && onComment(item.id, commentAlias || '', commentText.trim(), replyTo)) { setCommentText(''); setReplyTo(undefined) }
   }
 
   return (
@@ -362,7 +442,7 @@ function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComme
         {item.seed && <span className="card-seed">Contoh</span>}
         <span className="card-time">{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</span>
       </div>
-      <p className="card-text">{item.text}</p>
+      <p className="card-text" onClick={() => onDetail(item)} style={{ cursor: 'pointer' }}>{item.text}</p>
       <p className="card-alias">— {item.alias}</p>
       {item.kampus && <button type="button" className="card-kampus" onClick={() => onKampus(item.kampus as string)}>{item.kampus}</button>}
       <div className="card-actions">
@@ -388,10 +468,11 @@ function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComme
           <motion.div className="comments" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
             {item.comments.length === 0 && <p className="comment-empty">Belum ada komentar. Jadilah yang pertama menyemangati.</p>}
             {item.comments.map((c) => (
-              <div key={c.id} className="comment">
+              <div key={c.id} className={c.parentId ? 'comment reply' : 'comment'}>
                 <strong>{c.alias}</strong>
                 <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}</span>
                 <p>{c.text}</p>
+                <button type="button" className="comment-reply" onClick={() => setReplyTo(c.id)}>Balas</button>
               </div>
             ))}
             <input className="text-input small" value={commentAlias || ''} maxLength={24}
@@ -400,12 +481,166 @@ function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComme
               <input className="text-input small" value={commentText} maxLength={240}
                 onChange={(e) => setCommentText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') sendComment() }}
-                placeholder="Komentar anonim…" />
+                placeholder={replyTo ? "Balas komentar…" : "Komentar anonim…"} />
               <button aria-label="Kirim komentar" onClick={sendComment}><Send size={16} /></button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
     </motion.article>
+  )
+}
+
+function MyPage({ deviceId, onShare, showToast }: {
+  deviceId: string; onShare: (item: Confession) => void; showToast: (t: string) => void
+}) {
+  const [mine, setMine] = useState<Confession[]>([])
+  const [loading, setLoading] = useState(true)
+  const [editing, setEditing] = useState<string>('')
+  const [editText, setEditText] = useState('')
+  const [replyText, setReplyText] = useState<Record<string, string>>({})
+  const [recovery] = useLocalStorage('unsaid-recovery-code', '')
+  const [claimCode, setClaimCode] = useState('')
+  const [, copy] = useCopyToClipboard()
+  const load = async () => {
+    if (!deviceId) return
+    setLoading(true)
+    try {
+      const res = await fetch(`/api/me/posts?deviceId=${encodeURIComponent(deviceId)}`)
+      const data = await res.json()
+      setMine(data.posts || [])
+    } catch { setMine([]) } finally { setLoading(false) }
+  }
+  useEffect(() => { load() }, [deviceId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const unread = mine.reduce((n, p) => n + p.comments.filter((c) => !c.readAt && c.ownerId !== deviceId).length, 0)
+  return (
+    <main className="page-section">
+      <div className="board-head"><h2>Pengakuan Saya</h2>
+        <p>Satu HP satu ID akun. Hapus cookie/data tidak mengubah ID; ganti browser di HP yang sama diantisipasi lewat pemetaan sidik jari. Browser membatasi sinyal demi privasi, jadi simpan kode pemulihanmu untuk klaim yang pasti.</p></div>
+      <div className="account-card">
+        <p><strong>ID perangkat:</strong> <code>{deviceId || 'memuat…'}</code></p>
+        {recovery ? <p><strong>Kode pemulihan:</strong> <code>{recovery}</code>{' '}
+          <button className="mini-btn" onClick={() => { copy(recovery); showToast('Kode pemulihan disalin. Simpan baik-baik.') }}>Salin</button></p>
+          : <p>Kode pemulihan muncul saat akun perangkat pertama dibuat di browser ini.</p>}
+        <div className="claim-row">
+          <input className="text-input small" value={claimCode} onChange={(e) => setClaimCode(e.target.value)} placeholder="Punya kode pemulihan? Tempel di sini" />
+          <button className="mini-btn" onClick={async () => {
+            const id = await claimWithCode(claimCode.trim())
+            showToast(id ? 'Akun berhasil diklaim di perangkat ini.' : 'Kode pemulihan tidak ditemukan.')
+            if (id) setTimeout(() => window.location.reload(), 600)
+          }}>Klaim Akun</button>
+        </div>
+      </div>
+      {unread > 0 && <button className="btn-ghost" onClick={async () => {
+        await fetch('/api/me/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId }) })
+        showToast('Semua komentar ditandai dibaca.'); load()
+      }}>Tandai {unread} komentar baru dibaca</button>}
+      {loading ? <p className="page-note">Memuat pengakuanmu…</p>
+        : mine.length === 0 ? <div className="empty"><Pin size={28} /><p>Belum ada pengakuan dari perangkat ini. Tempel pengakuan pertamamu dari tombol tulis di bawah.</p></div>
+        : mine.map((item) => (
+          <article key={item.id} className="card my-card" style={{ background: item.color }}>
+            <div className="card-meta">
+              <span className="card-category"><Emoji src={CATEGORY_EMOJI[item.category]} size={15} /> {item.category}</span>
+              <span className={`status-badge ${item.status}`}>{item.status === 'lolos' ? 'Tampil' : item.status === 'tahan' ? 'Antrean moderasi' : 'Ditolak'}</span>
+              <span className="card-time">{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</span>
+            </div>
+            {editing === item.id ? (
+              <>
+                <textarea className="text-input" rows={4} maxLength={500} value={editText} onChange={(e) => setEditText(e.target.value)} />
+                <div className="card-actions" style={{ marginTop: 10 }}>
+                  <button className="reaction" onClick={async () => {
+                    const res = await fetch(`/api/posts/${item.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId, text: editText }) })
+                    const data = await res.json()
+                    showToast(data.ok ? 'Pengakuan diperbarui, moderasi ulang selesai.' : 'Gagal memperbarui pengakuan.')
+                    setEditing(''); load()
+                  }}>Simpan</button>
+                  <button className="reaction" onClick={() => setEditing('')}>Batal</button>
+                </div>
+              </>
+            ) : <p className="card-text">{item.text}</p>}
+            {item.moderationReason && item.status !== 'lolos' && <p className="page-note">Alasan moderasi: {item.moderationReason}</p>}
+            <p className="card-alias">— {item.alias}{item.kampus ? ` · ${item.kampus}` : ''}</p>
+            <div className="card-actions">
+              {REACTIONS.map(({ key, emoji }) => <span key={key} className="reaction"><Emoji src={emoji} size={19} /> {item.reactions[key]}</span>)}
+              <button className="icon-btn" onClick={() => onShare(item)}><Share2 size={16} /> Gambar</button>
+              <button className="icon-btn" onClick={() => { setEditing(item.id); setEditText(item.text) }}>Edit</button>
+              <button className="icon-btn danger" onClick={async () => {
+                const res = await fetch(`/api/posts/${item.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
+                showToast((await res.json()).ok ? 'Pengakuan dihapus.' : 'Gagal menghapus.')
+                load()
+              }}><Trash2 size={15} /> Hapus</button>
+            </div>
+            <div className="comments">
+              {item.comments.length === 0 && <p className="comment-empty">Belum ada komentar masuk.</p>}
+              {item.comments.map((c) => (
+                <div key={c.id} className={c.parentId ? 'comment reply' : 'comment'}>
+                  <strong>{c.alias}</strong>
+                  <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}{!c.readAt && c.ownerId !== deviceId ? ' · baru' : ''}</span>
+                  <p>{c.text}</p>
+                  <div className="comment-form">
+                    <input className="text-input small" value={replyText[c.id] || ''} maxLength={240}
+                      onChange={(e) => setReplyText({ ...replyText, [c.id]: e.target.value })} placeholder="Balas komentar ini…" />
+                    <button aria-label="Balas" onClick={async () => {
+                      const text = (replyText[c.id] || '').trim()
+                      if (text.length < 2) return
+                      await fetch(`/api/posts/${item.id}/comments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId, alias: item.alias, text, parentId: c.id }) })
+                      setReplyText({ ...replyText, [c.id]: '' }); showToast('Balasan terkirim.'); load()
+                    }}><Send size={16} /></button>
+                    {c.ownerId === deviceId && <button aria-label="Hapus komentar" onClick={async () => {
+                      await fetch(`/api/comments/${c.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' }); load()
+                    }}><Trash2 size={15} /></button>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+    </main>
+  )
+}
+
+function KampusPage({ items, onPick }: { items: Confession[]; onPick: (nama: string) => void }) {
+  const [list, setList] = useState<{ id: string; nama: string; singkatan: string; provinsi: string; kota: string; kelompok: string }[]>([])
+  const [q, setQ] = useState('')
+  useEffect(() => { import('../../data/kampus.json').then((m) => setList(m.default.kampus)) }, [])
+  const counts = new Map<string, number>()
+  items.forEach((i) => { if (i.kampus) counts.set(i.kampus, (counts.get(i.kampus) || 0) + 1) })
+  const shown = list.filter((k) => !q || `${k.nama} ${k.singkatan} ${k.kota} ${k.provinsi}`.toLowerCase().includes(q.toLowerCase()))
+  return (
+    <main className="page-section">
+      <div className="board-head"><h2>Papan Kampus</h2><p>Pilih kampus untuk melihat pengakuan dari kampus itu. Data kampus berbasis PDDikti.</p></div>
+      <label className="search"><Search size={17} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari kampus, kota, provinsi…" /></label>
+      <div className="kampus-grid">
+        {shown.map((k) => (
+          <button key={k.id} className="kampus-card" onClick={() => onPick(k.nama)}>
+            <Emoji src={CATEGORY_EMOJI['Sekolah/Kampus']} size={26} />
+            <strong>{k.nama}</strong>
+            <small>{k.kelompok} · {k.kota}{k.kota ? ', ' : ''}{k.provinsi}</small>
+            <span>{counts.get(k.nama) || 0} pengakuan di papan</span>
+          </button>
+        ))}
+      </div>
+    </main>
+  )
+}
+
+function InfoPage({ kind }: { kind: 'aturan' | 'tentang' }) {
+  return (
+    <main className="page-section">
+      <div className="board-head"><h2>{kind === 'aturan' ? 'Aturan Papan' : 'Tentang Unsaid'}</h2></div>
+      <div className="info-card">
+        {kind === 'aturan' ? <>
+          <p><strong>Jaga orang lain.</strong> Jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi siapa pun. Fitnah, doxing, pelecehan, ancaman, dan spam ditahan atau ditolak moderasi.</p>
+          <p><strong>Moderasi berlapis.</strong> Pengakuan dinilai AI dan filter lokal sebelum tampil. Yang meragukan masuk antrean. Kartu yang dilaporkan 3 perangkat berbeda otomatis disembunyikan.</p>
+          <p><strong>Satu HP satu ID.</strong> Akunmu terikat perangkat lewat sidik jari browser. Hapus cookie tidak mengubah ID, ganti browser di HP yang sama diantisipasi pemetaan sidik jari. Simpan kode pemulihan di halaman Saya untuk klaim yang pasti, karena browser membatasi sinyal demi privasi.</p>
+          <p><strong>Butuh bantuan?</strong> Bila kamu sedang tertekan, cerita ke orang terdekat atau tenaga profesional. Papan ini tempat curhat, bukan pengganti bantuan darurat.</p>
+        </> : <>
+          <p><strong>Unsaid — tulis yang tak terucap.</strong> Papan pengakuan anonim berbentuk sticky notes: tempel, beri reaksi, komentar, lalu bagikan sebagai gambar ke WA dan sosial.</p>
+          <p>Dibangun dengan Next.js, Neon, moderasi AI Bynara, notifikasi Firebase, dan emoji Twemoji (CC BY 4.0). Data kampus berbasis PDDikti.</p>
+          <p>Pengakuanmu bisa dikelola di halaman Saya: edit, hapus, balas komentar, dan lihat status moderasinya.</p>
+        </>}
+      </div>
+    </main>
   )
 }

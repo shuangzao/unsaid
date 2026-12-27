@@ -1,7 +1,7 @@
 export type Category = 'Cinta' | 'Sekolah/Kampus' | 'Kerja' | 'Keluarga' | 'Rahasia' | 'Lucu'
 export type ReactionKey = 'hati' | 'peluk' | 'tertawa'
 
-export interface CommentItem { id: string; alias: string; text: string; at: number }
+export interface CommentItem { id: string; alias: string; text: string; at: number; parentId?: string; ownerId?: string; readAt?: number }
 export interface Confession {
   id: string
   text: string
@@ -14,6 +14,9 @@ export interface Confession {
   reports: number
   seed?: boolean
   kampus?: string
+  ownerId?: string
+  status?: 'lolos' | 'tahan' | 'tolak'
+  moderationReason?: string
 }
 
 export const CATEGORIES: Category[] = ['Cinta', 'Sekolah/Kampus', 'Kerja', 'Keluarga', 'Rahasia', 'Lucu']
@@ -41,6 +44,7 @@ export const SEED_CONFESSIONS: Confession[] = [
 
 
 export interface NewConfessionInput {
+  deviceId?: string
   text: string
   category: Category
   color: string

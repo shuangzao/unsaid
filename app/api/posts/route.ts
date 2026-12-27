@@ -2,18 +2,21 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { submitConfession } from '../../../src/application/submit-confession'
 import { BynaraModerationClient } from '../../../src/infrastructure/bynara-moderation-client'
-import { NeonPostRepository, neonConfigured } from '../../../src/infrastructure/neon-post-repository'
+import { NeonPostRepository, NeonSearchRepository, neonConfigured } from '../../../src/infrastructure/neon-post-repository'
 import { CATEGORIES } from '../../../src/domain/confession'
 
-export async function GET() {
-  if (!neonConfigured()) {
-    return NextResponse.json({ configured: false, posts: [] })
-  }
+export async function GET(req: Request) {
+  if (!neonConfigured()) return NextResponse.json({ configured: false, posts: [], nextCursor: null })
+  const u = new URL(req.url).searchParams
   try {
-    const posts = await new NeonPostRepository().listApproved()
-    return NextResponse.json({ configured: true, posts })
+    const result = await new NeonSearchRepository().searchBoard({
+      q: u.get('q') || '', category: u.get('category') || '', kampus: u.get('kampus') || '',
+      range: u.get('range') || '', sort: u.get('sort') || 'terbaru',
+      cursor: u.get('cursor') || '', limit: Number(u.get('limit') || 30),
+    })
+    return NextResponse.json({ configured: true, ...result })
   } catch {
-    return NextResponse.json({ configured: true, posts: [], error: 'database_unavailable' }, { status: 503 })
+    return NextResponse.json({ configured: true, posts: [], nextCursor: null, error: 'database_unavailable' }, { status: 503 })
   }
 }
 
@@ -23,6 +26,7 @@ const inputSchema = z.object({
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   alias: z.string().max(24).default(''),
   kampus: z.string().max(160).optional(),
+  deviceId: z.string().min(8).max(80).regex(/^[A-Za-z0-9_-]+$/).optional(),
 })
 
 export async function POST(req: Request) {

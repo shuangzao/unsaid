@@ -33,3 +33,35 @@ create table if not exists unsaid_notification_tokens (
   last_seen_at timestamptz not null default now()
 );
 create index if not exists unsaid_posts_board_idx on unsaid_posts (status, created_at desc);
+
+-- Identitas perangkat (FingerprintJS visitorId) & kepemilikan
+create table if not exists unsaid_device_accounts (
+  id text primary key,
+  created_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+alter table unsaid_posts add column if not exists owner_id text;
+alter table unsaid_comments add column if not exists owner_id text;
+alter table unsaid_comments add column if not exists parent_id uuid references unsaid_comments(id) on delete cascade;
+alter table unsaid_comments add column if not exists read_at timestamptz;
+create table if not exists unsaid_reports (
+  post_id uuid not null references unsaid_posts(id) on delete cascade,
+  device_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (post_id, device_id)
+);
+create index if not exists unsaid_posts_owner_idx on unsaid_posts (owner_id, created_at desc);
+create index if not exists unsaid_comments_post_idx on unsaid_comments (post_id, created_at asc);
+create table if not exists unsaid_device_aliases (
+  fingerprint text primary key,
+  device_id text not null references unsaid_device_accounts(id) on delete cascade,
+  signals jsonb not null default '{}',
+  created_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+alter table unsaid_device_accounts add column if not exists recovery_code_hash text;
+create extension if not exists pg_trgm;
+create index if not exists unsaid_posts_text_trgm_idx on unsaid_posts using gin (text gin_trgm_ops);
+create index if not exists unsaid_posts_category_idx on unsaid_posts (status, category, created_at desc);
+create index if not exists unsaid_posts_kampus_idx on unsaid_posts (status, kampus_nama, created_at desc);
+create index if not exists unsaid_reactions_post_idx on unsaid_reactions (post_id, reaction);

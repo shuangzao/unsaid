@@ -2,7 +2,8 @@ import { create } from 'zustand'
 import type { Category } from '../domain/confession'
 
 export type BoardFilter = 'Semua' | Category
-export type BoardSort = 'terbaru' | 'reaksi'
+export type BoardSort = 'terbaru' | 'reaksi' | 'terpanas'
+export type BoardRange = '' | 'hari' | 'minggu'
 
 interface UiState {
   query: string
@@ -12,6 +13,8 @@ interface UiState {
   toast: string
   visibleCount: number
   kampusFilter: string
+  range: BoardRange
+  setRange: (value: BoardRange) => void
   setQuery: (value: string) => void
   setFilter: (value: BoardFilter) => void
   setSort: (value: BoardSort) => void
@@ -31,6 +34,8 @@ export const useUiStore = create<UiState>((set) => ({
   toast: '',
   visibleCount: 12,
   kampusFilter: '',
+  range: '',
+  setRange: (range) => set({ range, visibleCount: 12 }),
   setQuery: (query) => set({ query, visibleCount: 12 }),
   setFilter: (filter) => set({ filter, visibleCount: 12 }),
   setSort: (sort) => set({ sort, visibleCount: 12 }),
