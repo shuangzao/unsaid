@@ -1,7 +1,7 @@
 export type Category = 'Cinta' | 'Sekolah/Kampus' | 'Kerja' | 'Keluarga' | 'Rahasia' | 'Lucu'
 export type ReactionKey = 'hati' | 'peluk' | 'tertawa'
 
-export interface CommentItem { id: string; alias: string; text: string; at: number; parentId?: string; ownerId?: string; readAt?: number }
+export interface CommentItem { id: string; alias: string; text: string; at: number; parentId?: string; ownerId?: string; readAt?: number; likes?: number }
 export interface Confession {
   id: string
   text: string
@@ -33,7 +33,7 @@ export const MAX_CONFESSION_LENGTH = 500
 
 const seedNow = Date.now()
 export const SEED_CONFESSIONS: Confession[] = [
-  { id: 'seed-1', seed: true, text: 'Contoh: aku masih nyimpan chat lama dia, bukan karena berharap, cuma belum tega hapus kenangan yang pernah bikin senyum tiap hari.', category: 'Cinta', color: '#262626', alias: 'Anonim', at: seedNow - 1000 * 60 * 42, reactions: { hati: 128, peluk: 64, tertawa: 3 }, reports: 0, comments: [{ id: 'c1', alias: 'Anonim', text: 'Pelan-pelan aja, hapus pas sudah siap.', at: seedNow - 1000 * 60 * 30 }] },
+  { id: 'seed-1', seed: true, text: 'Contoh: aku masih nyimpan chat lama dia, bukan karena berharap, cuma belum tega hapus kenangan yang pernah bikin senyum tiap hari.', category: 'Cinta', color: '#262626', alias: 'Anonim', at: seedNow - 1000 * 60 * 42, reactions: { hati: 128, peluk: 64, tertawa: 3 }, reports: 0, comments: [{ id: 'c1', alias: 'Anonim', text: 'Pelan-pelan aja, hapus pas sudah siap.', at: seedNow - 1000 * 60 * 30, likes: 12 }, { id: 'c1r', alias: 'Anonim', text: 'Setuju, gak usah buru-buru.', at: seedNow - 1000 * 60 * 24, parentId: 'c1', likes: 3 }] },
   { id: 'seed-2', seed: true, text: 'Contoh: pura-pura paham materi di kelas, padahal di kepala cuma mikir nanti makan apa. Pulang-pulang tetap belajar sendiri sampai malam.', category: 'Sekolah/Kampus', color: '#333333', alias: 'Mahasiswa Lelah', at: seedNow - 1000 * 60 * 60 * 3, reactions: { hati: 86, peluk: 41, tertawa: 57 }, reports: 0, comments: [] },
   { id: 'seed-3', seed: true, text: 'Contoh: di kantor aku yang paling sering bilang “siap, aman”, padahal di dalam hati lagi ngitung sisa tenaga dan sisa tanggal tua.', category: 'Kerja', color: '#2E2A20', alias: 'Anonim', at: seedNow - 1000 * 60 * 60 * 7, reactions: { hati: 203, peluk: 97, tertawa: 44 }, reports: 0, comments: [{ id: 'c2', alias: 'Teman Seperjuangan', text: 'Kita semua lagi akting kuat.', at: seedNow - 1000 * 60 * 60 * 6 }] },
   { id: 'seed-4', seed: true, text: 'Contoh: tiap ibu nanya “sudah makan?”, aku jawab sudah, padahal baru minum air putih. Bukan bohong, cuma gak mau beliau kepikiran.', category: 'Keluarga', color: '#1C1C1C', alias: 'Anak Rantau', at: seedNow - 1000 * 60 * 60 * 12, reactions: { hati: 312, peluk: 188, tertawa: 2 }, reports: 0, comments: [] },
