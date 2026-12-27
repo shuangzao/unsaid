@@ -1,17 +1,19 @@
 export default function Loading() {
   return (
-    <main style={{ minHeight: '100dvh', background: '#E9E6DE', color: '#141311', padding: '48px 20px', fontFamily: 'Georgia, serif' }}>
+    <main style={{ minHeight: '100dvh', background: '#F5F6F8', color: '#111318', padding: '28px 18px', fontFamily: 'system-ui, sans-serif' }}>
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
-        <div style={{ fontSize: 44, fontWeight: 700 }}>Unsaid</div>
-        <div style={{ borderTop: '6px solid #141311', borderBottom: '1.5px solid #141311', height: 12, margin: '14px 0 28px' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 28 }}>
+          <div style={{ width: 34, height: 34, borderRadius: 11, background: 'linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>U</div>
+          <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-.03em' }}>Unsaid</div>
+        </div>
         {[0, 1, 2].map((i) => (
-          <div key={i} aria-hidden="true" style={{ background: '#FCFBF6', border: '1px solid #141311', padding: 20, marginBottom: 18, opacity: 1 - i * 0.22 }}>
-            <div style={{ height: 12, width: '28%', background: '#141311', marginBottom: 16 }} />
-            <div style={{ height: 18, width: '92%', background: '#D8D3C6', marginBottom: 10 }} />
-            <div style={{ height: 18, width: '74%', background: '#D8D3C6' }} />
+          <div key={i} aria-hidden="true" style={{ background: '#fff', border: '1px solid #E5E8EE', borderRadius: 20, padding: 20, marginBottom: 16, opacity: 1 - i * 0.22, boxShadow: '0 10px 28px -14px rgba(16,24,40,.16)' }}>
+            <div style={{ height: 12, width: '28%', background: '#E5E8EE', borderRadius: 999, marginBottom: 16 }} />
+            <div style={{ height: 16, width: '92%', background: '#EEF0F3', borderRadius: 8, marginBottom: 10 }} />
+            <div style={{ height: 16, width: '74%', background: '#EEF0F3', borderRadius: 8 }} />
           </div>
         ))}
-        <p style={{ fontFamily: 'sans-serif', fontSize: 14 }}>Memuat papan…</p>
+        <p style={{ fontSize: 14, color: '#8A919E' }}>Memuat papan…</p>
       </div>
     </main>
   )
