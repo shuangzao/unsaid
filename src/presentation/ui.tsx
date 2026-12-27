@@ -120,9 +120,8 @@ export const SearchBox = styled(AriaSearchField)`
 import {
   Select as AriaSelect, SelectValue, Popover as AriaPopover,
   ListBox as AriaListBox, ListBoxItem as AriaListBoxItem,
-  ModalOverlay as AriaModalOverlay, Modal as AriaModal, Dialog as AriaDialog,
-  Heading as AriaHeading,
 } from 'react-aria-components'
+import { BottomSheet } from './components/BottomSheet'
 import { Check, ChevronDown } from 'lucide-react'
 import { useState, type ComponentType } from 'react'
 
@@ -174,32 +173,7 @@ export const FilterPill = styled(AriaButton)`
   &.active { background: ${token.neutralSoft}; border-color: ${token.lineStrong}; color: ${token.ink}; }
   &.active svg { color: ${token.inkSoft}; }
 `
-/* Sheet gaya Threads: naik dari bawah, sudut atas membulat, handle kecil,
-   latar gelap terangkat, baris pilihan bersih berikon dengan centang. */
-const SheetOverlay = styled(AriaModalOverlay)`
-  position: fixed; inset: 0; z-index: 56; background: rgba(0,0,0,.55);
-  display: flex; align-items: flex-end; justify-content: center;
-  &[data-entering] { animation: unsaid-fade-in .18s ease-out; }
-  &[data-exiting] { animation: unsaid-fade-out .14s ease-in; }
-  @keyframes unsaid-fade-in { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes unsaid-fade-out { from { opacity: 1; } to { opacity: 0; } }
-  @media (min-width: 720px) { align-items: center; padding: 20px; }
-  @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
-`
-const SheetModal = styled(AriaModal)`
-  width: 100%; max-width: 520px; max-height: 86dvh; overflow-y: auto; outline: none;
-  background: ${token.surfaceRaised}; border-top: 1px solid ${token.line}; border-radius: 24px 24px 0 0; box-shadow: ${shadowPop};
-  &[data-entering] { animation: unsaid-sheet-up .3s cubic-bezier(.32,.72,.24,1); }
-  &[data-exiting] { animation: unsaid-sheet-down .18s ease-in; }
-  @keyframes unsaid-sheet-up { from { transform: translateY(64px); opacity: .5; } to { transform: none; opacity: 1; } }
-  @keyframes unsaid-sheet-down { from { transform: none; opacity: 1; } to { transform: translateY(48px); opacity: 0; } }
-  @media (min-width: 720px) { border-radius: 24px; }
-  @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
-`
-const SheetBody = styled(AriaDialog)`outline: none; padding: 0 0 calc(10px + env(safe-area-inset-bottom));`
-const SheetHandle = styled.span`display: block; width: 36px; height: 4px; border-radius: 999px;
-  background: #4A4A4A; margin: 10px auto 4px;`
-const SheetTitle = styled(AriaHeading)`margin: 0; padding: 10px 20px 12px; text-align: center;
+const SheetTitle = styled.h3`margin: 0; padding: 4px 20px 12px; text-align: center;
   font-size: 16px; font-weight: 700; letter-spacing: -.015em; color: ${token.ink};
   border-bottom: 1px solid ${token.line};`
 const OptionList = styled(AriaListBox)`outline: none; display: flex; flex-direction: column;`
@@ -236,11 +210,8 @@ export function FilterSheetPill({ label, value, options, onChange, defaultValue 
         {selected?.label}
         <ChevronDown size={15} aria-hidden="true" />
       </FilterPill>
-      <SheetOverlay isOpen={open} onOpenChange={setOpen} isDismissable>
-        <SheetModal>
-          <SheetBody aria-label={label}>
-            <SheetHandle aria-hidden="true" />
-            <SheetTitle slot="title">{label}</SheetTitle>
+      <BottomSheet open={open} onOpenChange={setOpen} label={label} snapPoints={[0.45, 0.8]}>
+            <SheetTitle>{label}</SheetTitle>
             <OptionList aria-label={label} selectionMode="single" disallowEmptySelection
               selectedKeys={[value]}
               onSelectionChange={(keys) => {
@@ -255,9 +226,7 @@ export function FilterSheetPill({ label, value, options, onChange, defaultValue 
                 </OptionItem>
               ))}
             </OptionList>
-          </SheetBody>
-        </SheetModal>
-      </SheetOverlay>
+      </BottomSheet>
     </>
   )
 }
