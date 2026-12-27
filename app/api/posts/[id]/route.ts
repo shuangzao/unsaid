@@ -7,8 +7,16 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   const { id } = await ctx.params
   const parsed = patchSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success || !neonConfigured()) return NextResponse.json({ ok: false }, { status: 400 })
-  const verdict = await new BynaraModerationClient().moderate(parsed.data.text, 'Rahasia')
-  const ok = await new NeonBoardRepository().updateMine(id, parsed.data.deviceId, parsed.data.text, verdict.decision, verdict.reason)
+  const repo = new NeonBoardRepository()
+  const existing = await repo.getMine(id, parsed.data.deviceId)
+  const verdict = await new BynaraModerationClient().moderate({
+    text: parsed.data.text,
+    category: existing?.category || 'Rahasia',
+    alias: existing?.alias,
+    campus: existing?.campus,
+    instagramMentions: existing?.instagramMentions,
+  })
+  const ok = await repo.updateMine(id, parsed.data.deviceId, parsed.data.text, verdict.decision, verdict.reason)
   return NextResponse.json({ ok, status: verdict.decision, reason: verdict.reason }, { status: ok ? 200 : 403 })
 }
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
