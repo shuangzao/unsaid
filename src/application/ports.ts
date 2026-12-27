@@ -9,5 +9,5 @@ export interface ModerationPort {
 /** Port penyimpanan pengakuan: Supabase (server) atau localStorage (perangkat). */
 export interface ConfessionRepository {
   listApproved(): Promise<Confession[]>
-  create(input: NewConfessionInput, status: 'lolos' | 'tahan', reason: string): Promise<Confession>
+  create(input: NewConfessionInput, status: 'lolos' | 'tahan', reason: string, ai?: { score?: number; label?: string }): Promise<Confession>
 }
