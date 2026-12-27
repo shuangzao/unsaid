@@ -151,30 +151,87 @@ export function useBoard() {
     reacted,
     submitting: submitMutation.isPending,
     submit: submitMutation.mutateAsync,
-    react: (id: string, key: ReactionKey) => {
-      if (/^[0-9a-f-]{36}$/.test(id)) deviceId().then((d) => fetch(`/api/posts/${id}/reactions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId: d, reaction: key }) })).catch(() => {})
+    react: async (id: string, key: ReactionKey): Promise<boolean> => {
+      const prevItems = items
+      const prevReacted = reacted
       const next = toggleReaction(items, reacted, id, key)
       setItems(next.items)
       setReacted(next.reacted)
       localBoardRepository.saveReacted(next.reacted)
+      if (!/^[0-9a-f-]{36}$/.test(id)) return true
+      try {
+        const d = await deviceId()
+        const res = await fetch(`/api/posts/${id}/reactions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId: d, reaction: key }) })
+        if (!res.ok) throw new Error('reaction failed')
+        return true
+      } catch {
+        setItems(prevItems)
+        setReacted(prevReacted)
+        localBoardRepository.saveReacted(prevReacted)
+        ui.showToast('Reaksi gagal disimpan. Coba lagi.')
+        return false
+      }
     },
-    comment: (id: string, alias: string, text: string, parentId?: string) => {
-      if (/^[0-9a-f-]{36}$/.test(id)) deviceId().then((d) => fetch(`/api/posts/${id}/comments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId: d, alias, text, parentId }) })).then(() => queryClient.invalidateQueries({ queryKey: ['unsaid-board'] })).catch(() => {})
-      const result = addComment(items, id, alias, text)
+    comment: async (id: string, alias: string, text: string, parentId?: string): Promise<boolean> => {
+      if (/^[0-9a-f-]{36}$/.test(id)) {
+        try {
+          const d = await deviceId()
+          const res = await fetch(`/api/posts/${id}/comments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId: d, alias, text, parentId }) })
+          const data = await res.json().catch(() => ({}))
+          if (!res.ok) {
+            ui.showToast(data.reason ? `Komentar tidak lolos moderasi: ${data.reason}` : 'Komentar gagal terkirim. Coba lagi.')
+            return false
+          }
+          const result = addComment(items, id, alias, text, parentId)
+          if (result.ok) setItems(result.items)
+          queryClient.invalidateQueries({ queryKey: ['unsaid-board'] })
+          ui.showToast('Komentar terkirim.')
+          return true
+        } catch {
+          ui.showToast('Komentar gagal terkirim. Coba lagi.')
+          return false
+        }
+      }
+      const result = addComment(items, id, alias, text, parentId)
       if (!result.ok) { ui.showToast(`Komentar tidak lolos moderasi: ${result.reason}`); return false }
       setItems(result.items)
+      ui.showToast('Komentar terkirim.')
       return true
     },
-    report: (id: string) => {
-      if (/^[0-9a-f-]{36}$/.test(id)) deviceId().then((d) => fetch(`/api/posts/${id}/report`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId: d }) })).catch(() => {})
+    likeComment: async (commentId: string): Promise<boolean> => {
+      if (!/^[0-9a-f-]{36}$/.test(commentId)) return true
+      try {
+        const d = await deviceId()
+        const res = await fetch(`/api/comments/${commentId}/reactions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId: d }) })
+        if (!res.ok) throw new Error('like failed')
+        return true
+      } catch {
+        ui.showToast('Hati komentar gagal disimpan. Coba lagi.')
+        return false
+      }
+    },
+    report: async (id: string): Promise<boolean> => {
       const result = reportConfession(items, reported, id)
-      if (result.alreadyReported) { ui.showToast('Kamu sudah melaporkan kartu ini.'); return }
+      if (result.alreadyReported) { ui.showToast('Kamu sudah melaporkan kartu ini.'); return false }
+      if (/^[0-9a-f-]{36}$/.test(id)) {
+        try {
+          const d = await deviceId()
+          const res = await fetch(`/api/posts/${id}/report`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId: d }) })
+          if (!res.ok) throw new Error('report failed')
+        } catch {
+          ui.showToast('Laporan gagal terkirim. Coba lagi.')
+          return false
+        }
+      }
       setItems(result.items)
       setReported(result.reported)
       localBoardRepository.saveReported(result.reported)
       ui.showToast(result.hidden ? 'Kartu disembunyikan setelah 3 laporan.' : 'Laporan diterima. Kartu disembunyikan setelah 3 laporan.')
+      return true
     },
     serverConfigured,
+    error: serverBoard.isError,
+    refetch: () => serverBoard.refetch(),
     loading: serverBoard.isPending,
     fetching: serverBoard.isFetching,
     fetchingMore: serverBoard.isFetchingNextPage,
