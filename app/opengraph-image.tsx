@@ -11,7 +11,7 @@ export default function OgImage() {
         <div style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1 }}>Unsaid</div>
       </div>
       <div style={{ fontSize: 76, fontWeight: 800, letterSpacing: -2, lineHeight: 1.08, marginTop: 56 }}>Tulis yang tak terucap.</div>
-      <div style={{ fontSize: 30, color: '#474E5A', marginTop: 24, lineHeight: 1.45 }}>Pengakuan anonim — reaksi, komentar, dan bagikan sebagai gambar.</div>
+      <div style={{ fontSize: 30, color: '#C9CDD3', marginTop: 24, lineHeight: 1.45 }}>Pengakuan anonim — reaksi, komentar, dan bagikan sebagai gambar.</div>
       <div style={{ marginTop: 'auto', height: 8, borderRadius: 999, background: GRAD, display: 'flex' }} />
     </div>
   ), size)
