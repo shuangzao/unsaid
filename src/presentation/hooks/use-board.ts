@@ -46,12 +46,12 @@ export function useBoard() {
 
   // TanStack Query: papan dari server (Neon lewat /api/posts), cache + refetch.
   const serverBoard = useInfiniteQuery({
-    queryKey: ['unsaid-board', debouncedQuery, ui.filter, ui.kampusFilter, ui.range, ui.sort],
+    queryKey: ['unsaid-board', debouncedQuery, ui.filter, ui.campusFilter, ui.range, ui.sort],
     queryFn: async ({ pageParam }) => {
       const params = new URLSearchParams({ limit: '30', sort: ui.sort })
       if (debouncedQuery.trim()) params.set('q', debouncedQuery.trim())
       if (ui.filter !== 'Semua') params.set('category', ui.filter)
-      if (ui.kampusFilter) params.set('kampus', ui.kampusFilter)
+      if (ui.campusFilter) params.set('campus', ui.campusFilter)
       if (ui.range) params.set('range', ui.range)
       if (pageParam) params.set('cursor', pageParam as string)
       const res = await fetch(`/api/posts?${params}`)
@@ -93,11 +93,11 @@ export function useBoard() {
     const list = items.filter((item) =>
       isVisibleOnBoard(item) && (serverConfigured || (
       (ui.filter === 'Semua' || item.category === ui.filter) &&
-      (!ui.kampusFilter || item.kampus === ui.kampusFilter) &&
+      (!ui.campusFilter || item.campus === ui.campusFilter) &&
       (!q || item.text.toLowerCase().includes(q) || item.alias.toLowerCase().includes(q) || item.category.toLowerCase().includes(q)))),
     )
     return serverConfigured ? list : [...list].sort((a, b) => ui.sort === 'terbaru' ? b.at - a.at : totalReactions(b) - totalReactions(a))
-  }, [items, debouncedQuery, ui.filter, ui.sort, ui.kampusFilter, serverConfigured])
+  }, [items, debouncedQuery, ui.filter, ui.sort, ui.campusFilter, serverConfigured])
 
   const submitMutation = useMutation({
     mutationFn: async (input: NewConfessionInput) => {
