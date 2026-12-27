@@ -204,7 +204,9 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
   .featured & { color: rgba(255,255,255,.65); mix-blend-mode: normal; opacity: .8; }`
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
-const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 6px; min-height: 36px; min-width: 0;`
+const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 6px; min-height: 36px; min-width: 0;
+  &.me-meta { flex-wrap: wrap; row-gap: 6px; }
+  &.me-meta > span:nth-child(2) { flex: 1 1 150px; min-width: 150px; }`
 const Avatar = styled.span`position: absolute; left: -56px; top: 0; flex: 0 0 36px; flex-shrink: 0; min-width: 36px; width: 36px; height: 36px;
   border-radius: 50%; overflow: hidden; background: ${token.neutralSoft}; line-height: 0;
   svg { display: block; width: 100%; height: 100%; }`
@@ -494,7 +496,7 @@ const Sheet = styled.div`padding: 0 20px 4px;
   display: flex; flex-direction: column; gap: 16px;`
 const SheetHead = styled.div`position: relative; display: flex; align-items: center; justify-content: center;
   min-height: 40px; margin: 0 -20px; padding: 4px 20px 12px; border-bottom: 1px solid ${token.line};
-  h3 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; margin: 0; text-align: center; }
+  h3 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; margin: 0; text-align: center; max-width: 100%; padding: 0 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   > button { position: absolute; right: 12px; top: 50%; transform: translateY(-62%); }`
 const SheetRow = styled(Button)`
   display: flex; align-items: center; gap: 14px; width: calc(100% + 40px); margin: 0 -20px;
@@ -588,23 +590,25 @@ const ExploreText = styled.p`margin: 18px 0 0; flex: 1; display: flex; align-ite
   font-size: clamp(21px, 5.8vw, 26px);
   font-weight: 600; line-height: 1.5; letter-spacing: -.01em; overflow-wrap: anywhere;`
 const ExploreFoot = styled.div`[data-avatar] { position: static; } margin-top: 22px; padding-top: 16px; border-top: 1px solid ${token.line};
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  strong { font-size: 14px; font-weight: 750; }
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0;
+  > span { flex: 1; min-width: 0; }
+  strong { display: block; font-size: 14px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   small { font-size: 12.5px; color: ${token.inkFaint}; font-weight: 600; }`
-const ExploreActions = styled.div`display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: stretch;
+const ExploreActions = styled.div`display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: stretch;
   > button { min-height: 50px; }
   @media (max-width: 420px) { grid-template-columns: 1fr 1fr; > button:first-child { grid-column: 1 / -1; } }`
 /* Profil gaya Threads: nama besar kiri, avatar kanan, statistik, tab teks. */
 const ProfileHead = styled.div`display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
-  h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
-  .alias { margin: 2px 0 0; font-size: 14.5px; color: ${token.ink}; }
+  > div { flex: 1; min-width: 0; }
+  h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .alias { margin: 2px 0 0; font-size: 14.5px; color: ${token.ink}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bio { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: ${token.ink}; max-width: 420px; }
   .stats { margin: 10px 0 0; font-size: 13.5px; color: ${token.inkFaint}; }
   .stats strong { color: ${token.ink}; font-weight: 700; }`
 const ProfileAvatar = styled.span`flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
   background: ${token.neutralSoft}; line-height: 0;
   svg { display: block; width: 100%; height: 100%; }`
-const ProfileActions = styled.div`display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 4px;
+const ProfileActions = styled.div`display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 16px 0 4px;
   > a, > button { min-width: 0; height: 40px; min-height: 40px; padding: 0 10px; border-radius: 10px;
     font-size: 13.5px; line-height: 1; white-space: nowrap; }
   > a svg, > button svg { flex: none; }`
@@ -636,7 +640,7 @@ const Panel = styled.section`background: transparent; margin: 0 -16px 20px; padd
   border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; line-height: 1.7; font-size: 14.5px;
   p { margin: 0 0 12px; } p:last-child { margin-bottom: 0; }
   code { display: inline-block; max-width: 100%; background: ${token.neutralSoft}; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 8px; font-size: 13px; overflow-wrap: anywhere; word-break: break-all; vertical-align: bottom; }`
-const StatusBadge = styled.span`font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #16281C; color: #7BD88F;
+const StatusBadge = styled.span`flex: none; white-space: nowrap; font-size: 11px; font-weight: 800; line-height: 1; padding: 5px 9px; border-radius: 999px; background: #16281C; color: #7BD88F;
   &.tahan { background: #2B2410; color: #E3C565; } &.tolak { background: ${token.dangerSoft}; color: ${token.danger}; }`
 const CampusGrid = styled.div`display: grid; grid-template-columns: 1fr; gap: 0; margin: 20px -16px 0;
   @media (min-width: 640px) { grid-template-columns: 1fr 1fr; gap: 12px; margin-left: 0; margin-right: 0; }`
@@ -647,7 +651,8 @@ const CampusCard = styled(Button)`
   transition: box-shadow .22s ease, transform .22s ease;
   &[data-hovered] { border-color: ${token.lineStrong}; }
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
-  small { color: ${token.inkFaint}; } span { font-size: 12px; font-weight: 800; color: ${token.inkSoft}; }
+  strong { max-width: 100%; overflow-wrap: anywhere; line-height: 1.35; }
+  small { color: ${token.inkFaint}; overflow-wrap: anywhere; } span { font-size: 12px; font-weight: 800; color: ${token.inkSoft}; }
 `
 const CampusTop = styled.span`display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%;
   > svg { color: ${token.inkFaint}; flex: none; margin-top: 4px; }`
@@ -1934,10 +1939,10 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
         : mine.length === 0 ? <Empty><EmptyIcon aria-hidden="true"><i><PenLine size={24} /></i></EmptyIcon><strong>Belum ada pengakuanmu</strong><p>Tempel pengakuan pertamamu dari tombol tulis di bawah, lalu kelola semuanya dari halaman ini.</p></Empty>
         : mine.map((item) => (
           <Card key={item.id} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: CATEGORY_THEME[item.category].bg, ['--cat-ink' as string]: CATEGORY_THEME[item.category].ink, ['--cat-bar' as string]: CATEGORY_THEME[item.category].bar }}>
-            <CardMeta>
+            <CardMeta className="me-meta">
               <UserAvatar seed={`${item.alias}-${item.ownerId || item.id}`} />
               <Who><strong title={item.alias}>{item.alias}</strong><small title={fullTime(item.at)}>{compactTime(item.at)}</small></Who>
-              <StatusBadge className={item.status}>{item.status === 'lolos' ? 'Tampil' : item.status === 'tahan' ? 'Antrean moderasi' : 'Ditolak'}</StatusBadge>
+              <StatusBadge className={item.status} title={item.status === 'tahan' ? 'Antrean moderasi' : undefined}>{item.status === 'lolos' ? 'Tampil' : item.status === 'tahan' ? 'Antrean' : 'Ditolak'}</StatusBadge>
               <CategoryPill category={item.category} />
             </CardMeta>
             {editing === item.id ? (
