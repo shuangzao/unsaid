@@ -1,15 +1,20 @@
 import { REPORT_HIDE_THRESHOLD, type Confession, type ReactionKey } from '../domain/confession'
 import { moderateByLocalRules } from '../domain/moderation-rules'
 
-/** Use case reaksi: toggle satu reaksi per pengunjung. */
+/** Use case reaksi: satu pengunjung hanya satu reaksi per pengakuan.
+ * Memilih reaksi lain mengganti yang lama; memilih yang sama membatalkan. */
 export function toggleReaction(items: Confession[], reacted: Record<string, ReactionKey[]>, id: string, key: ReactionKey) {
-  const mine = reacted[id] || []
-  const active = mine.includes(key)
+  const previous = (reacted[id] || [])[0]
+  const cancelling = previous === key
   return {
-    reacted: { ...reacted, [id]: active ? mine.filter((k) => k !== key) : [...mine, key] },
-    items: items.map((item) => item.id === id
-      ? { ...item, reactions: { ...item.reactions, [key]: Math.max(0, item.reactions[key] + (active ? -1 : 1)) } }
-      : item),
+    reacted: { ...reacted, [id]: cancelling ? [] : [key] },
+    items: items.map((item) => {
+      if (item.id !== id) return item
+      const reactions = { ...item.reactions }
+      if (previous) reactions[previous] = Math.max(0, reactions[previous] - 1)
+      if (!cancelling) reactions[key] = reactions[key] + 1
+      return { ...item, reactions }
+    }),
   }
 }
 

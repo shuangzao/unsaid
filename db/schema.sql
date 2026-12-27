@@ -16,7 +16,7 @@ create table if not exists unsaid_reactions (
   post_id uuid not null references unsaid_posts(id) on delete cascade,
   reaction text not null check (reaction in ('hati','peluk','tertawa')),
   voter text not null,
-  primary key (post_id, reaction, voter)
+  primary key (post_id, voter) -- satu voter hanya satu reaksi per pengakuan
 );
 create table if not exists unsaid_comments (
   id uuid primary key default gen_random_uuid(),

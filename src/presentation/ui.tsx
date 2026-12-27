@@ -60,11 +60,12 @@ export const QuietButton = styled(AriaButton)`
 `
 export const IconButton = styled(AriaButton)`
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  border: 0; background: none; border-radius: 0; padding: 6px 4px; min-width: 36px; min-height: 36px;
+  border: 0; background: transparent; border-radius: 0; padding: 6px 4px; min-width: 36px; min-height: 36px;
+  -webkit-tap-highlight-color: transparent;
   color: ${token.inkFaint}; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
   transition: transform .15s ease, background .15s ease;
   svg { color: ${token.ink}; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
-  &[data-hovered] { background: none; color: ${token.ink}; }
+  &[data-hovered] { background: transparent; color: ${token.ink}; }
   &[data-pressed] { transform: scale(.92); }
   &[data-pressed] svg { transform: scale(1.18); }
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 1px; }

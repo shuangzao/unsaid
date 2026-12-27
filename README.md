@@ -106,3 +106,17 @@ Anything doubtful is held in queue: it does not appear on the board and
 is never posted to Instagram. Rejection reasons are shown to the owner
 in `/me`, the legal basis is written in `/rules`, and a card reported by
 three different devices is hidden automatically.
+
+## Threads dark full-bleed (2026-12-27)
+
+- UI gaya Threads mode gelap, full-bleed mobile di semua halaman: hairline
+  edge-to-edge, tanpa kotak inset, navigasi bawah hilang di `/explore` dan
+  detail pengakuan (bar atas tombol kembali), zoom dikunci
+  (`maximumScale: 1`, `userScalable: false`), tap highlight dimatikan.
+- Avatar dari library Boring Avatars (SVG deterministik per alias + id),
+  bukan inisial teks.
+- Satu user satu reaksi per pengakuan: memilih reaksi lain mengganti,
+  memilih yang sama membatalkan; dikunci unique index Neon
+  `(post_id, voter)` dan dedupe data lama saat migrasi.
+- Skeleton gelap gaya Threads di feed, detail, explore, me, campuses,
+  dan rute loading; tombol proses menampilkan spinner.

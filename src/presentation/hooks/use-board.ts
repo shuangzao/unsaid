@@ -66,7 +66,9 @@ export function useBoard() {
   })
 
   useEffect(() => {
-    setReacted(localBoardRepository.loadReacted() as Record<string, ReactionKey[]>)
+    const stored = localBoardRepository.loadReacted() as Record<string, ReactionKey[]>
+    // Aturan lama bisa menyimpan banyak reaksi; sisakan satu per pengakuan.
+    setReacted(Object.fromEntries(Object.entries(stored).map(([id, keys]) => [id, keys.slice(0, 1)])))
     setReported(localBoardRepository.loadReported())
   }, [])
 
@@ -173,6 +175,9 @@ export function useBoard() {
       ui.showToast(result.hidden ? 'Kartu disembunyikan setelah 3 laporan.' : 'Laporan diterima. Kartu disembunyikan setelah 3 laporan.')
     },
     serverConfigured,
+    loading: serverBoard.isPending,
+    fetching: serverBoard.isFetching,
+    fetchingMore: serverBoard.isFetchingNextPage,
     myDeviceId,
   }
 }

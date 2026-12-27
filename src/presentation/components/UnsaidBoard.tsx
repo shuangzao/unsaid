@@ -11,8 +11,9 @@ import {
 import {
   ArrowLeft, ArrowUpRight, Bell, Briefcase, ChevronDown, Clock3, EyeOff, Flag, Flame, GraduationCap, HandHeart, Heart,
   HeartHandshake, Home, Instagram, Laugh, MessageCircle, MessagesSquare, MoreHorizontal, Pencil, PenLine, Quote, Scale, ScrollText, Search, SearchX,
-  Send, Share2, ShieldCheck, Shuffle, Smartphone, Trash2, TrendingUp, UserRound, X,
+  LoaderCircle, Send, Share2, ShieldCheck, Shuffle, Smartphone, Trash2, TrendingUp, UserRound, X,
 } from 'lucide-react'
+import BoringAvatar from 'boring-avatars'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -92,8 +93,8 @@ const H1 = styled.h1`
 `
 const Lead = styled.p`margin: 0 0 22px; font-size: 16px; line-height: 1.7; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
-const Stats = styled.div`margin: 28px 0 0; display: flex; gap: 0; background: ${token.surfaceRaised}; border: 1px solid ${token.line};
-  border-radius: 18px; overflow: hidden;
+const Stats = styled.div`margin: 28px -16px 0; display: flex; gap: 0; background: ${token.surfaceRaised};
+  border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; overflow: hidden;
   > span { flex: 1; min-width: 0; padding: 14px 12px; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint}; line-height: 1.45; }
   > span + span { border-left: 1px solid ${token.line}; }
   strong { display: block; color: ${token.ink}; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
@@ -143,13 +144,11 @@ const Card = styled.article`
   [data-art] { transition: transform .5s ease, opacity .5s ease; }
   &:hover { background: rgba(255,255,255,.02); }
   &.quote { padding: 16px 16px 12px 72px; }
-  &.featured { padding: 16px 16px 12px; margin: 0 -16px; }
+  /* Unggulan: full-bleed tanpa kotak inset. Di feed ia sudah selebar viewport
+     lewat Masonry; di detail PageMain yang memberi margin negatifnya. */
+  &.featured { padding: 16px 16px 12px; margin: 0; background: transparent; }
   &.featured [data-avatar] { position: static; }
-  @media (max-width: 520px) { .cat-label { display: none; } }
-  &.featured small { color: rgba(255,255,255,.62); }
-  &.featured button { color: rgba(255,255,255,.88); }
-  &.featured button[data-hovered] { background: rgba(255,255,255,.1); color: #FFFFFF; }
-  &.featured button[data-selected] { background: rgba(255,255,255,.14); color: #FFFFFF; }
+  &.featured small { color: ${token.inkFaint}; }
   @media (prefers-reduced-motion: reduce) { &, [data-art] { transition: none; } &:hover { transform: none; } }
 `
 const CardArtWrap = styled.div`position: absolute; top: -34px; right: -34px; width: 205px; height: 205px;
@@ -169,22 +168,40 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
   .featured & { color: rgba(255,255,255,.65); mix-blend-mode: normal; opacity: .8; }`
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
-const CardMeta = styled.div`display: flex; align-items: center; gap: 8px; margin-bottom: 3px; min-height: 24px;`
-const Avatar = styled.span`position: absolute; left: -56px; top: -2px; flex: none; width: 36px; height: 36px; border-radius: 50%;
-  i { width: 100%; height: 100%; border-radius: 50%; background: ${token.neutralSoft}; border: 1px solid ${token.lineStrong}; color: ${token.ink};
-      display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 13.5px; }`
-const Who = styled.span`flex: 1; display: flex; align-items: baseline; gap: 7px; min-width: 0; line-height: 1.3;
-  strong { flex: none; max-width: 52%; font-size: 15px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  small { flex: 1; min-width: 0; font-size: 14px; color: ${token.inkFaint}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`
+const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 3px; min-height: 24px;`
+const Avatar = styled.span`position: absolute; left: -56px; top: -2px; flex: none; width: 36px; height: 36px;
+  border-radius: 50%; overflow: hidden; background: ${token.neutralSoft}; line-height: 0;
+  svg { display: block; width: 100%; height: 100%; }`
+/* Avatar sungguhan dari library Boring Avatars: SVG deterministik dari seed
+   alias + id perangkat/pengakuan, palet gelap profesional, tanpa teks inisial. */
+const AVATAR_COLORS = ['#263238', '#37505C', '#5E7A6B', '#8C6D4F', '#6B5B73']
+function UserAvatar({ seed, size = 36 }: { seed: string; size?: number }) {
+  return (
+    <Avatar data-avatar aria-hidden="true">
+      <BoringAvatar size={size} name={seed || 'Anonim'} variant="marble" colors={AVATAR_COLORS} />
+    </Avatar>
+  )
+}
+const InlineAvatar = styled.span`flex: none; width: 28px; height: 28px; border-radius: 50%; overflow: hidden;
+  background: ${token.neutralSoft}; line-height: 0; display: inline-flex;
+  svg { display: block; width: 100%; height: 100%; }`
+function CommentAvatar({ seed }: { seed: string }) {
+  return (
+    <InlineAvatar aria-hidden="true">
+      <BoringAvatar size={28} name={seed || 'Anonim'} variant="marble" colors={AVATAR_COLORS} />
+    </InlineAvatar>
+  )
+}
+const Who = styled.span`flex: 0 1 auto; display: flex; align-items: baseline; gap: 7px; min-width: 0; line-height: 1.3;
+  strong { flex: 0 1 auto; min-width: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  small { flex: none; font-size: 14px; color: ${token.inkFaint}; white-space: nowrap; }`
 const CategoryLabel = styled.span`flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
-  font-size: 13px; font-weight: 500; color: ${token.inkFaint};
+  font-size: 13px; font-weight: 500; color: ${token.inkFaint}; background: none;
   svg { color: ${token.inkFaint}; }
-  .featured & { background: rgba(255,255,255,.1); color: #FFFFFF; }
-  .featured & svg { color: #FFFFFF; }`
+  @media (max-width: 560px) { order: 3; flex-basis: 100%; }`
 const FeaturedBadge = styled.span`display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600;
   color: ${token.inkFaint}; margin-bottom: 6px;`
-const SeedLabel = styled.span`font-size: 13px; font-weight: 500; color: ${token.inkFaint};
-  .featured & { background: rgba(255,255,255,.12); color: rgba(255,255,255,.85); }`
+const SeedLabel = styled.span`font-size: 13px; font-weight: 500; color: ${token.inkFaint}; background: none;`
 const TimeLabel = styled.span`font-size: 12px; color: ${token.inkFaint}; white-space: nowrap;`
 const CardText = styled.p`margin: 0 0 10px; font-size: 15.5px; font-weight: 450; line-height: 1.55; letter-spacing: -.004em; overflow-wrap: anywhere; cursor: pointer;
   .quote & { font-size: 17px; font-weight: 550; line-height: 1.5; }
@@ -195,15 +212,16 @@ const CardActions = styled.div`display: flex; align-items: center; flex-wrap: no
   margin: 2px 0 0 -4px; padding: 2px 0 0;
   .featured & { border-top-color: rgba(255,255,255,.12); }`
 const ReactionButton = styled(ToggleButton)`
-  display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   border-radius: 0; padding: 6px 4px; min-height: 36px; font: inherit; font-weight: 500; font-size: 13px; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums;
   transition: transform .15s ease, color .15s ease;
   svg { fill: none; stroke: ${token.ink}; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
-  &[data-hovered] { background: none; color: ${token.inkSoft}; }
+  &[data-hovered] { background: transparent; color: ${token.inkSoft}; }
   &[data-pressed] { transform: scale(.92); }
   &[data-pressed] svg { transform: scale(1.22); }
-  &[data-selected] { background: none; color: ${token.ink}; font-weight: 650; }
+  &[data-selected] { background: transparent; color: ${token.ink}; font-weight: 650; }
   &[data-selected] svg { animation: unsaid-heart-pulse .38s cubic-bezier(.34,1.56,.64,1); }
   &.hati[data-selected] svg { fill: #FF3040; stroke: #FF3040; }
   &.peluk[data-selected] svg, &.tertawa[data-selected] svg { fill: none; stroke: ${token.ink}; stroke-width: 2.4; }
@@ -257,16 +275,19 @@ const TokenChip = styled(Button)`
 `
 const Comments = styled.div`margin-top: 10px; display: flex; flex-direction: column;`
 const CommentBox = styled.div`
-  border-top: 1px solid ${token.line}; padding: 12px 0;
+  border-top: 1px solid ${token.line}; padding: 12px 0; display: flex; gap: 10px;
+  > div { flex: 1; min-width: 0; }
   &.reply { margin-left: 20px; }
   .featured & { background: transparent; color: ${token.ink}; }
   strong { font-size: 13px; } span { font-size: 11.5px; color: ${token.inkFaint}; margin-left: 6px; }
   p { margin: 3px 0 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
 `
 const CommentForm = styled.div`display: flex; gap: 8px; align-items: center; position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; background: ${token.paper}; padding: 10px 0;
+  &.detail { bottom: calc(8px + env(safe-area-inset-bottom)); }
   > div { flex: 1; }`
 const Empty = styled.div`
-  text-align: center; padding: 52px 22px; border: 1.5px dashed ${token.lineStrong}; border-radius: 24px;
+  text-align: center; padding: 52px 22px; margin: 0 -16px;
+  border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line};
   background: transparent;
   color: ${token.inkSoft}; display: flex; flex-direction: column; align-items: center; gap: 16px;
   p { margin: 0; max-width: 380px; line-height: 1.65; }
@@ -275,7 +296,7 @@ const Empty = styled.div`
 const EmptyIcon = styled.span`width: 58px; height: 58px; border-radius: 50%; background: ${token.neutralSoft};
   i { width: 100%; height: 100%; border-radius: 50%; background: transparent; color: ${token.inkSoft};
       display: flex; align-items: center; justify-content: center; font-style: normal; }`
-const Footer = styled.footer`margin-top: 32px; padding-top: 20px; border-top: 1px solid ${token.line};
+const Footer = styled.footer`margin: 32px -16px 0; padding: 20px 16px 0; border-top: 1px solid ${token.line};
   color: ${token.inkFaint}; font-size: 13px; line-height: 1.7; max-width: 640px;
   a { color: ${token.accentDark}; font-weight: 700; }`
 const BottomNav = styled.nav`
@@ -356,9 +377,9 @@ const Sheet = styled(Dialog)`padding: 22px 22px calc(22px + env(safe-area-inset-
 const SheetHead = styled.div`display: flex; align-items: center; justify-content: space-between;
   h3 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin: 0; }`
 const Preview = styled.div`
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; margin: 0 -16px;
   background: ${token.surfaceRaised};
-  border: 1px solid ${token.line}; border-radius: 20px; padding: 20px; box-shadow: ${shadowCard};
+  border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; padding: 20px 16px;
   &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--card-color, ${token.lineStrong}); }
   p { margin: 6px 0 10px; font-size: 17px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
   small { font-size: 13px; font-weight: 600; color: ${token.inkSoft}; }
@@ -388,14 +409,19 @@ const Toast = styled.div`
   padding: 12px 18px; border-radius: 999px; text-align: center; line-height: 1.5; box-shadow: ${shadowPop};
 `
 const PageMain = styled.main`width: 100%; max-width: 640px; margin: 0 auto; padding: 32px 16px 124px;
+  /* Kartu feed di halaman detail & Pengakuan Saya: hairline edge-to-edge. */
+  > article, > div > article.featured { margin-left: -16px; margin-right: -16px; }
   @media (min-width: 700px) { border-left: 1px solid ${token.line}; border-right: 1px solid ${token.line}; min-height: 100dvh; }`
 /* Bar atas halaman detail/explore: tombol kembali bulat + judul kecil, ala aplikasi sosial. */
-const PageTopBar = styled.div`display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+const PageTopBar = styled.div`display: flex; align-items: center; gap: 12px;
+  position: sticky; top: 0; z-index: 40; margin: -32px -16px 20px; padding: 10px 16px;
+  background: rgba(16,16,16,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid ${token.line};
   h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
   p { margin: 1px 0 0; font-size: 12.5px; color: ${token.inkFaint}; font-weight: 600; }`
 const BackButton = styled(Button)`
   flex: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
-  border: 1px solid ${token.line}; background: ${token.surfaceRaised}; color: ${token.ink};
+  border: 0; background: transparent; color: ${token.ink}; -webkit-tap-highlight-color: transparent;
   display: inline-flex; align-items: center; justify-content: center;
   &[data-hovered] { border-color: ${token.lineStrong}; }
   &[data-pressed] { background: ${token.neutralSoft}; }
@@ -406,8 +432,9 @@ const DetailActions = styled.div`display: grid; grid-template-columns: 1fr 1fr 1
   @media (max-width: 420px) { grid-template-columns: 1fr; }`
 const ExploreWrap = styled.div`display: flex; flex-direction: column; gap: 18px;`
 const ExploreCard = styled.article`
-  background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 26px;
-  padding: 26px 24px 22px; min-height: 300px; display: flex; flex-direction: column;
+  background: ${token.surfaceRaised}; margin: 0 -16px;
+  border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line};
+  padding: 26px 16px 22px; min-height: 300px; display: flex; flex-direction: column;
 `
 const ExploreText = styled.p`margin: 18px 0 0; flex: 1; display: flex; align-items: center;
   font-size: clamp(21px, 5.8vw, 26px);
@@ -419,16 +446,18 @@ const ExploreFoot = styled.div`[data-avatar] { position: static; } margin-top: 2
 const ExploreActions = styled.div`display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: stretch;
   > button { min-height: 50px; }
   @media (max-width: 420px) { grid-template-columns: 1fr 1fr; > button:first-child { grid-column: 1 / -1; } }`
-const Panel = styled.section`background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 20px; padding: 20px; margin-bottom: 20px; line-height: 1.7; font-size: 14.5px;
+const Panel = styled.section`background: transparent; margin: 0 -16px 20px; padding: 4px 16px;
+  border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; line-height: 1.7; font-size: 14.5px;
   p { margin: 0 0 12px; } p:last-child { margin-bottom: 0; }
-  code { background: ${token.neutralSoft}; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 8px; font-size: 13px; word-break: break-all; }`
+  code { display: inline-block; max-width: 100%; background: ${token.neutralSoft}; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 8px; font-size: 13px; overflow-wrap: anywhere; word-break: break-all; vertical-align: bottom; }`
 const StatusBadge = styled.span`font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #16281C; color: #7BD88F;
   &.tahan { background: #2B2410; color: #E3C565; } &.tolak { background: ${token.dangerSoft}; color: ${token.danger}; }`
-const CampusGrid = styled.div`display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px;
-  @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }`
+const CampusGrid = styled.div`display: grid; grid-template-columns: 1fr; gap: 0; margin: 20px -16px 0;
+  @media (min-width: 640px) { grid-template-columns: 1fr 1fr; gap: 12px; margin-left: 0; margin-right: 0; }`
 const CampusCard = styled(Button)`
-  text-align: left; background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 18px;
-  padding: 18px; display: flex; flex-direction: column; gap: 5px; color: ${token.ink}; font: inherit; cursor: pointer;
+  text-align: left; background: transparent; border: 0; border-bottom: 1px solid ${token.line}; border-radius: 0;
+  padding: 16px; display: flex; flex-direction: column; gap: 5px; color: ${token.ink}; font: inherit; cursor: pointer;
+  @media (min-width: 640px) { background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 18px; padding: 18px; }
   transition: box-shadow .22s ease, transform .22s ease;
   &[data-hovered] { border-color: ${token.lineStrong}; }
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
@@ -437,8 +466,9 @@ const CampusCard = styled(Button)`
 const CampusTop = styled.span`display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%;
   > svg { color: ${token.inkFaint}; flex: none; margin-top: 4px; }`
 const Monogram = styled.i`flex: none; width: 44px; height: 44px; border-radius: 14px; font-style: normal;
-  display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px;
-  background: ${token.neutralSoft}; color: ${token.inkSoft}; margin-bottom: 8px;`
+  display: inline-flex; overflow: hidden; line-height: 0;
+  background: ${token.neutralSoft}; margin-bottom: 8px;
+  svg { display: block; width: 100%; height: 100%; }`
 const CountPill = styled.span`align-self: flex-start; background: ${token.neutralSoft}; color: ${token.inkSoft}; border-radius: 999px; padding: 4px 10px; margin-top: 6px;`
 const RuleRow = styled.div`display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid ${token.line};
   &:first-of-type { border-top: 0; padding-top: 4px; }
@@ -455,7 +485,8 @@ const SharePreview = styled.div`
   p { color: ${token.inkFaint}; font-weight: 600; }
 `
 const FilterNote = styled.div`display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-  background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px;`
+  background: transparent; border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line};
+  padding: 12px 16px; margin: 0 -16px 18px; font-size: 14px;`
 
 function hashSeed(text: string): number {
   let h = 2166136261
@@ -557,6 +588,42 @@ const SkeletonCard = styled.div`background: transparent; border-bottom: 1px soli
     animation: unsaid-shimmer 1.4s ease-in-out infinite; }
   @keyframes unsaid-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
   @media (prefers-reduced-motion: reduce) { .line { animation: none; } }`
+/* Skeleton gelap gaya Threads: baris feed datar, hairline edge-to-edge. */
+const SkeletonList = styled.div`margin: 0 -16px; min-height: 420px;`
+const SkeletonRow = styled.div`display: flex; gap: 12px; padding: 16px; border-bottom: 1px solid ${token.line};
+  .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; }
+  .lines { flex: 1; min-width: 0; padding-top: 2px; }
+  .line { border-radius: 8px; margin-bottom: 10px;
+    background: linear-gradient(100deg, ${token.neutralSoft} 40%, ${token.paper} 50%, ${token.neutralSoft} 60%);
+    background-size: 200% 100%; animation: unsaid-shimmer 1.4s ease-in-out infinite; }
+  .line:last-child { margin-bottom: 2px; }
+  @keyframes unsaid-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+  @media (prefers-reduced-motion: reduce) { .line { animation: none; } }`
+const FetchBar = styled.div`height: 2px; margin: 0 -16px 8px; overflow: hidden; background: ${token.line};
+  &::after { content: ''; display: block; height: 100%; width: 38%; background: ${token.inkSoft};
+    animation: unsaid-fetch-slide 1.1s ease-in-out infinite; }
+  @keyframes unsaid-fetch-slide { from { transform: translateX(-110%); } to { transform: translateX(280%); } }
+  @media (prefers-reduced-motion: reduce) { &::after { animation: none; width: 100%; } }`
+const SpinIcon = styled(LoaderCircle)`animation: unsaid-spin .8s linear infinite;
+  @keyframes unsaid-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { animation: none; }`
+function FeedSkeleton({ label, rows = 4 }: { label: string; rows?: number }) {
+  const widths = [['34%', '92%', '74%'], ['28%', '84%', '58%'], ['38%', '95%', '80%', '46%'], ['30%', '88%', '66%']]
+  return (
+    <SkeletonList role="status" aria-label={label}>
+      {Array.from({ length: rows }, (_, i) => (
+        <SkeletonRow key={i} aria-hidden="true" style={{ opacity: 1 - i * 0.16 }}>
+          <div className="avatar line" />
+          <div className="lines">
+            {widths[i % widths.length].map((w, j) => (
+              <div key={j} className="line" style={{ width: w, height: j === 0 ? 12 : 15 }} />
+            ))}
+          </div>
+        </SkeletonRow>
+      ))}
+    </SkeletonList>
+  )
+}
 
 function RichText({ text, onToken }: { text: string; onToken?: (token: string) => void }) {
   const parts = text.split(/([@#][A-Za-z0-9_]{2,30})/g)
@@ -775,8 +842,15 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   const composerInner = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 <Preview style={{ ['--card-color' as string]: watched.color }}>
-  <p>{watched.text.trim() || 'Pengakuanmu akan tampil seperti ini…'}</p>
-  <small>{watched.alias.trim() || 'Anonim'} · {watched.category}</small>
+  <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+    <InlineAvatar aria-hidden="true" style={{ width: 36, height: 36 }}>
+      <BoringAvatar size={36} name={watched.alias.trim() || 'Anonim'} variant="marble" colors={AVATAR_COLORS} />
+    </InlineAvatar>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <small>{watched.alias.trim() || 'Anonim'} · {watched.category}</small>
+      <p>{watched.text.trim() || 'Pengakuanmu akan tampil seperti ini…'}</p>
+    </div>
+  </div>
 </Preview>
 <form onSubmit={form.handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
   <Field>
@@ -847,7 +921,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
     <ErrorBox>{formError || form.formState.errors.text?.message}</ErrorBox>
   )}
   <PrimaryButton type="submit" isDisabled={board.submitting} style={{ width: '100%' }}>
-    <Send size={16} /> {board.submitting ? 'Memeriksa moderasi…' : 'Tempel ke Papan'}
+    {board.submitting ? <SpinIcon size={16} /> : <Send size={16} />} {board.submitting ? 'Memeriksa moderasi…' : 'Tempel ke Papan'}
   </PrimaryButton>
   <Note style={{ textAlign: 'center' }}>Moderasi AI server-side + filter lokal, batas {MAX_CONFESSION_LENGTH} karakter, jeda 30 detik. Yang meragukan masuk antrean. Draf tersimpan otomatis di perangkat ini.</Note>
   {watched.text.trim() && (
@@ -862,13 +936,13 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   )
 
   return (
-    <App>
-      <TopBar><Wrap>
+    <App data-unsaid-version="threads-fullbleed-2">
+      {view !== 'explore' && view !== 'detail' && <TopBar><Wrap>
         <MastRow>
           <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}><Brand><i>U</i>Unsaid</Brand></Link>
           <LinkButton href="/write"><PenLine size={16} /> Tulis</LinkButton>
         </MastRow>
-      </Wrap></TopBar>
+      </Wrap></TopBar>}
 
       <motion.div key={pathname} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}>
@@ -953,7 +1027,10 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             </FilterNote>
           )}
 
-          {board.visible.length === 0 ? (
+          {board.fetching && !board.loading && <FetchBar aria-hidden="true" />}
+          {board.loading && board.visible.length === 0 ? (
+            <FeedSkeleton label="Memuat papan pengakuan" />
+          ) : board.visible.length === 0 ? (
             <Empty>
               <EmptyIcon aria-hidden="true"><i><SearchX size={26} /></i></EmptyIcon>
               <strong>Belum ada kartu yang cocok</strong>
@@ -969,6 +1046,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               ))}
             </Masonry>
           )}
+          {board.fetchingMore && <FeedSkeleton label="Memuat pengakuan berikutnya" rows={2} />}
           <div ref={sentinelRef} aria-hidden="true" />
           <Footer>
             Jaga papan tetap aman: jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi orang lain.
@@ -990,8 +1068,8 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
       {view === 'rules' && <InfoPage kind="rules" />}
       {view === 'about' && <InfoPage kind="about" />}
       {view === 'explore' && (
-        <PageMain>
-          <PageTopBar>
+        <PageMain style={{ paddingBottom: 40 }}>
+          <PageTopBar style={{ marginBottom: 0 }}>
             <BackButton aria-label="Kembali ke papan" onPress={() => router.push('/')}><ArrowLeft size={19} /></BackButton>
             <div><h2>Jelajah</h2><p>Satu pengakuan sekali tampil</p></div>
           </PageTopBar>
@@ -1003,7 +1081,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
                   <div><CategoryPill category={explore.category} /></div>
                   <ExploreText>{explore.text}</ExploreText>
                   <ExploreFoot>
-                    <Avatar data-avatar aria-hidden="true"><i>{(explore.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
+                    <UserAvatar seed={`${explore.alias}-${explore.ownerId || explore.id}`} />
                     <span><strong>{explore.alias}</strong><br />
                       <small>{formatDistanceToNow(explore.at, { addSuffix: true, locale: localeId })}{explore.campus ? ` · ${explore.campus}` : ''}</small></span>
                   </ExploreFoot>
@@ -1026,8 +1104,8 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
         </PageMain>
       )}
       {view === 'detail' && (
-        <PageMain>
-          <PageTopBar>
+        <PageMain style={{ paddingBottom: 40 }}>
+          <PageTopBar style={{ marginBottom: 0 }}>
             <BackButton aria-label="Kembali" onPress={() => router.back()}><ArrowLeft size={19} /></BackButton>
             <div><h2>Pengakuan</h2><p>Detail dan komentar</p></div>
           </PageTopBar>
@@ -1093,6 +1171,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
 
       </motion.div>
 
+      {view !== 'explore' && view !== 'detail' && (
       <BottomNav aria-label="Navigasi utama"><div>
         <NavLink prefetch href="/" className={pathname === '/' ? 'active' : ''}><Home size={26} strokeWidth={1.8} /><span>Papan</span></NavLink>
         <NavLink prefetch href="/campuses" className={pathname.startsWith('/campuses') ? 'active' : ''}><GraduationCap size={26} strokeWidth={1.8} /><span>Kampus</span></NavLink>
@@ -1100,6 +1179,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
         <NavLink prefetch href="/me" className={pathname === '/me' ? 'active' : ''}><UserRound size={26} strokeWidth={1.8} /><span>Saya</span></NavLink>
         <NavLink prefetch href="/rules" className={pathname === '/rules' || pathname === '/about' ? 'active' : ''}><ScrollText size={26} strokeWidth={1.8} /><span>Aturan</span></NavLink>
       </div></BottomNav>
+      )}
 
       {/* Composer dialog dari papan; halaman penuh ada di /write */}
       <SheetOverlay isOpen={ui.composerOpen} onOpenChange={ui.setComposerOpen} isDismissable>
@@ -1193,10 +1273,14 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
   const [commentText, setCommentText] = useState('')
   const [commentAlias, setCommentAlias] = useLocalStorage('unsaid-alias', '')
   const [replyTo, setReplyTo] = useState<string | undefined>(undefined)
+  const [sending, setSending] = useState(false)
   const sendComment = () => {
-    if (commentText.trim().length >= 2 && onComment(item.id, commentAlias || '', commentText.trim(), replyTo)) {
+    if (sending || commentText.trim().length < 2) return
+    setSending(true)
+    if (onComment(item.id, commentAlias || '', commentText.trim(), replyTo)) {
       setCommentText(''); setReplyTo(undefined)
     }
+    setTimeout(() => setSending(false), 450)
   }
   const reduceMotion = useReducedMotion()
   const theme = CATEGORY_THEME[item.category]
@@ -1208,9 +1292,9 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
       whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : Math.min(index % 6, 5) * 0.045, ease: [0.22, 0.68, 0.26, 1] }}>
     <Card className={variant} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: theme.bg, ['--cat-ink' as string]: theme.ink, ['--cat-bar' as string]: theme.bar, ['--orb-x' as string]: `${72 + (seed % 24)}%`, ['--accent-w' as string]: `${18 + (seed % 46)}%` }}>
-      {variant === 'featured' && <FeaturedBadge><Flame size={12} /> Paling terasa</FeaturedBadge>}
+      {variant === 'featured' && !defaultOpen && <FeaturedBadge><Flame size={12} /> Paling terasa</FeaturedBadge>}
       <CardMeta>
-        <Avatar data-avatar aria-hidden="true"><i>{(item.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
+        <UserAvatar seed={`${item.alias}-${item.ownerId || item.id}`} />
         <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small></Who>
         <CategoryPill category={item.category} />
       </CardMeta>
@@ -1227,11 +1311,12 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
         </Row>
       )}
       <CardActions>
-        <ToggleButtonGroup aria-label="Reaksi" selectionMode="multiple" style={{ display: 'inline-flex', flexWrap: 'nowrap' }}
-          selectedKeys={reactedKeys}
+        <ToggleButtonGroup aria-label="Reaksi" selectionMode="single" style={{ display: 'inline-flex', flexWrap: 'nowrap' }}
+          selectedKeys={reactedKeys.slice(0, 1)}
           onSelectionChange={(keys) => {
+            // Satu user satu reaksi: pilih lain = ganti, pilih sama = batal.
             const next = [...keys] as ReactionKey[]
-            const changed = REACTIONS.map((r) => r.key).find((k) => next.includes(k) !== reactedKeys.includes(k))
+            const changed = next[0] || reactedKeys[0]
             if (changed) onReact(item.id, changed)
           }}>
           {REACTIONS.map(({ key, label, Icon }) => (
@@ -1260,10 +1345,13 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
           {item.comments.length === 0 && <Note>Belum ada komentar. Jadilah yang pertama menyemangati.</Note>}
           {item.comments.map((c) => (
             <CommentBox key={c.id} className={c.parentId ? 'reply' : ''}>
-              <strong>{c.alias}</strong>
-              <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}</span>
-              <p>{c.text}</p>
-              <QuietButton onPress={() => setReplyTo(c.id)}>Balas</QuietButton>
+              <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
+              <div>
+                <strong>{c.alias}</strong>
+                <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}</span>
+                <p>{c.text}</p>
+                <QuietButton onPress={() => setReplyTo(c.id)}>Balas</QuietButton>
+              </div>
             </CommentBox>
           ))}
           <Field>
@@ -1271,15 +1359,15 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
             <TextInput value={commentAlias || ''} maxLength={24} placeholder="Anonim"
               onChange={(e) => setCommentAlias(e.target.value)} />
           </Field>
-          <CommentForm>
+          <CommentForm className={defaultOpen ? 'detail' : ''}>
             <Field aria-label="Komentar">
               <TextInput value={commentText} maxLength={240}
                 onChange={(e) => setCommentText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') sendComment() }}
                 placeholder={replyTo ? 'Balas komentar…' : 'Komentar anonim…'} />
             </Field>
-            <PrimaryButton aria-label="Kirim komentar" onPress={sendComment} style={{ padding: '12px 16px' }}>
-              <Send size={16} />
+            <PrimaryButton aria-label="Kirim komentar" onPress={sendComment} isDisabled={sending} style={{ padding: '12px 16px' }}>
+              {sending ? <SpinIcon size={16} /> : <Send size={16} />}
             </PrimaryButton>
           </CommentForm>
         </Comments>
@@ -1348,12 +1436,12 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
         await fetch('/api/me/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId }) })
         showToast('Semua komentar ditandai dibaca.'); load()
       }}>Tandai {unread} komentar baru dibaca</GhostButton></Row>}
-      {loading ? <Note>Memuat pengakuanmu…</Note>
+      {loading ? <FeedSkeleton label="Memuat pengakuanmu" rows={3} />
         : mine.length === 0 ? <Empty><EmptyIcon aria-hidden="true"><i><PenLine size={24} /></i></EmptyIcon><strong>Belum ada pengakuanmu</strong><p>Tempel pengakuan pertamamu dari tombol tulis di bawah, lalu kelola semuanya dari halaman ini.</p></Empty>
         : mine.map((item) => (
           <Card key={item.id} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: CATEGORY_THEME[item.category].bg, ['--cat-ink' as string]: CATEGORY_THEME[item.category].ink, ['--cat-bar' as string]: CATEGORY_THEME[item.category].bar }}>
             <CardMeta>
-              <Avatar data-avatar aria-hidden="true"><i>{(item.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
+              <UserAvatar seed={`${item.alias}-${item.ownerId || item.id}`} />
               <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small></Who>
               <StatusBadge className={item.status}>{item.status === 'lolos' ? 'Tampil' : item.status === 'tahan' ? 'Antrean moderasi' : 'Ditolak'}</StatusBadge>
               <CategoryPill category={item.category} />
@@ -1416,6 +1504,8 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
               {item.comments.length === 0 && <Note>Belum ada komentar masuk.</Note>}
               {item.comments.map((c) => (
                 <CommentBox key={c.id} className={c.parentId ? 'reply' : ''}>
+                  <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
+                  <div>
                   <strong>{c.alias}</strong>
                   <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}{!c.readAt && c.ownerId !== deviceId ? ' · baru' : ''}</span>
                   <p>{c.text}</p>
@@ -1439,6 +1529,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
                       },
                     })}><Trash2 size={15} /></IconButton>}
                   </CommentForm>
+                  </div>
                 </CommentBox>
               ))}
             </Comments>
@@ -1451,7 +1542,8 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
 function CampusesPage({ items, onPick }: { items: Confession[]; onPick: (k: { id: string; name: string }) => void }) {
   const [list, setList] = useState<{ id: string; name: string; abbreviation: string; province: string; city: string; group: string }[]>([])
   const [q, setQ] = useState('')
-  useEffect(() => { import('../../data/campuses.json').then((m) => setList(m.default.campuses)) }, [])
+  const [loading, setLoading] = useState(true)
+  useEffect(() => { import('../../data/campuses.json').then((m) => setList(m.default.campuses)).finally(() => setLoading(false)) }, [])
   const counts = new Map<string, number>()
   items.forEach((i) => { if (i.campus) counts.set(i.campus, (counts.get(i.campus) || 0) + 1) })
   const shown = list.filter((k) => !q || `${k.name} ${k.abbreviation} ${k.city} ${k.province}`.toLowerCase().includes(q.toLowerCase()))
@@ -1465,12 +1557,13 @@ function CampusesPage({ items, onPick }: { items: Confession[]; onPick: (k: { id
         <TextInput placeholder="Cari kampus, kota, provinsi…" />
         {q && <IconButton aria-label="Hapus pencarian" onPress={() => setQ('')}><X size={15} /></IconButton>}
       </SearchBox>
+      {loading ? <FeedSkeleton label="Memuat daftar kampus" rows={5} /> : (
       <CampusGrid>
         {shown.map((k, i) => {          return (
           <CampusCard key={k.id} onPress={() => onPick(k)}>
             <CampusTop>
               <Monogram aria-hidden="true">
-                {(k.abbreviation || k.name).trim().charAt(0).toUpperCase()}
+                <BoringAvatar size={44} name={k.name} variant="bauhaus" colors={AVATAR_COLORS} square />
               </Monogram>
               <ArrowUpRight size={18} aria-hidden="true" />
             </CampusTop>
@@ -1481,6 +1574,7 @@ function CampusesPage({ items, onPick }: { items: Confession[]; onPick: (k: { id
           )
         })}
       </CampusGrid>
+      )}
     </PageMain>
   )
 }

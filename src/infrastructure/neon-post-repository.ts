@@ -96,6 +96,11 @@ export function ensureSchema(): Promise<void> {
       await q`alter table unsaid_posts add column if not exists ig_media_id text`
       await q`alter table unsaid_posts add column if not exists ig_posted_at timestamptz`
       await q`create table if not exists unsaid_instagram_mentions (post_id uuid not null references unsaid_posts(id) on delete cascade, username text not null, primary key (post_id, username))`
+      // Satu voter hanya satu reaksi per pengakuan: bersihkan duplikat lama
+      // (sisakan satu), lalu kunci dengan unique index.
+      await q`delete from unsaid_reactions r using unsaid_reactions r2
+        where r.post_id = r2.post_id and r.voter = r2.voter and r.reaction > r2.reaction`
+      await q`create unique index if not exists unsaid_reactions_one_per_voter_idx on unsaid_reactions (post_id, voter)`
     })()
   }
   return schemaReady
@@ -169,12 +174,32 @@ export class NeonBoardRepository extends NeonPostRepository {
     const rows = (await sql()`delete from unsaid_posts where id = ${id} and owner_id = ${ownerId} returning id`) as any[]
     return rows.length > 0
   }
+  /** Satu voter satu reaksi: sama = batal, beda = ganti, belum ada = tambah. */
   async toggleReaction(postId: string, reaction: string, voter: string) {
     await ensureSchema()
-    const existing = (await sql()`select 1 from unsaid_reactions where post_id = ${postId} and reaction = ${reaction} and voter = ${voter}`) as any[]
-    if (existing.length) await sql()`delete from unsaid_reactions where post_id = ${postId} and reaction = ${reaction} and voter = ${voter}`
-    else await sql()`insert into unsaid_reactions (post_id, reaction, voter) values (${postId}, ${reaction}, ${voter}) on conflict do nothing`
-    return existing.length === 0
+    const existing = (await sql()`select reaction from unsaid_reactions where post_id = ${postId} and voter = ${voter}`) as any[]
+    const previous = existing[0]?.reaction as string | undefined
+    let current: string | null = null
+    if (previous === reaction) {
+      await sql()`delete from unsaid_reactions where post_id = ${postId} and voter = ${voter}`
+    } else if (previous) {
+      await sql()`update unsaid_reactions set reaction = ${reaction} where post_id = ${postId} and voter = ${voter}`
+      current = reaction
+    } else {
+      await sql()`insert into unsaid_reactions (post_id, reaction, voter) values (${postId}, ${reaction}, ${voter})`
+      current = reaction
+    }
+    const counts = (await sql()`
+      select count(*) filter (where reaction = 'hati')::int as hati,
+             count(*) filter (where reaction = 'peluk')::int as peluk,
+             count(*) filter (where reaction = 'tertawa')::int as tertawa
+      from unsaid_reactions where post_id = ${postId}`) as any[]
+    return {
+      active: current !== null,
+      reaction: current,
+      previous: previous || null,
+      reactions: { hati: counts[0].hati, peluk: counts[0].peluk, tertawa: counts[0].tertawa },
+    }
   }
   async addComment(postId: string, ownerId: string, alias: string, text: string, parentId?: string) {
     await ensureSchema()
