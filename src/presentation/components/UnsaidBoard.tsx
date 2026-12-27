@@ -102,6 +102,7 @@ const Lead = styled.p`margin: 0 0 18px; font-size: 14.5px; line-height: 1.65; co
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
 const HeroActions = styled.div`display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%;
   > button { width: 100%; min-width: 0; min-height: 48px; height: 48px; padding: 0 8px; justify-content: center; white-space: nowrap; font-size: 14px; }
+  > button svg { flex: none; width: 17px; height: 17px; }
   @media (max-width: 359px) { grid-template-columns: 1fr; }`
 const Stats = styled.div`margin: 20px -16px 0; display: flex; gap: 0;
   border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; overflow: hidden;
