@@ -1,0 +1,4 @@
+:HL["/unsaid/_next/static/chunks/03hzcxgm_6xe5.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap","style"]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"xOAo9tEetWEe5YWchmCkm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
