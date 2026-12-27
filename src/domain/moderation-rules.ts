@@ -155,3 +155,81 @@ export function moderateByLocalRules(text: string): ModerationResult {
   return { decision: 'lolos', reason: 'Lolos filter lokal.', source: 'lokal' }
 }
 
+
+/** Semua field yang tampil publik diperiksa bersama, bukan teks saja:
+ * nama samaran/username bisa jadi nama orang yang dituju, mention IG dan
+ * hashtag bisa membawa target/promosi, kampus+kategori memberi konteks. */
+export interface ModerationFields {
+  text: string
+  category: string
+  alias?: string
+  campus?: string
+  instagramMentions?: string[]
+  hashtags?: string[]
+  mentions?: string[]
+}
+
+export function buildModerationPayload(fields: ModerationFields): string {
+  const lines = [
+    `Kategori: ${fields.category}`,
+    `Nama samaran penulis: ${fields.alias?.trim() || 'Anonim'}`,
+  ]
+  if (fields.campus) lines.push(`Kampus: ${fields.campus}`)
+  if (fields.instagramMentions?.length) {
+    lines.push(`Mention Instagram: ${fields.instagramMentions.map((u) => '@' + u).join(' ')}`)
+  }
+  if (fields.mentions?.length) lines.push(`Mention nama: ${fields.mentions.map((u) => '@' + u).join(' ')}`)
+  if (fields.hashtags?.length) lines.push(`Hashtag: ${fields.hashtags.map((t) => '#' + t).join(' ')}`)
+  lines.push(`Teks: ${fields.text}`)
+  return lines.join('\n')
+}
+
+const GENDER_GENERALIZATION = [
+  /\b(semua|para|kebanyakan|rata-rata|emang|memang|dasar)\s+(cewek|cowok|perempuan|laki-laki|wanita|pria|betina|jantan)\b[^.]{0,60}\b(sama aja|gitu|begitu|jahat|bodoh|matre|murahan|gampangan|tidak bisa dipercaya|nggak bisa dipercaya|selalu|pasti|hanya|maunya|bisanya)\b/i,
+  /\b(cewek|cowok|perempuan|laki-laki|wanita|pria)\s+(itu|semuanya|emang|memang)\b[^.]{0,60}\b(jahat|bodoh|matre|murahan|gampangan|tidak bisa dipercaya|nggak bisa dipercaya|selalu|pasti|sama aja)\b/i,
+]
+const ACCUSATION_WORDS = /\b(penipu|maling|pencuri|selingkuh|koruptor|korupsi|pemerkosa|peleceh|brengsek|bangsat|anjing|jablay|pelakor|pebinor|hamil di luar nikah|narkoba|sabu|judi|utang|ngutang|kabur bawa uang)\b/i
+
+export function moderateFieldsLocally(fields: ModerationFields): ModerationResult {
+  const combined = [
+    fields.alias || '', fields.campus || '', fields.category,
+    ...(fields.instagramMentions || []).map((u) => '@' + u),
+    ...(fields.mentions || []).map((u) => '@' + u),
+    ...(fields.hashtags || []).map((t) => '#' + t),
+    fields.text,
+  ].join(' ')
+  const combinedVerdict = moderateByLocalRules(combined)
+  if (combinedVerdict.decision === 'tolak') return combinedVerdict
+
+  // Alias/username yang berisi kontak/tautan = doxing/spam, tolak.
+  const alias = (fields.alias || '').trim()
+  if (alias && (/[\w.+-]+@[\w-]+\.[\w.]+/.test(alias) || /(\+?62|0)8\d{8,12}/.test(alias.replace(/[\s-]/g, '')) || /(https?:\/\/|www\.|\.com)/i.test(alias))) {
+    return { decision: 'tolak', reason: 'Nama samaran mengandung kontak/tautan. Dilarang demi keamanan.', source: 'lokal' }
+  }
+  // Generalisasi gender: ditahan dengan alasan, tidak langsung tampil.
+  if (GENDER_GENERALIZATION.some((re) => re.test(fields.text))) {
+    return {
+      decision: 'tahan',
+      reason: 'Mengandung generalisasi terhadap gender. Ditahan untuk ditinjau: ceritakan pengalamanmu tanpa menyamaratakan semua orang.',
+      source: 'lokal',
+    }
+  }
+  // Nama samaran/mention bisa jadi nama tujuan: teks menuduh/menghina +
+  // ada nama yang bisa diidentifikasi -> tahan, AI menilai gabungannya.
+  // Jangan terlalu kaku: alias samaran biasa (Mahasiswa Lelah, Anak Rantau)
+  // bukan nama tujuan. Yang dicurigai hanya alias berbentuk nama orang
+  // (1-3 kata berhuruf kapital tanpa kata generik) atau mention IG/nama.
+  const GENERIC_ALIAS = /\b(mahasiswa|siswa|anak|teman|si|pelan|lelah|rantau|juang|seperjuangan|sibuk|pasti|anonim|kak|bang|mbak|mas|dek|orang|manusia|hamba|penulis|pembaca)\b/i
+  const aliasLooksLikeName = !!alias && alias.toLowerCase() !== 'anonim' && !GENERIC_ALIAS.test(alias) &&
+    /^[A-Z][a-z]+( [A-Z][a-z]+){0,2}$/.test(alias)
+  const hasTargetName = aliasLooksLikeName ||
+    (fields.instagramMentions?.length || 0) > 0 || (fields.mentions?.length || 0) > 0
+  if (hasTargetName && ACCUSATION_WORDS.test(fields.text)) {
+    return {
+      decision: 'tahan',
+      reason: 'Nama samaran/mention bisa jadi nama orang yang dituju dan teks mengandung tuduhan. Ditahan untuk ditinjau gabungan semua field.',
+      source: 'lokal',
+    }
+  }
+  return combinedVerdict
+}
