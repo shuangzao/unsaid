@@ -823,10 +823,24 @@ const RelatedCard = styled(Link)`display: block; text-decoration: none; color: i
   p { margin: 10px 0 8px; font-size: 15px; font-weight: 600; line-height: 1.55;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   small { color: ${token.inkFaint}; font-weight: 600; }`
-const DetailMeta = styled.div`display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 14px 0 6px;
-  > span { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 550;
-    color: ${token.inkFaint}; white-space: nowrap; }
-  > span:first-child { flex-basis: 100%; }`
+/* Meta detail satu ritme Threads: baris tanggal rata kiri, lalu satu baris
+   chip (kategori/kampus) + tag biru sejajar tinggi sama, rata kiri semua.
+   Pill kategori di sini tidak boleh mewarisi margin-left:auto dari header
+   kartu — itu yang membuatnya melayang acak di tengah. */
+const DetailMeta = styled.div`display: grid; gap: 8px; margin: 14px 0 4px;
+  .meta-date { display: inline-flex; align-items: center; gap: 6px; min-height: 20px;
+    font-size: 13px; line-height: 1.35; font-weight: 500; color: ${token.inkFaint};
+    font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+    svg { flex: none; } }
+  .meta-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .meta-chips .cat-label { margin-left: 0; height: 24px; box-sizing: border-box; padding: 0 9px; font-size: 12px; }
+  .meta-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; box-sizing: border-box;
+    padding: 0 9px; border: 1px solid ${token.line}; border-radius: 999px;
+    font-size: 12px; font-weight: 600; line-height: 1; color: ${token.inkSoft};
+    white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    svg { flex: none; color: ${token.inkFaint}; } }
+  .meta-tag { display: inline-flex; align-items: center; height: 24px;
+    font-size: 13px; font-weight: 600; line-height: 1; color: #0095F6; white-space: nowrap; }`
 const SkeletonCard = styled.div`background: transparent; border-bottom: 1px solid ${token.line};
   padding: 24px 16px; margin: 0 -16px;
   .line { border-radius: 8px; margin-bottom: 12px;
@@ -1371,15 +1385,17 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment} onLikeComment={board.likeComment} deviceId={board.myDeviceId} showToast={ui.showToast}
               onDetail={() => {}} onCampus={(name) => { ui.setCampusFilter(name); router.push('/') }} />
             <DetailMeta>
-              <span><Clock3 size={14} /> {new Date(detail.at).toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB</span>
-              <CategoryPill category={detail.category} />
-              {detail.campus && <span><GraduationCap size={14} /> {detail.campus}</span>}
-              {(detail.instagramMentions || []).map((username) => (
-                <span key={username}>IG @{username}</span>
-              ))}
-              {[...detail.text.matchAll(/#([A-Za-z0-9_]{2,30})/g)].map((m) => (
-                <span key={m[1]}>#{m[1]}</span>
-              ))}
+              <span className="meta-date"><Clock3 size={14} aria-hidden="true" /> {fullTime(detail.at)}</span>
+              <div className="meta-chips">
+                <CategoryPill category={detail.category} />
+                {detail.campus && <span className="meta-chip" title={detail.campus}><GraduationCap size={12} aria-hidden="true" /> {detail.campus}</span>}
+                {[...new Set((detail.instagramMentions || []).map((u) => u.toLowerCase()))].map((username) => (
+                  <span className="meta-tag" key={username}>@{username}</span>
+                ))}
+                {[...new Map([...detail.text.matchAll(/#([A-Za-z0-9_]{2,30})/g)].map((m) => [m[1].toLowerCase(), m[1]])).values()].map((tag) => (
+                  <span className="meta-tag" key={tag}>#{tag}</span>
+                ))}
+              </div>
             </DetailMeta>
             <DetailActions>
               <DetailActionButton aria-label="Bagikan" onPress={() => setShareItem(detail)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></DetailActionButton>
