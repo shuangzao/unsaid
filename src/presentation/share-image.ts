@@ -1,4 +1,4 @@
-import type { Confession } from '../domain/confession'
+import type { Confession } from '@/src/domain/confession'
 
 export type ShareFormat = 'story' | 'square'
 

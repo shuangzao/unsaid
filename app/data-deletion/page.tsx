@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import LegalPage from '../../src/presentation/components/LegalPage'
+import LegalPage from '@/src/presentation/components/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Penghapusan Data — Unsaid',

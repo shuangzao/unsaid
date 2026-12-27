@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { NeonBoardRepository, neonConfigured } from '../../../../../src/infrastructure/neon-post-repository'
+import { NeonBoardRepository, neonConfigured } from '@/src/infrastructure/neon-post-repository'
 const schema = z.object({ deviceId: z.string().min(8).max(80), reaction: z.enum(['hati', 'api', 'tertawa']) })
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params

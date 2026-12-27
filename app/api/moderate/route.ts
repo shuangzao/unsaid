@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { BynaraModerationClient } from '../../../src/infrastructure/bynara-moderation-client'
+import { BynaraModerationClient } from '@/src/infrastructure/bynara-moderation-client'
 
 export async function POST(req: Request) {
   let fields: {

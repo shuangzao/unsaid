@@ -25,11 +25,11 @@ import { useCopyToClipboard, useIntersection, useLocalStorage } from 'react-use'
 import {
   CATEGORIES, CARD_COLORS, MAX_CONFESSION_LENGTH,
   type Category, type Confession, type ReactionKey,
-} from '../../domain/confession'
+} from '@/src/domain/confession'
 import { motion, useReducedMotion } from 'motion/react'
-import { claimWithCode } from '../../infrastructure/device-identity'
-import { useBoard } from '../hooks/use-board'
-import type { ShareFormat } from '../share-image'
+import { claimWithCode } from '@/src/infrastructure/device-identity'
+import { useBoard } from '@/src/presentation/hooks/use-board'
+import type { ShareFormat } from '@/src/presentation/share-image'
 const loadShareImage = () => import('../share-image').then((m) => m.renderShareImage)
 const ConfessionEditor = dynamic(() => import('./ConfessionEditor'), {
   ssr: false,
@@ -44,7 +44,7 @@ const ConfessionEditor = dynamic(() => import('./ConfessionEditor'), {
 import {
   token, shadowCard, shadowPop, instagramGradient, PrimaryButton, GhostButton, QuietButton, IconButton, Chip,
   Field, FieldLabel, TextInput, TextAreaInput, SearchBox, FilterSheetPill, FilterPill,
-} from '../ui'
+} from '@/src/presentation/ui'
 
 const REACTIONS: { key: ReactionKey; label: string; Icon: typeof Heart }[] = [
   { key: 'hati', label: 'Hati', Icon: Heart },

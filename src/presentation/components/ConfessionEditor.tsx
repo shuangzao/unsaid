@@ -16,7 +16,7 @@ import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Mention from '@tiptap/extension-mention'
 import Placeholder from '@tiptap/extension-placeholder'
-import { isValidInstagramUsername } from '../../domain/confession'
+import { isValidInstagramUsername } from '@/src/domain/confession'
 
 type SuggestionItem = { id: string; label: string; detail: string; kind: 'instagram' | 'alias' | 'hashtag' }
 

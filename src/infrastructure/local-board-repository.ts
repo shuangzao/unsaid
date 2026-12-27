@@ -1,6 +1,6 @@
 // Infrastructure (browser): penyimpanan papan di localStorage perangkat.
 // Dipakai selama Supabase belum terhubung; seed berlabel Contoh dari domain.
-import { SEED_CONFESSIONS, type Confession } from '../domain/confession'
+import { SEED_CONFESSIONS, type Confession } from '@/src/domain/confession'
 
 const KEYS = {
   items: 'unsaid-v1',

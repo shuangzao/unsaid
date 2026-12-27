@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { NeonBoardRepository, neonConfigured } from '../../../../../src/infrastructure/neon-post-repository'
-import { BynaraModerationClient } from '../../../../../src/infrastructure/bynara-moderation-client'
+import { NeonBoardRepository, neonConfigured } from '@/src/infrastructure/neon-post-repository'
+import { BynaraModerationClient } from '@/src/infrastructure/bynara-moderation-client'
 const schema = z.object({
   deviceId: z.string().min(8).max(80), alias: z.string().max(24).default(''),
   text: z.string().trim().min(2).max(240), parentId: z.string().uuid().optional(),

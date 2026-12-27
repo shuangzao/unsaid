@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import UnsaidBoard from '../../../src/presentation/components/UnsaidBoard'
-import { NeonBoardRepository, neonConfigured } from '../../../src/infrastructure/neon-post-repository'
+import UnsaidBoard from '@/src/presentation/components/UnsaidBoard'
+import { NeonBoardRepository, neonConfigured } from '@/src/infrastructure/neon-post-repository'
 
 const SITE = 'https://unsaid.invitnesia.com'
 

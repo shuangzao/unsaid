@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { NeonPostRepository, neonConfigured } from '../../../../src/infrastructure/neon-post-repository'
+import { NeonPostRepository, neonConfigured } from '@/src/infrastructure/neon-post-repository'
 
 const schema = z.object({ token: z.string().min(20).max(4096), deviceId: z.string().min(4).max(128) })
 

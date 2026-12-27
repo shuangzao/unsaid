@@ -1,8 +1,8 @@
 // Infrastructure (server-only): repository Neon Postgres.
 // Connection string hanya dari env DATABASE_URL, publik tidak pegang kredensial.
 import { neon } from '@neondatabase/serverless'
-import { extractHashtags, extractMentions, type Confession, type NewConfessionInput } from '../domain/confession'
-import type { ConfessionRepository } from '../application/ports'
+import { extractHashtags, extractMentions, type Confession, type NewConfessionInput } from '@/src/domain/confession'
+import type { ConfessionRepository } from '@/src/application/ports'
 
 export function neonConfigured(): boolean {
   return !!process.env.DATABASE_URL

@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { submitConfession } from '../../../src/application/submit-confession'
-import { BynaraModerationClient } from '../../../src/infrastructure/bynara-moderation-client'
-import { NeonPostRepository, NeonSearchRepository, neonConfigured } from '../../../src/infrastructure/neon-post-repository'
-import { CATEGORIES, isValidInstagramUsername } from '../../../src/domain/confession'
+import { submitConfession } from '@/src/application/submit-confession'
+import { BynaraModerationClient } from '@/src/infrastructure/bynara-moderation-client'
+import { NeonPostRepository, NeonSearchRepository, neonConfigured } from '@/src/infrastructure/neon-post-repository'
+import { CATEGORIES, isValidInstagramUsername } from '@/src/domain/confession'
 
 export async function GET(req: Request) {
   if (!neonConfigured()) return NextResponse.json({ configured: false, posts: [], nextCursor: null })

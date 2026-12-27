@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { NeonBoardRepository, neonConfigured } from '../../../../../src/infrastructure/neon-post-repository'
-import { extractHashtags, extractMentions, isValidInstagramUsername } from '../../../../../src/domain/confession'
+import { NeonBoardRepository, neonConfigured } from '@/src/infrastructure/neon-post-repository'
+import { extractHashtags, extractMentions, isValidInstagramUsername } from '@/src/domain/confession'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60

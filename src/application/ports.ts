@@ -1,5 +1,5 @@
-import type { Confession, NewConfessionInput } from '../domain/confession'
-import type { ModerationFields, ModerationResult } from '../domain/moderation-rules'
+import type { Confession, NewConfessionInput } from '@/src/domain/confession'
+import type { ModerationFields, ModerationResult } from '@/src/domain/moderation-rules'
 
 /** Port moderasi: diimplementasikan Bynara (server) atau HTTP client (browser). */
 export interface ModerationPort {

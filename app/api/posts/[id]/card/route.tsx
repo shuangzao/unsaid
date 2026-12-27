@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { ImageResponse } from 'next/og'
 import { PNG } from 'pngjs'
 import { encode as encodeJpeg } from 'jpeg-js'
-import { NeonBoardRepository, neonConfigured } from '../../../../../src/infrastructure/neon-post-repository'
+import { NeonBoardRepository, neonConfigured } from '@/src/infrastructure/neon-post-repository'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60

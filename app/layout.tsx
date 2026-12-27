@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import Providers from '../src/presentation/providers'
+import Providers from '@/src/presentation/providers'
 
 // Zoom dikunci seperti aplikasi native Threads/Instagram.
 export const viewport: Viewport = {

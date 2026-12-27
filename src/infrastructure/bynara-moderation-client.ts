@@ -1,8 +1,8 @@
 // Infrastructure (server-only): client moderasi AI NaraRouter/bynara.
 // Token lama Dadan HANYA dari env server Vercel NARAROUTER_API_KEY.
 // Jangan import file ini dari komponen client.
-import { buildModerationPayload, moderateFieldsLocally, type ModerationFields, type ModerationResult } from '../domain/moderation-rules'
-import type { ModerationPort } from '../application/ports'
+import { buildModerationPayload, moderateFieldsLocally, type ModerationFields, type ModerationResult } from '@/src/domain/moderation-rules'
+import type { ModerationPort } from '@/src/application/ports'
 
 const SYSTEM_PROMPT = `Kamu moderator papan pengakuan anonim berbahasa Indonesia yang taat hukum
 Indonesia. Nilai KONTEKS GABUNGAN semua field, bukan kata kunci kaku: siapa targetnya (ada orang/

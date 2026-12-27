@@ -6,13 +6,13 @@ import { useDebounce } from 'react-use'
 import {
   isVisibleOnBoard, totalReactions, POST_COOLDOWN_MS,
   type Confession, type NewConfessionInput, type ReactionKey,
-} from '../../domain/confession'
-import { addComment, reportConfession, toggleReaction } from '../../application/board-actions'
-import { submitConfession } from '../../application/submit-confession'
-import { HttpModerationClient } from '../../infrastructure/http-moderation-client'
-import { localBoardRepository } from '../../infrastructure/local-board-repository'
-import { useUiStore } from '../store'
-import { deviceId } from '../../infrastructure/device-identity'
+} from '@/src/domain/confession'
+import { addComment, reportConfession, toggleReaction } from '@/src/application/board-actions'
+import { submitConfession } from '@/src/application/submit-confession'
+import { HttpModerationClient } from '@/src/infrastructure/http-moderation-client'
+import { localBoardRepository } from '@/src/infrastructure/local-board-repository'
+import { useUiStore } from '@/src/presentation/store'
+import { deviceId } from '@/src/infrastructure/device-identity'
 
 const moderation = new HttpModerationClient()
 

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { neon } from '@neondatabase/serverless'
-import { neonConfigured, ensureSchema } from '../../../src/infrastructure/neon-post-repository'
-import { lookupInstagramHashtag, lookupInstagramBusiness } from '../../../src/infrastructure/instagram-discovery'
-import { curatedHashtagSuggestions, datamuseHashtagSuggestions, ritekitHashtagSuggestions } from '../../../src/infrastructure/hashtag-suggestions'
+import { neonConfigured, ensureSchema } from '@/src/infrastructure/neon-post-repository'
+import { lookupInstagramHashtag, lookupInstagramBusiness } from '@/src/infrastructure/instagram-discovery'
+import { curatedHashtagSuggestions, datamuseHashtagSuggestions, ritekitHashtagSuggestions } from '@/src/infrastructure/hashtag-suggestions'
 export async function GET(req: Request) {
   const u = new URL(req.url).searchParams
   const q = (u.get('q') || '').slice(0, 40)

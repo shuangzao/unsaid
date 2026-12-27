@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { NeonBoardRepository, NeonSearchRepository, neonConfigured } from '../../../../src/infrastructure/neon-post-repository'
-import { BynaraModerationClient } from '../../../../src/infrastructure/bynara-moderation-client'
+import { NeonBoardRepository, NeonSearchRepository, neonConfigured } from '@/src/infrastructure/neon-post-repository'
+import { BynaraModerationClient } from '@/src/infrastructure/bynara-moderation-client'
 const patchSchema = z.object({ deviceId: z.string().min(8).max(80), text: z.string().trim().min(10).max(500) })
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params

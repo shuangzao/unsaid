@@ -1,8 +1,8 @@
 import {
   MAX_CONFESSION_LENGTH, MIN_CONFESSION_LENGTH, extractHashtags, extractMentions,
   type Confession, type NewConfessionInput,
-} from '../domain/confession'
-import { moderateFieldsLocally } from '../domain/moderation-rules'
+} from '@/src/domain/confession'
+import { moderateFieldsLocally } from '@/src/domain/moderation-rules'
 import type { ConfessionRepository, ModerationPort } from './ports'
 
 export type SubmitOutcome =

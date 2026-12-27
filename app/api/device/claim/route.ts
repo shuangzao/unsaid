@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { claimDevice } from '../../../../src/infrastructure/device-account-server'
-import { neonConfigured } from '../../../../src/infrastructure/neon-post-repository'
+import { claimDevice } from '@/src/infrastructure/device-account-server'
+import { neonConfigured } from '@/src/infrastructure/neon-post-repository'
 const schema = z.object({
   code: z.string().min(8).max(40), fingerprint: z.string().min(8).max(80),
   signals: z.object({

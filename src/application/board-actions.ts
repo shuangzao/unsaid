@@ -1,5 +1,5 @@
-import { REPORT_HIDE_THRESHOLD, type Confession, type ReactionKey } from '../domain/confession'
-import { moderateByLocalRules } from '../domain/moderation-rules'
+import { REPORT_HIDE_THRESHOLD, type Confession, type ReactionKey } from '@/src/domain/confession'
+import { moderateByLocalRules } from '@/src/domain/moderation-rules'
 
 /** Use case reaksi: satu pengunjung hanya satu reaksi per pengakuan.
  * Memilih reaksi lain mengganti yang lama; memilih yang sama membatalkan. */

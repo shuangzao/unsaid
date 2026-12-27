@@ -1,7 +1,7 @@
 // Infrastructure (browser): moderasi lewat Route Handler server /api/moderate.
 // Browser tidak pernah memegang token Bynara.
-import { moderateFieldsLocally, type ModerationFields, type ModerationResult } from '../domain/moderation-rules'
-import type { ModerationPort } from '../application/ports'
+import { moderateFieldsLocally, type ModerationFields, type ModerationResult } from '@/src/domain/moderation-rules'
+import type { ModerationPort } from '@/src/application/ports'
 
 export class HttpModerationClient implements ModerationPort {
   async moderate(fields: ModerationFields): Promise<ModerationResult> {

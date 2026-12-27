@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import data from '../src/data/campuses.json'
+import data from '@/src/data/campuses.json'
 
 const SITE = 'https://unsaid.invitnesia.com'
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import UnsaidBoard from '../../../src/presentation/components/UnsaidBoard'
-import data from '../../../src/data/campuses.json'
+import UnsaidBoard from '@/src/presentation/components/UnsaidBoard'
+import data from '@/src/data/campuses.json'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params

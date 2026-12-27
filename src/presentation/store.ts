@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { Category } from '../domain/confession'
+import type { Category } from '@/src/domain/confession'
 
 export type BoardFilter = 'Semua' | Category
 export type BoardSort = 'terbaru' | 'reaksi' | 'terpanas'
