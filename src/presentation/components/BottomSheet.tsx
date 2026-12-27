@@ -3,7 +3,12 @@
 /**
  * Bottom sheet interaktif setara @gorhom/bottom-sheet untuk web.
  * Gorhom khusus React Native; padanan web-nya Vaul: seret untuk tutup,
- * snap points, latar redup mengikuti seretan, animasi pegas, handle.
+ * latar redup mengikuti seretan, animasi pegas, handle.
+ *
+ * Tinggi sheet MENGIKUTI KONTEN (fit-content): snap point diukur dari
+ * tinggi asli konten, bukan fraksi layar tetap, jadi sheet pendek tidak
+ * menyisakan ruang kosong besar di bawah. Konten yang lebih tinggi dari
+ * batas maksimum berhenti di batas itu dan bergulir di dalam.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import styled from '@emotion/styled'
@@ -27,7 +32,7 @@ const Content = styled(Drawer.Content)`
 `
 const HandleWrap = styled.div`
   flex: none; display: flex; justify-content: center;
-  padding: 10px 0 6px; cursor: grab; touch-action: none;
+  padding: 10px 0 4px; cursor: grab; touch-action: none;
   &:active { cursor: grabbing; }
 `
 const Handle = styled(Drawer.Handle)`
@@ -36,7 +41,8 @@ const Handle = styled(Drawer.Handle)`
 `
 const Scroll = styled.div`
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  /* Padding bawah ringkas + safe-area, tidak menambah ruang kosong. */
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
 `
 const SrTitle = styled(Drawer.Title)`
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -48,32 +54,76 @@ export function BottomSheet({ open, onOpenChange, dismissible = true, label, sna
   onOpenChange: (open: boolean) => void
   dismissible?: boolean
   label: string
-  /** Fraksi tinggi layar, dari terkecil. Seret naik/turun berpindah snap, seret melewati snap terkecil menutup. */
+  /** Nilai terakhir = batas tinggi maksimum (fraksi layar). Tinggi tampil mengikuti konten. */
   snapPoints?: number[]
   children: ReactNode
 }) {
-  const [snap, setSnap] = useState<number | string | null>(snapPoints[0])
+  const maxFraction = snapPoints[snapPoints.length - 1] ?? 0.92
+  const innerRef = useRef<HTMLDivElement | null>(null)
+  const observerRef = useRef<ResizeObserver | null>(null)
+  const handleRef = useRef<HTMLDivElement | null>(null)
+  const dragging = useRef(false)
   const dragY = useRef<{ start: number; last: number } | null>(null)
-  useEffect(() => { if (open) setSnap(snapPoints[0]) }, [open, snapPoints])
+  // Tinggi pas konten dalam px; null sebelum terukur (pakai batas maksimum sesaat).
+  const [fitPx, setFitPx] = useState<number | null>(null)
+  const [snap, setSnap] = useState<number | string | null>(null)
+
+  const measure = () => {
+    const inner = innerRef.current
+    if (!inner || typeof window === 'undefined') return
+    const handleH = handleRef.current?.offsetHeight ?? 18
+    const bottomPad = 8 // sama dengan padding-bottom Scroll (di luar safe-area)
+    const natural = handleH + inner.offsetHeight + bottomPad
+    const maxPx = Math.round(window.innerHeight * maxFraction)
+    setFitPx(Math.max(120, Math.min(natural, maxPx)))
+  }
+
+  // Callback ref: portal Vaul mount belakangan, jadi ukur + amati tepat saat
+  // node konten benar-benar terpasang. Konten berubah ukuran (gambar termuat,
+  // teks bertambah) -> snap mengikuti.
+  const setInner = (node: HTMLDivElement | null) => {
+    innerRef.current = node
+    observerRef.current?.disconnect()
+    observerRef.current = null
+    if (node && typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => { if (!dragging.current) measure() })
+      ro.observe(node)
+      observerRef.current = ro
+      requestAnimationFrame(measure)
+    }
+  }
+  useEffect(() => {
+    if (!open) return
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [open, maxFraction]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fitSnap = fitPx !== null ? `${fitPx}px` : maxFraction
+  useEffect(() => { if (open && !dragging.current) setSnap(fitSnap) }, [open, fitSnap])
+
   return (
     <Drawer.Root
       open={open}
       onOpenChange={onOpenChange}
       dismissible={dismissible}
-      snapPoints={snapPoints}
+      snapPoints={[fitSnap]}
       fadeFromIndex={0}
       activeSnapPoint={snap}
       setActiveSnapPoint={setSnap}
       closeThreshold={0.25}
       onDrag={(event) => {
+        dragging.current = true
         if (!dragY.current) dragY.current = { start: event.clientY, last: event.clientY }
         else dragY.current.last = event.clientY
       }}
       onRelease={() => {
-        // Seret turun melewati jarak tutup dari snap terkecil = tutup, seperti gorhom.
+        // Seret turun melewati jarak tutup dari tinggi konten = tutup, seperti gorhom.
         const draggedDown = dragY.current ? dragY.current.last - dragY.current.start : 0
         dragY.current = null
-        if (dismissible && snap === snapPoints[0] && draggedDown > 110) onOpenChange(false)
+        dragging.current = false
+        if (dismissible && draggedDown > 110) onOpenChange(false)
+        else setSnap(fitSnap)
       }}
     >
       <Drawer.Portal>
@@ -81,8 +131,8 @@ export function BottomSheet({ open, onOpenChange, dismissible = true, label, sna
         <Content aria-label={label} style={{ height: '100dvh' }}>
           <SrTitle>{label}</SrTitle>
           <Drawer.Description style={{ display: 'none' }}>{label}</Drawer.Description>
-          <HandleWrap aria-hidden="true"><Handle /></HandleWrap>
-          <Scroll>{children}</Scroll>
+          <HandleWrap ref={handleRef} aria-hidden="true"><Handle /></HandleWrap>
+          <Scroll><div ref={setInner}>{children}</div></Scroll>
         </Content>
       </Drawer.Portal>
     </Drawer.Root>
