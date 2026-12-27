@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useDebounce } from 'react-use'
 import {
   isVisibleOnBoard, totalReactions, POST_COOLDOWN_MS,
@@ -62,6 +62,7 @@ export function useBoard() {
     getNextPageParam: (last) => last.nextCursor || undefined,
     staleTime: 30_000,
     retry: 1,
+    placeholderData: keepPreviousData,
   })
 
   useEffect(() => {
