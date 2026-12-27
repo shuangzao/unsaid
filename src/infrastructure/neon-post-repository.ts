@@ -15,16 +15,17 @@ function sql() {
 interface PostRow {
   id: string; text: string; category: Confession['category']; color: string
   alias: string; kampus_nama: string | null; reports: number; created_at: string
-  hati: number; peluk: number; tertawa: number
+  hati: number; api: number; tertawa: number
+  ai_score?: number | null; ai_label?: string | null
 }
 
 export class NeonPostRepository implements ConfessionRepository {
   async listApproved(): Promise<Confession[]> {
     await ensureSchema()
     const rows = (await sql()`
-      select p.id, p.text, p.category, p.color, p.alias, p.kampus_nama, p.reports, p.created_at,
+      select p.id, p.text, p.category, p.color, p.alias, p.kampus_nama, p.reports, p.created_at, p.ai_score, p.ai_label,
         count(r.*) filter (where r.reaction = 'hati')::int as hati,
-        count(r.*) filter (where r.reaction = 'peluk')::int as peluk,
+        count(r.*) filter (where r.reaction in ('api', 'peluk'))::int as api,
         count(r.*) filter (where r.reaction = 'tertawa')::int as tertawa
       from unsaid_posts p
       left join unsaid_reactions r on r.post_id = p.id
@@ -41,18 +42,18 @@ export class NeonPostRepository implements ConfessionRepository {
     return rows.map((row) => ({
       id: row.id, text: row.text, category: row.category, color: row.color,
       alias: row.alias, campus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
-      reactions: { hati: row.hati, peluk: row.peluk, tertawa: row.tertawa },
+      reactions: { hati: row.hati, api: row.api, tertawa: row.tertawa }, aiScore: row.ai_score ?? undefined, aiLabel: (row.ai_label as Confession['aiLabel']) || undefined,
       comments: comments.filter((c) => c.post_id === row.id)
         .map((c) => ({ id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime(), parentId: c.parent_id || undefined, ownerId: c.owner_id || undefined, likes: c.likes || 0 })),
     }))
   }
 
-  async create(input: NewConfessionInput, status: 'lolos' | 'tahan', reason: string): Promise<Confession> {
+  async create(input: NewConfessionInput, status: 'lolos' | 'tahan', reason: string, ai?: { score?: number; label?: string }): Promise<Confession> {
     await ensureSchema()
     if (input.deviceId) await sql()`insert into unsaid_device_accounts (id) values (${input.deviceId}) on conflict (id) do update set last_seen_at = now()`
     const rows = (await sql()`
-      insert into unsaid_posts (text, category, color, alias, kampus_nama, status, moderation_reason, owner_id)
-      values (${input.text}, ${input.category}, ${input.color}, ${input.alias}, ${input.campus || null}, ${status}, ${reason}, ${input.deviceId || null})
+      insert into unsaid_posts (text, category, color, alias, kampus_nama, status, moderation_reason, owner_id, ai_score, ai_label)
+      values (${input.text}, ${input.category}, ${input.color}, ${input.alias}, ${input.campus || null}, ${status}, ${reason}, ${input.deviceId || null}, ${ai?.score ?? null}, ${ai?.label ?? null})
       returning id, created_at`) as { id: string; created_at: string }[]
     for (const username of input.instagramMentions || []) {
       await sql()`insert into unsaid_instagram_mentions (post_id, username) values (${rows[0].id}, ${username.toLowerCase()}) on conflict do nothing`
@@ -67,7 +68,7 @@ export class NeonPostRepository implements ConfessionRepository {
     return {
       id: rows[0].id, text: input.text, category: input.category, color: input.color,
       alias: input.alias, campus: input.campus, at: new Date(rows[0].created_at).getTime(), reports: 0,
-      reactions: { hati: 0, peluk: 0, tertawa: 0 }, comments: [], ownerId: input.deviceId, status, instagramMentions: input.instagramMentions || [],
+      reactions: { hati: 0, api: 0, tertawa: 0 }, comments: [], ownerId: input.deviceId, status, instagramMentions: input.instagramMentions || [],
     }
   }
 
@@ -95,6 +96,8 @@ export function ensureSchema(): Promise<void> {
       await q`create table if not exists unsaid_hashtags (post_id uuid not null references unsaid_posts(id) on delete cascade, tag text not null, primary key (post_id, tag))`
       await q`create index if not exists unsaid_hashtags_tag_idx on unsaid_hashtags (tag)`
       await q`alter table unsaid_posts add column if not exists ig_media_id text`
+      await q`alter table unsaid_posts add column if not exists ai_score int`
+      await q`alter table unsaid_posts add column if not exists ai_label text`
       await q`alter table unsaid_posts add column if not exists ig_posted_at timestamptz`
       await q`create table if not exists unsaid_instagram_mentions (post_id uuid not null references unsaid_posts(id) on delete cascade, username text not null, primary key (post_id, username))`
       // Satu voter hanya satu reaksi per pengakuan: bersihkan duplikat lama
@@ -117,10 +120,10 @@ export class NeonBoardRepository extends NeonPostRepository {
   async listMine(ownerId: string): Promise<Confession[]> {
     await ensureSchema()
     const rows = (await sql()`
-      select p.id, p.text, p.category, p.color, p.alias, p.kampus_nama, p.reports, p.created_at,
+      select p.id, p.text, p.category, p.color, p.alias, p.kampus_nama, p.reports, p.created_at, p.ai_score, p.ai_label,
         p.status, p.moderation_reason, p.owner_id, p.ig_media_id,
         count(r.*) filter (where r.reaction = 'hati')::int as hati,
-        count(r.*) filter (where r.reaction = 'peluk')::int as peluk,
+        count(r.*) filter (where r.reaction in ('api', 'peluk'))::int as api,
         count(r.*) filter (where r.reaction = 'tertawa')::int as tertawa
       from unsaid_posts p left join unsaid_reactions r on r.post_id = p.id
       where p.owner_id = ${ownerId} group by p.id order by p.created_at desc limit 200`) as any[]
@@ -132,7 +135,7 @@ export class NeonBoardRepository extends NeonPostRepository {
       id: row.id, text: row.text, category: row.category, color: row.color, alias: row.alias,
       campus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
       ownerId: row.owner_id, igMediaId: row.ig_media_id || undefined, status: row.status, moderationReason: row.moderation_reason || undefined,
-      reactions: { hati: row.hati, peluk: row.peluk, tertawa: row.tertawa },
+      reactions: { hati: row.hati, api: row.api, tertawa: row.tertawa }, aiScore: row.ai_score ?? undefined, aiLabel: (row.ai_label as Confession['aiLabel']) || undefined,
       comments: comments.filter((c) => c.post_id === row.id).map((c) => ({
         id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime(),
         parentId: c.parent_id || undefined, ownerId: c.owner_id || undefined,
@@ -188,7 +191,8 @@ export class NeonBoardRepository extends NeonPostRepository {
   async toggleReaction(postId: string, reaction: string, voter: string) {
     await ensureSchema()
     const existing = (await sql()`select reaction from unsaid_reactions where post_id = ${postId} and voter = ${voter}`) as any[]
-    const previous = existing[0]?.reaction as string | undefined
+    const previousRaw = existing[0]?.reaction as string | undefined
+    const previous = previousRaw === 'peluk' ? 'api' : previousRaw
     let current: string | null = null
     if (previous === reaction) {
       await sql()`delete from unsaid_reactions where post_id = ${postId} and voter = ${voter}`
@@ -201,14 +205,14 @@ export class NeonBoardRepository extends NeonPostRepository {
     }
     const counts = (await sql()`
       select count(*) filter (where reaction = 'hati')::int as hati,
-             count(*) filter (where reaction = 'peluk')::int as peluk,
+             count(*) filter (where reaction in ('api', 'peluk'))::int as api,
              count(*) filter (where reaction = 'tertawa')::int as tertawa
       from unsaid_reactions where post_id = ${postId}`) as any[]
     return {
       active: current !== null,
       reaction: current,
       previous: previous || null,
-      reactions: { hati: counts[0].hati, peluk: counts[0].peluk, tertawa: counts[0].tertawa },
+      reactions: { hati: counts[0].hati, api: counts[0].api, tertawa: counts[0].tertawa },
     }
   }
   async addComment(postId: string, ownerId: string, alias: string, text: string, parentId?: string) {
@@ -268,9 +272,9 @@ export class NeonSearchRepository extends NeonBoardRepository {
     } catch { /* indeks opsional, pencarian tetap jalan */ }
     const limit = Math.min(Math.max(query.limit || 30, 1), 60)
     const rows = (await q`
-      select p.id, p.text, p.category, p.color, p.alias, p.kampus_nama, p.reports, p.created_at, p.owner_id,
+      select p.id, p.text, p.category, p.color, p.alias, p.kampus_nama, p.reports, p.created_at, p.owner_id, p.ai_score, p.ai_label,
         count(distinct r.voter) filter (where r.reaction = 'hati')::int as hati,
-        count(distinct r.voter) filter (where r.reaction = 'peluk')::int as peluk,
+        count(distinct r.voter) filter (where r.reaction in ('api', 'peluk'))::int as api,
         count(distinct r.voter) filter (where r.reaction = 'tertawa')::int as tertawa,
         count(distinct c.id)::int as comment_count,
         (count(distinct r.voter) * 2 + count(distinct c.id) * 3) as hot_score,
@@ -303,7 +307,7 @@ export class NeonSearchRepository extends NeonBoardRepository {
         id: row.id, text: row.text, category: row.category, color: row.color, alias: row.alias,
         campus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
         ownerId: row.owner_id || undefined,
-        reactions: { hati: row.hati, peluk: row.peluk, tertawa: row.tertawa },
+        reactions: { hati: row.hati, api: row.api, tertawa: row.tertawa }, aiScore: row.ai_score ?? undefined, aiLabel: (row.ai_label as Confession['aiLabel']) || undefined,
         comments: comments.filter((c) => c.post_id === row.id).map((c) => ({
           id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime(),
           parentId: c.parent_id || undefined, ownerId: c.owner_id || undefined, likes: c.likes || 0,
