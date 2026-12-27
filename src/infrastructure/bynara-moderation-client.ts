@@ -1,10 +1,15 @@
 // Infrastructure (server-only): client moderasi AI NaraRouter/bynara.
 // Token lama Dadan HANYA dari env server Vercel NARAROUTER_API_KEY.
 // Jangan import file ini dari komponen client.
-import { moderateByLocalRules, type ModerationResult } from '../domain/moderation-rules'
+import { buildModerationPayload, moderateFieldsLocally, type ModerationFields, type ModerationResult } from '../domain/moderation-rules'
 import type { ModerationPort } from '../application/ports'
 
-const SYSTEM_PROMPT = `Kamu moderator ketat papan pengakuan anonim berbahasa Indonesia yang taat hukum Indonesia.
+const SYSTEM_PROMPT = `Kamu moderator papan pengakuan anonim berbahasa Indonesia yang taat hukum
+Indonesia. Nilai KONTEKS GABUNGAN semua field, bukan kata kunci kaku: siapa targetnya (ada orang/
+tujuan yang bisa diidentifikasi atau tidak), apa niat penulis (curhat, sindiran umum, humor,
+kritik keadaan, atau serangan/fitnah/promosi), dan seberapa nyata bahayanya. Kata yang sama bisa
+lolos sebagai curhat/sindiran umum dan ditolak sebagai serangan ke orang tertentu. Baca nada,
+bahasa gaul, ironi, dan konteks kampus/keluarga/kerja sebelum memutuskan.
 TOLAK bila ada salah satu: ujaran kebencian berbasis suku/agama/ras/antargolongan/identitas lain;
 ancaman kekerasan atau pengancaman; pelecehan, perundungan, atau harassment terarah ke orang/kelompok;
 doxxing data pribadi (alamat, nomor telepon, email, NIK, lokasi persis); fitnah atau tuduhan
@@ -19,15 +24,30 @@ bonus new member, kode promo, ajakan daftar/main/gabung, nama brand atau situs j
 slot, jam gacor, server luar, anti rungkad. Ada indikasi promosi judi sekecil apa pun: TOLAK.
 Menyebut judi hanya boleh lolos bila murni curhat kecanduan/penyesalan minta dukungan, tanpa
 brand, link, istilah promosi, ajakan, atau angka kemenangan; selain itu TAHAN.
-TAHAN (antrean, tidak tampil) bila ragu, ambigu, menyebut nama yang mungkin nyata, konteks tidak
-jelas, atau ada indikasi pelanggaran yang belum pasti. Ragu selalu tahan, jangan loloskan.
-LOLOSKAN hanya curhat, cinta, lucu, kritik umum tanpa nama dan tanpa kebencian, serta cerita sedih
-tanpa dorongan menyakiti diri.
+TAHAN (antrean, tidak tampil) bila ada indikasi pelanggaran nyata yang belum pasti: nama/mention
+yang mungkin nyata disertai tuduhan, konteks serangan yang ambigu, atau pola promosi tersamar.
+Jangan terlalu kaku: curhat, keluh kesah, humor, dan sindiran umum tanpa target jangan ditahan
+hanya karena nada negatif, kata tidak baku, atau kritik ke keadaan. Ragu soal bahaya nyata ->
+tahan; ragu soal selera/nada -> loloskan.
+LOLOSKAN curhat, cinta, lucu, kritik umum tanpa nama dan tanpa kebencian, cerita sedih tanpa
+dorongan menyakiti diri, dan SINDIRAN UMUM tanpa target: sindiran ke keadaan, kebiasaan, atau
+fenomena umum boleh lolos selama tidak menyebutkan orang, username, mention, kampus+jabatan, atau
+tujuan tertentu yang bisa diidentifikasi. Sebaliknya sindiran/serangan yang menyebutkan orang
+atau tujuan tertentu (termasuk lewat nama samaran, username, atau mention) -> TAHAN bila belum
+jelas, TOLAK bila jelas menuduh, menghina, mengancam, atau mempermalukan orang itu.
+PERIKSA SEMUA FIELD BERSAMA, bukan teks saja: nama samaran penulis, mention Instagram, mention
+nama, hashtag, kampus, dan kategori ikut dinilai. Nama samaran/username/mention bisa jadi nama
+orang yang dituju: bila teks menuduh, menghina, mengancam, atau mempermalukan dan nama/mention
+itu bisa mengidentifikasi orangnya, itu fitnah/pelecehan terarah -> TOLAK, walau teksnya sendiri
+tidak menyebut nama. Hashtag/mention yang membawa promosi judi, spam, atau kebencian -> TOLAK.
+Generalisasi gender (menyamaratakan semua perempuan/laki-laki/cewek/cowok dengan sifat buruk)
+-> TAHAN dengan alasan generalisasi gender. Kampus + tuduhan ke orang/jabatan tertentu yang bisa
+diidentifikasi -> TAHAN atau TOLAK sesuai kejelasan tuduhannya.
 Balas HANYA JSON valid: {"decision":"lolos|tahan|tolak","reason":"alasan singkat Bahasa Indonesia"}`
 
 export class BynaraModerationClient implements ModerationPort {
-  async moderate(text: string, category: string): Promise<ModerationResult> {
-    const local = moderateByLocalRules(text)
+  async moderate(fields: ModerationFields): Promise<ModerationResult> {
+    const local = moderateFieldsLocally(fields)
     if (local.decision === 'tolak') return local
     const apiKey = process.env.NARAROUTER_API_KEY
     if (!apiKey) {
@@ -43,7 +63,7 @@ export class BynaraModerationClient implements ModerationPort {
           model: process.env.NARAROUTER_MODEL || 'mistral-medium-3-5',
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: `Kategori: ${category}\nTeks: ${text}` },
+            { role: 'user', content: buildModerationPayload(fields) },
           ],
         }),
         signal: AbortSignal.timeout(15000),
@@ -58,6 +78,9 @@ export class BynaraModerationClient implements ModerationPort {
       const match = content.match(/\{[\s\S]*\}/)
       const parsed = match ? JSON.parse(match[0]) : null
       if (parsed && ['lolos', 'tahan', 'tolak'].includes(parsed.decision)) {
+        // Tahan lokal (generalisasi gender, nama tujuan, pola judi) adalah
+        // lantai minimum: AI tidak boleh meloloskannya langsung.
+        if (local.decision === 'tahan' && parsed.decision === 'lolos') return local
         return { decision: parsed.decision, reason: String(parsed.reason || '').slice(0, 200), source: 'ai' }
       }
       return { decision: 'tahan', reason: 'Hasil moderasi AI tidak jelas, masuk antrean tinjau.', source: 'lokal' }
