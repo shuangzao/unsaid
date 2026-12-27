@@ -42,7 +42,7 @@ import {
 
 const REACTIONS: { key: ReactionKey; label: string; Icon: typeof Heart }[] = [
   { key: 'hati', label: 'Hati', Icon: Heart },
-  { key: 'peluk', label: 'Peluk', Icon: HandHeart },
+  { key: 'api', label: 'Api', Icon: Flame },
   { key: 'tertawa', label: 'Tertawa', Icon: Laugh },
 ]
 
@@ -284,7 +284,8 @@ const ReactionButton = styled(ToggleButton)`
   &[data-selected] { background: transparent; color: ${token.ink}; font-weight: 650; }
   &[data-selected] svg { animation: unsaid-heart-pulse .38s cubic-bezier(.34,1.56,.64,1); }
   &.hati[data-selected] svg { fill: #FF3040; stroke: #FF3040; }
-  &.peluk[data-selected] svg, &.tertawa[data-selected] svg { fill: none; stroke: ${token.ink}; stroke-width: 2.1; }
+  &.api[data-selected] svg { fill: #FF7A1A; stroke: #FF7A1A; }
+  &.tertawa[data-selected] svg { fill: none; stroke: ${token.ink}; stroke-width: 2.1; }
   @keyframes unsaid-heart-pulse { 0% { transform: scale(.6); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { svg { transition: none; } &[data-selected] svg { animation: none; } }
   &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: 2px; border-radius: 8px; }
@@ -738,6 +739,22 @@ function CardArt({ seedText, color, dark }: { seedText: string; color: string; d
 
 /* Waktu ringkas gaya Threads agar header satu baris tidak sesak:
    "baru saja", "5 mnt", "1 jam", "3 hari", lalu tanggal singkat. */
+/* Label unggulan ranking: skor/label AI moderasi bila tersedia dan kuat,
+   fallback pola reaksi pembaca. Label selalu jelas alasannya di tooltip. */
+function featuredLabel(item: Confession): string | null {
+  if (item.aiScore !== undefined && item.aiScore >= 75 && item.aiLabel && item.aiLabel !== 'biasa') {
+    return `Paling ${item.aiLabel}`
+  }
+  const { hati, api, tertawa } = item.reactions
+  const total = hati + api + tertawa
+  if (total >= 20) {
+    if (api >= hati && api >= tertawa) return 'Paling pedas'
+    if (tertawa >= hati) return 'Paling lucu'
+    return 'Paling menyentuh'
+  }
+  if (total >= 10) return 'Paling terasa'
+  return null
+}
 function compactTime(at: number): string {
   const diff = Date.now() - at
   const minutes = Math.floor(diff / 60000)
@@ -1149,7 +1166,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             <div>
               <Eyebrow>Pengakuan anonim · moderasi ketat</Eyebrow>
               <H1>Tulis yang selama ini cuma kamu <em>simpan sendiri.</em></H1>
-              <Lead>Tempel pengakuan atau curhatanmu di papan. Orang lain bisa memberi hati, peluk, tawa, dan komentar — semuanya tanpa nama.</Lead>
+              <Lead>Tempel pengakuan atau curhatanmu di papan. Orang lain bisa memberi hati, api, tawa, dan komentar — semuanya tanpa nama.</Lead>
               <HeroActions>
                 <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={16} strokeWidth={2} /> Tempel Pengakuan</PrimaryButton>
                 <GhostButton onPress={() => boardRef.current?.scrollIntoView({ behavior: 'smooth' })}><LayoutList size={16} strokeWidth={2} /> Lihat Papan</GhostButton>
@@ -1504,7 +1521,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
   const [reactPending, setReactPending] = useState<ReactionKey | null>(null)
   useEffect(() => { if (!reactPending) { setReactions(item.reactions); setMyReaction(reactedKeys[0]) } },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [item.id, item.reactions.hati, item.reactions.peluk, item.reactions.tertawa, reactedKeys[0]])
+    [item.id, item.reactions.hati, item.reactions.api, item.reactions.tertawa, reactedKeys[0]])
   const handleReact = async (key: ReactionKey) => {
     if (reactPending) return
     const prevReactions = reactions
@@ -1563,7 +1580,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
       whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : Math.min(index % 6, 5) * 0.045, ease: [0.22, 0.68, 0.26, 1] }}>
     <Card className={variant} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: theme.bg, ['--cat-ink' as string]: theme.ink, ['--cat-bar' as string]: theme.bar, ['--orb-x' as string]: `${72 + (seed % 24)}%`, ['--accent-w' as string]: `${18 + (seed % 46)}%` }}>
-      {variant === 'featured' && !defaultOpen && <FeaturedBadge><Flame size={12} /> Paling terasa</FeaturedBadge>}
+      {!defaultOpen && featuredLabel(item) && <FeaturedBadge title={item.aiScore !== undefined ? `Skor AI ${item.aiScore}/100` : 'Dari reaksi pembaca'}><Flame size={12} /> {featuredLabel(item)}</FeaturedBadge>}
       <CardMeta>
         <UserAvatar seed={`${item.alias}-${item.ownerId || item.id}`} />
         <Who><strong title={item.alias}>{item.alias}</strong><small title={fullTime(item.at)}>{compactTime(item.at)}</small></Who>
@@ -1796,7 +1813,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
   useEffect(() => { load() }, [deviceId]) // eslint-disable-line react-hooks/exhaustive-deps
   const unread = mine.reduce((n, p) => n + p.comments.filter((c) => !c.readAt && c.ownerId !== deviceId).length, 0)
   const profileName = mine[0]?.alias || 'Anonim'
-  const totalReactionsMine = mine.reduce((n, p) => n + p.reactions.hati + p.reactions.peluk + p.reactions.tertawa, 0)
+  const totalReactionsMine = mine.reduce((n, p) => n + p.reactions.hati + p.reactions.api + p.reactions.tertawa, 0)
   const totalCommentsMine = mine.reduce((n, p) => n + p.comments.length, 0)
   const incoming = mine.flatMap((item) => item.comments.map((c) => ({ item, c })))
     .sort((a, b) => b.c.at - a.c.at)
@@ -1997,7 +2014,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
               <MediaTile key={item.id} aria-label={`Bagikan pengakuan sebagai gambar: ${item.text.slice(0, 60)}`}
                 onPress={() => onShare(item)}>
                 <span>{item.text}</span>
-                <small>{item.category} · {item.reactions.hati + item.reactions.peluk + item.reactions.tertawa} reaksi</small>
+                <small>{item.category} · {item.reactions.hati + item.reactions.api + item.reactions.tertawa} reaksi</small>
               </MediaTile>
             ))}
           </MediaGrid>
