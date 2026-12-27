@@ -340,14 +340,14 @@ const CommentActionButton = styled(Button)`
   &[data-disabled] { opacity: .5; cursor: default; }
   &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: 2px; border-radius: 8px; }
 `
-const CommentForm = styled.div`display: flex; gap: 8px; align-items: center; position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; background: ${token.paper}; padding: 10px 0;
+const CommentForm = styled.div`display: flex; gap: 10px; align-items: center; position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; background: ${token.paper}; padding: 12px 0; margin-top: 12px;
   &.detail { bottom: calc(8px + env(safe-area-inset-bottom)); }
   > div { flex: 1; }`
 /* Composer balasan gaya Threads: bar lengket bawah, avatar + pill input +
    kirim ikon. Nama samaran satu baris kecil di atas pill, tidak mendominasi. */
 const ReplyBar = styled.div`
   position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 30;
-  margin: 8px -16px -12px -72px; padding: 8px 16px 10px;
+  margin: 16px -16px -12px -72px; padding: 12px 16px 12px;
   &.featured { margin-left: -16px; }
   background: rgba(16,16,16,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid ${token.line};
@@ -356,7 +356,7 @@ const ReplyBar = styled.div`
   .reply-inner { max-width: 640px; margin: 0 auto; padding: 0 16px; }
   &.detail .reply-inner { padding: 0 16px; }
   &:not(.detail) .reply-inner { padding: 0; }
-  .reply-alias { display: flex; align-items: center; gap: 6px; margin: 0 0 6px 38px;
+  .reply-alias { display: flex; align-items: center; gap: 6px; margin: 0 0 10px 38px;
     font-size: 12px; color: ${token.inkFaint}; font-weight: 550; }
   .reply-alias > div { flex: none; }
   .reply-alias input { width: 118px; border: 0; background: transparent; box-shadow: none;
@@ -472,6 +472,11 @@ const Preview = styled.div`
   small { font-size: 13px; font-weight: 600; color: ${token.inkSoft}; }
 `
 const Note = styled.p`margin: 0; font-size: 12.5px; color: ${token.inkFaint}; line-height: 1.6;`
+/* Alasan moderasi: kotak ringkas terpisah, tidak menempel teks/tombol. */
+const ModerationNote = styled.p`margin: 4px 0 16px; padding: 12px 14px; border-radius: 14px;
+  background: ${token.neutralSoft}; border: 1px solid ${token.line};
+  font-size: 13px; line-height: 1.65; color: ${token.inkSoft};
+  strong { color: ${token.ink}; font-weight: 650; }`
 const ErrorBox = styled.p`margin: 0; background: ${token.dangerSoft}; border: 1px solid #5A2A26; color: ${token.danger}; border-radius: 14px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.55;`
 const SuggestList = styled.div`display: flex; flex-direction: column; border: 1px solid ${token.lineStrong}; border-radius: 16px; overflow: hidden; background: ${token.surfaceRaised}; box-shadow: ${shadowPop};`
 const SuggestItem = styled(Button)`
@@ -1820,7 +1825,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
               <CategoryPill category={item.category} />
             </CardMeta>
             {editing === item.id ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, margin: '4px 0 16px' }}>
                 <Field aria-label="Edit pengakuan">
                   <TextAreaInput value={editText} maxLength={500} onChange={(e) => setEditText(e.target.value)} />
                 </Field>
@@ -1839,7 +1844,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
                 </Row>
               </div>
             ) : <CardText style={{ cursor: 'default' }}>{item.text}</CardText>}
-            {item.moderationReason && item.status !== 'lolos' && <Note style={{ marginBottom: 10 }}>Alasan moderasi: {item.moderationReason}</Note>}
+            {item.moderationReason && item.status !== 'lolos' && <ModerationNote><strong>Alasan moderasi:</strong> {item.moderationReason}</ModerationNote>}
             <Alias>— {item.alias}{item.campus ? ` · ${item.campus}` : ''}</Alias>
             <CardActions>
               <ExploreReactions key={item.id} item={item} reactedKeys={reacted[item.id] || []} onReact={onReact} />
@@ -1896,7 +1901,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
                   <strong>{c.alias}</strong>
                   <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}{!c.readAt && c.ownerId !== deviceId ? ' · baru' : ''}</span>
                   <p>{c.text}</p>
-                  <Note style={{ marginTop: 4 }}>di pengakuanmu: “{item.text.slice(0, 80)}{item.text.length > 80 ? '…' : ''}”</Note>
+                  <Note style={{ marginTop: 8 }}>di pengakuanmu: “{item.text.slice(0, 80)}{item.text.length > 80 ? '…' : ''}”</Note>
                   <CommentForm>
                     <Field aria-label="Balas komentar">
                       <TextInput value={replyText[c.id] || ''} maxLength={240}
