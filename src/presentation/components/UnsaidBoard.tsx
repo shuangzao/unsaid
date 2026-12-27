@@ -5,12 +5,12 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import styled from '@emotion/styled'
 import {
-  Button, Dialog, Heading, Modal, ModalOverlay,
+  Button, Dialog, Heading, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover,
   ToggleButton, ToggleButtonGroup,
 } from 'react-aria-components'
 import {
   ArrowUpRight, Bell, Briefcase, ChevronDown, Clock3, EyeOff, Flag, Flame, GraduationCap, HandHeart, Heart,
-  HeartHandshake, Home, Laugh, MessageCircle, MessagesSquare, PenLine, Quote, Scale, ScrollText, Search, SearchX,
+  HeartHandshake, Home, Instagram, Laugh, MessageCircle, MessagesSquare, MoreHorizontal, Pencil, PenLine, Quote, Scale, ScrollText, Search, SearchX,
   Send, Share2, ShieldCheck, Shuffle, Smartphone, Trash2, TrendingUp, UserRound, X,
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
@@ -125,46 +125,32 @@ const Masonry = styled.div`columns: 1; column-gap: 18px; margin-top: 6px; min-he
   @media (min-width: 620px) { columns: 2; } @media (min-width: 980px) { columns: 3; }`
 const Card = styled.article`
   position: relative; break-inside: avoid; margin: 0 0 18px; overflow: hidden; isolation: isolate;
-  background:
-    radial-gradient(320px 200px at var(--orb-x, 88%) -40px, var(--cat-bg, ${token.neutralSoft}) 0%, transparent 62%),
-    ${token.surface};
-  border: 1px solid ${token.line}; border-radius: 22px; padding: 18px 18px 12px;
-  box-shadow: ${shadowCard}, inset 0 1px 0 rgba(255,255,255,.9);
+  background: ${token.surface};
+  border: 1px solid ${token.line}; border-radius: 20px; padding: 20px 20px 12px;
+  box-shadow: 0 1px 2px rgba(22,24,29,.04), 0 12px 28px -18px rgba(22,24,29,.18);
   transition: box-shadow .25s ease, transform .25s ease;
-  &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 2;
-    background: var(--cat-bar, ${token.lineStrong}); }
-  &::after { content: ''; position: absolute; inset: 7px; border: 1px solid var(--cat-bg, ${token.line});
-    border-radius: 16px; pointer-events: none; z-index: 0; opacity: .85; }
+
   > *:not([data-art]) { position: relative; z-index: 1; }
   [data-art] { transition: transform .5s ease, opacity .5s ease; }
-  &:hover { box-shadow: ${shadowPop}, inset 0 1px 0 rgba(255,255,255,.9); transform: translateY(-3px); }
-  &:hover [data-art] { transform: translate(-6px, 6px) scale(1.06) rotate(-2deg); }
+  &:hover { box-shadow: 0 2px 4px rgba(22,24,29,.05), 0 18px 36px -18px rgba(22,24,29,.24); transform: translateY(-2px); }
   &:active { transform: translateY(-1px) scale(.995); }
-  &.quote { background:
-      radial-gradient(360px 240px at var(--orb-x, 90%) -60px, rgba(255,255,255,.95) 0%, transparent 60%),
-      linear-gradient(150deg, var(--cat-bg, ${token.surface}), ${token.surface} 78%);
-    padding: 24px 22px 14px; }
-  &.quote::before { height: 0; }
-  &.featured { color: #FFFFFF; border-color: #23262E; padding: 26px 24px 14px;
-    background:
-      radial-gradient(420px 260px at 92% -60px, rgba(194,37,92,.16) 0%, transparent 58%),
-      linear-gradient(160deg, #1B1D23, #121318 72%); }
-  &.featured::before { height: 3px; background: ${instagramGradient}; }
-  &.featured::after { border-color: rgba(255,255,255,.1); }
+  &.quote { padding: 24px 22px 14px; }
+  &.featured { color: #FFFFFF; border-color: #1B1D23; padding: 24px 22px 14px;
+    background: linear-gradient(165deg, #1B1D23, #121318 75%); }
   &.featured small { color: rgba(255,255,255,.62); }
   &.featured button { color: rgba(255,255,255,.88); }
   &.featured button[data-hovered] { background: rgba(255,255,255,.1); color: #FFFFFF; }
   &.featured button[data-selected] { background: rgba(255,255,255,.14); color: #FFFFFF; }
   @media (prefers-reduced-motion: reduce) { &, [data-art] { transition: none; } &:hover { transform: none; } }
 `
-const CardArtWrap = styled.div`position: absolute; top: -34px; right: -34px; width: 190px; height: 190px;
-  z-index: 0; pointer-events: none; opacity: .42;
+const CardArtWrap = styled.div`position: absolute; top: -34px; right: -34px; width: 205px; height: 205px;
+  z-index: 0; pointer-events: none; opacity: .52;
   &.flip { right: auto; left: -34px; transform: scaleX(-1); }
   article:hover &.flip { transform: scaleX(-1) translate(-6px, 6px) scale(1.06) rotate(-2deg); }
   .featured & { opacity: .8; }`
-const GhostGlyph = styled.span`position: absolute; right: 10px; bottom: 34px; z-index: 0; pointer-events: none;
-  font-family: var(--font-display), serif; font-size: 120px; line-height: 1; font-weight: 700;
-  color: var(--cat-bar, ${token.lineStrong}); opacity: .09; user-select: none;
+const GhostGlyph = styled.span`position: absolute; right: 14px; bottom: 58px; z-index: 0; pointer-events: none;
+  font-family: var(--font-display), serif; font-size: 92px; line-height: 1; font-weight: 700;
+  color: ${token.ink}; opacity: .06; user-select: none;
   .featured & { color: #FFFFFF; opacity: .1; }`
 const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index: 1; pointer-events: none;
   transform: rotate(var(--stamp-rot, -7deg));
@@ -175,17 +161,19 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
 const CardMeta = styled.div`display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; row-gap: 8px;`
-const Avatar = styled.span`position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; padding: 2px;
+const Avatar = styled.span`position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; padding: 2px;
   background: conic-gradient(from 210deg, #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5, #FEDA75);
   i { width: 100%; height: 100%; border-radius: 50%; background: ${token.surface}; color: ${token.ink};
-      display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 15px; }`
+      display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 13.5px; }`
 const Who = styled.span`flex: 1 1 118px; display: flex; flex-direction: column; min-width: 118px; line-height: 1.3;
-  strong { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  strong { font-size: 14.5px; font-weight: 750; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   small { font-size: 12px; color: ${token.inkFaint}; }`
 const CategoryLabel = styled.span`flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11.5px; font-weight: 750; color: var(--cat-ink, ${token.inkSoft});
-  background: var(--cat-bg, ${token.neutralSoft}); border-radius: 999px; padding: 5px 10px;
-  .featured & { background: rgba(255,255,255,.13); color: #FFFFFF; }`
+  font-size: 11px; font-weight: 700; color: ${token.inkSoft};
+  background: ${token.neutralSoft}; border-radius: 999px; padding: 4px 9px;
+  svg { color: ${token.inkFaint}; }
+  .featured & { background: rgba(255,255,255,.1); color: #FFFFFF; }
+  .featured & svg { color: #FFFFFF; }`
 const FeaturedBadge = styled.span`display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800;
   letter-spacing: .05em; text-transform: uppercase; color: #FFFFFF; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
   border-radius: 999px; padding: 4px 10px; margin-bottom: 14px;`
@@ -193,24 +181,63 @@ const SeedLabel = styled.span`font-size: 10.5px; font-weight: 800; letter-spacin
   background: ${token.neutralSoft}; border-radius: 999px; padding: 4px 8px;
   .featured & { background: rgba(255,255,255,.12); color: rgba(255,255,255,.85); }`
 const TimeLabel = styled.span`font-size: 12px; color: ${token.inkFaint}; white-space: nowrap;`
-const CardText = styled.p`margin: 0 0 12px; font-size: 16.5px; font-weight: 550; line-height: 1.62; overflow-wrap: anywhere; cursor: pointer;
-  .quote & { font-family: var(--font-display), Georgia, serif; font-size: 21px; font-weight: 650; line-height: 1.48; letter-spacing: -.005em; }
+const CardText = styled.p`margin: 0 0 14px; font-size: 17.5px; font-weight: 580; line-height: 1.65; letter-spacing: -.008em; overflow-wrap: anywhere; cursor: pointer;
+  .quote & { font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 650; line-height: 1.48; letter-spacing: -.005em; }
   .featured & { font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 650; line-height: 1.5; letter-spacing: -.005em; }`
 const Alias = styled.p`margin: 0 0 12px; font-size: 13px; font-weight: 700; color: ${token.inkSoft};`
-const CardActions = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 2px;
-  margin: 4px -8px 2px; padding: 6px 8px; border-radius: 14px;
-  background: linear-gradient(90deg, var(--cat-bg, ${token.neutralSoft}), transparent 85%);
-  .featured & { background: linear-gradient(90deg, rgba(255,255,255,.09), transparent 85%); }`
+const CardActions = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 2px;
+  margin: 12px -6px 0; padding: 8px 6px 2px; border-top: 1px solid ${token.line};
+  .featured & { border-top-color: rgba(255,255,255,.12); }`
 const ReactionButton = styled(ToggleButton)`
-  display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer;
-  border-radius: 999px; padding: 8px 10px; min-height: 38px; font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft};
+  display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; cursor: pointer;
+  border-radius: 999px; padding: 6px 8px; min-height: 36px; font: inherit; font-weight: 650; font-size: 13.5px; color: ${token.inkSoft};
+  font-variant-numeric: tabular-nums;
   transition: transform .15s ease, background .15s ease;
   &[data-hovered] { background: ${token.neutralSoft}; color: ${token.ink}; }
-  &[data-pressed] { transform: scale(.92); }
+  &[data-pressed] { transform: scale(.94); }
   &[data-selected] { color: ${token.accentDark}; background: ${token.accentSoft}; }
   &[data-selected] svg { fill: #F3C2D4; color: ${token.accent}; }
   &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 1px; }
 `
+const MenuPopover = styled(Popover)`
+  background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 16px;
+  box-shadow: ${shadowPop}; padding: 6px; min-width: 208px; outline: none; z-index: 55;
+  &[data-entering] { animation: unsaid-pop-in .16s ease-out; }
+  &[data-exiting] { animation: unsaid-pop-out .12s ease-in; }
+  @keyframes unsaid-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes unsaid-pop-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-3px) scale(.99); } }
+  @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
+`
+const MenuList = styled(Menu)`outline: none; display: flex; flex-direction: column;`
+const MenuEntry = styled(MenuItem)`
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+  font-size: 14px; font-weight: 600; color: ${token.ink}; cursor: pointer; outline: none;
+  svg { color: ${token.inkFaint}; flex: none; }
+  &[data-focused] { background: ${token.neutralSoft}; }
+  &[data-disabled] { color: ${token.inkFaint}; cursor: default; }
+  &.danger { color: ${token.danger}; }
+  &.danger svg { color: ${token.danger}; }
+  &.danger[data-focused] { background: ${token.dangerSoft}; }
+`
+type ActionMenuItem = { id: string; label: string; Icon: typeof Flag; danger?: boolean; disabled?: boolean; onAction: () => void }
+function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }) {
+  return (
+    <span style={{ marginLeft: 'auto', display: 'inline-flex' }}>
+      <MenuTrigger>
+        <IconButton aria-label={label}><MoreHorizontal size={18} /></IconButton>
+        <MenuPopover placement="bottom end" offset={6} containerPadding={18}>
+          <MenuList aria-label={label} onAction={(key) => items.find((i) => i.id === key)?.onAction()}>
+            {items.map(({ id, label: itemLabel, Icon, danger, disabled }) => (
+              <MenuEntry key={id} id={id} textValue={itemLabel} isDisabled={disabled} className={danger ? 'danger' : ''}>
+                <Icon size={16} aria-hidden="true" />{itemLabel}
+              </MenuEntry>
+            ))}
+          </MenuList>
+        </MenuPopover>
+      </MenuTrigger>
+    </span>
+  )
+}
 const TokenChip = styled(Button)`
   border: 0; background: none; color: ${token.accentDark}; font: inherit; font-weight: 700;
   border-radius: 6px; padding: 0 2px; cursor: pointer;
@@ -360,7 +387,7 @@ const CountPill = styled.span`align-self: flex-start; background: ${token.neutra
 const RuleRow = styled.div`display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid ${token.line};
   &:first-of-type { border-top: 0; padding-top: 4px; }
   p { margin: 0; }`
-const RuleIcon = styled.span`flex: none; width: 40px; height: 40px; border-radius: 13px;
+const RuleIcon = styled.span`flex: none; width: 36px; height: 36px; border-radius: 13px;
   background: ${token.neutralSoft}; color: ${token.inkSoft};
   display: inline-flex; align-items: center; justify-content: center;`
 const SharePreview = styled.div`
@@ -444,7 +471,7 @@ function confirmAction(request: ConfirmRequest) {
   window.dispatchEvent(new CustomEvent('unsaid-confirm', { detail: request }))
 }
 const DangerButton = styled(Button)`
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; width: calc(50% - 5px);
   border: 0; border-radius: 999px; padding: 12px 16px; min-height: 48px; white-space: nowrap;
   background: ${token.danger}; color: #FFFFFF; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
   box-shadow: none;
@@ -1050,13 +1077,13 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             </div>
           </div>
           <Row style={{ flexWrap: 'nowrap', gap: 10 }}>
-            <GhostButton style={{ flex: '1 1 0', minHeight: 48, whiteSpace: 'nowrap' }} isDisabled={confirmBusy} onPress={() => setConfirm(null)}>Batal</GhostButton>
+            <GhostButton style={{ flex: 'none', width: 'calc(50% - 5px)', minHeight: 48, whiteSpace: 'nowrap' }} isDisabled={confirmBusy} onPress={() => setConfirm(null)}>Batal</GhostButton>
             {confirm?.danger
               ? <DangerButton isDisabled={confirmBusy} onPress={async () => {
                   setConfirmBusy(true)
                   try { await confirm.onConfirm() } finally { setConfirmBusy(false); setConfirm(null) }
                 }}>{confirmBusy ? 'Memproses…' : confirm.confirmLabel}</DangerButton>
-              : <PrimaryButton style={{ flex: '1 1 0', minHeight: 48, whiteSpace: 'nowrap' }} isDisabled={confirmBusy} onPress={async () => {
+              : <PrimaryButton style={{ flex: 'none', width: 'calc(50% - 5px)', minHeight: 48, whiteSpace: 'nowrap' }} isDisabled={confirmBusy} onPress={async () => {
                   if (!confirm) return
                   setConfirmBusy(true)
                   try { await confirm.onConfirm() } finally { setConfirmBusy(false); setConfirm(null) }
@@ -1107,20 +1134,14 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
     <motion.div initial={reduceMotion ? false : { opacity: 0 }}
       whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: reduceMotion ? 0 : 0.28, delay: reduceMotion ? 0 : Math.min(index % 6, 5) * 0.04, ease: 'easeOut' }}>
-    <Card className={variant} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: theme.bg, ['--cat-ink' as string]: theme.ink, ['--cat-bar' as string]: theme.bar, ['--orb-x' as string]: `${72 + (seed % 24)}%`, ['--stamp-rot' as string]: `${-9 + (seed % 7)}deg` }}>
-      <CardArtWrap data-art aria-hidden="true" className={seed % 2 ? 'flip' : ''}>
-        <CardArt seedText={item.id} color={theme.bar} dark={variant === 'featured'} />
-      </CardArtWrap>
-      <GhostGlyph data-art aria-hidden="true">”</GhostGlyph>
-      <Stamp data-art aria-hidden="true">{item.category.split('/')[0]}</Stamp>
+    <Card className={variant} style={{ ['--card-color' as string]: item.color, ['--cat-bg' as string]: theme.bg, ['--cat-ink' as string]: theme.ink, ['--cat-bar' as string]: theme.bar, ['--orb-x' as string]: `${72 + (seed % 24)}%`, ['--accent-w' as string]: `${18 + (seed % 46)}%` }}>
       {variant === 'featured' && <FeaturedBadge><Flame size={12} /> Paling terasa</FeaturedBadge>}
       <CardMeta>
         <Avatar aria-hidden="true"><i>{(item.alias || 'A').trim().charAt(0).toUpperCase()}</i></Avatar>
-        <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })} · <SerialNo>No. {serial}</SerialNo></small></Who>
+        <Who><strong>{item.alias}</strong><small>{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</small></Who>
         {item.seed && <SeedLabel>Contoh</SeedLabel>}
         <CategoryPill category={item.category} />
       </CardMeta>
-      {variant === 'quote' && <Quote size={22} aria-hidden="true" style={{ color: theme.bar, marginBottom: 8 }} />}
       <CardText onClick={() => onDetail(item)}>
         <RichText text={item.text} onToken={(t) => window.dispatchEvent(new CustomEvent('unsaid-token', { detail: t }))} />
       </CardText>
@@ -1151,14 +1172,15 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
           <MessageCircle size={16} /> {item.comments.length}
         </IconButton>
         <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={16} /></IconButton>
-        <span style={{ marginLeft: 'auto' }}>
-          <IconButton aria-label="Laporkan kartu" onPress={() => confirmAction({
+        <ActionMenu label="Aksi lain" items={[{
+          id: 'report', label: 'Laporkan', Icon: Flag,
+          onAction: () => confirmAction({
             title: 'Laporkan pengakuan ini?',
             body: 'Laporanmu anonim. Kartu yang dilaporkan 3 perangkat berbeda otomatis disembunyikan dari papan dan ditinjau moderasi.',
             confirmLabel: 'Laporkan',
             onConfirm: () => onReport(item.id),
-          })}><Flag size={15} /></IconButton>
-        </span>
+          }),
+        }]} />
       </CardActions>
       {open && (
         <motion.div initial={reduceMotion ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.22 }}>
@@ -1284,34 +1306,39 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
             <Alias>— {item.alias}{item.campus ? ` · ${item.campus}` : ''}</Alias>
             <CardActions>
               {REACTIONS.map(({ key, label, Icon }) => (
-                <span key={key} aria-label={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 10px', fontWeight: 600, fontSize: 13.5, color: token.inkSoft }}>
+                <span key={key} aria-label={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 8px', fontWeight: 650, fontSize: 13.5, color: token.inkSoft }}>
                   <Icon size={17} /> {item.reactions[key]}
                 </span>
               ))}
-              <IconButton onPress={() => onShare(item)}><Share2 size={16} /> Gambar</IconButton>
-              {item.status === 'lolos' && (item.igMediaId
-                ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 10px', fontWeight: 700, fontSize: 13.5 }}>Sudah di Instagram</span>
-                : <IconButton isDisabled={igBusy === item.id} onPress={() => confirmAction({
+              <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={16} /> Gambar</IconButton>
+              <ActionMenu label="Aksi pengakuan saya" items={[
+                ...(item.status === 'lolos' ? [{
+                  id: 'instagram',
+                  label: item.igMediaId ? 'Sudah di Instagram' : igBusy === item.id ? 'Memposting…' : 'Posting ke IG',
+                  Icon: Instagram,
+                  disabled: !!item.igMediaId || igBusy === item.id,
+                  onAction: () => confirmAction({
                     title: 'Posting ke Instagram?',
                     body: 'Pengakuan ini akan diposting sebagai gambar ke @unsaid.official.menfess dan bisa dilihat publik. Mention Instagram di pengakuanmu ikut dimention di caption.',
                     confirmLabel: 'Posting',
                     onConfirm: () => postToInstagram(item),
-                  })}>
-                    {igBusy === item.id ? 'Memposting…' : 'Posting ke IG'}
-                  </IconButton>)}
-              <IconButton onPress={() => { setEditing(item.id); setEditText(item.text) }}>Edit</IconButton>
-              <span style={{ marginLeft: 'auto' }}>
-                <IconButton aria-label="Hapus pengakuan" onPress={() => confirmAction({
-                  title: 'Hapus pengakuan ini?',
-                  body: 'Pengakuan, reaksi, dan komentarnya akan hilang dari papan dan tidak bisa dikembalikan.',
-                  confirmLabel: 'Hapus', danger: true,
-                  onConfirm: async () => {
-                    const res = await fetch(`/api/posts/${item.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
-                    showToast((await res.json()).ok ? 'Pengakuan dihapus.' : 'Gagal menghapus pengakuan.')
-                    load()
-                  },
-                })}><Trash2 size={15} /> Hapus</IconButton>
-              </span>
+                  }),
+                }] : []),
+                { id: 'edit', label: 'Edit', Icon: Pencil, onAction: () => { setEditing(item.id); setEditText(item.text) } },
+                {
+                  id: 'delete', label: 'Hapus', Icon: Trash2, danger: true,
+                  onAction: () => confirmAction({
+                    title: 'Hapus pengakuan ini?',
+                    body: 'Pengakuan, reaksi, dan komentarnya akan hilang dari papan dan tidak bisa dikembalikan.',
+                    confirmLabel: 'Hapus', danger: true,
+                    onConfirm: async () => {
+                      const res = await fetch(`/api/posts/${item.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
+                      showToast((await res.json()).ok ? 'Pengakuan dihapus.' : 'Gagal menghapus pengakuan.')
+                      load()
+                    },
+                  }),
+                },
+              ]} />
             </CardActions>
             <Comments>
               {item.comments.length === 0 && <Note>Belum ada komentar masuk.</Note>}
