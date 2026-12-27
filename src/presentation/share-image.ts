@@ -195,7 +195,7 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   ctx.textAlign = 'center'
   ctx.fillStyle = '#C9CDD2'
   ctx.font = `600 31px ${bodyFont}, sans-serif`
-  ctx.fillText(`Hati ${item.reactions.hati}   ·   Peluk ${item.reactions.peluk}   ·   Tertawa ${item.reactions.tertawa}`, W / 2, footY)
+  ctx.fillText(`Hati ${item.reactions.hati}   ·   Api ${item.reactions.api}   ·   Tertawa ${item.reactions.tertawa}`, W / 2, footY)
   ctx.fillStyle = '#8A8D91'
   ctx.font = `600 28px ${bodyFont}, sans-serif`
   ctx.fillText('@unsaid.official.menfess', W / 2, footY + 56)
