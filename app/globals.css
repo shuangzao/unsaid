@@ -46,3 +46,10 @@ button, input, textarea { font-family: inherit; }
 .unsaid-suggestion-item small { color: #8A8D91; font-size: 12px; font-weight: 600; flex: none; }
 .unsaid-suggestion-item.is-selected, .unsaid-suggestion-item:hover { background: #262626; }
 .unsaid-suggestion-empty { padding: 12px; font-size: 13.5px; line-height: 1.55; color: #8A8D91; }
+
+/* Baris skeleton shimmer bersama (editor, pratinjau, loading komponen). */
+.unsaid-skel-line { border-radius: 8px;
+  background: linear-gradient(100deg, #262626 40%, #1C1C1C 50%, #262626 60%);
+  background-size: 200% 100%; animation: unsaid-shimmer 1.4s ease-in-out infinite; }
+@keyframes unsaid-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) { .unsaid-skel-line { animation: none; } }
