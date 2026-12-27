@@ -65,3 +65,15 @@ nama kampus terpilih (`kampus_nama`), papan bisa difilter per kampus.
 
 
 Emoji SVG: Twemoji (https://github.com/jdecked/twemoji), lisensi CC BY 4.0.
+
+## Routes (English code naming, Indonesian UI)
+
+- `/` board, `/write`, `/me`, `/campuses`, `/campuses/[id]`,
+  `/confessions/[id]`, `/explore`, `/rules`, `/about`
+- Legacy Indonesian routes redirect to the English routes.
+- Visual: editorial black-and-white paper (fiber texture, dog-ear folds,
+  crease lines, moderation stamp) with Instagram-gradient accents.
+- Instagram posting: owner posts an approved confession from `/me`;
+  server renders a 1080x1350 JPEG card at `/api/posts/[id]/card` and
+  publishes via Graph API container + publish. Instagram mentions are
+  stored separately and included in the caption.
