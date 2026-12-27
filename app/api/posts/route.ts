@@ -3,14 +3,14 @@ import { z } from 'zod'
 import { submitConfession } from '../../../src/application/submit-confession'
 import { BynaraModerationClient } from '../../../src/infrastructure/bynara-moderation-client'
 import { NeonPostRepository, NeonSearchRepository, neonConfigured } from '../../../src/infrastructure/neon-post-repository'
-import { CATEGORIES } from '../../../src/domain/confession'
+import { CATEGORIES, isValidInstagramUsername } from '../../../src/domain/confession'
 
 export async function GET(req: Request) {
   if (!neonConfigured()) return NextResponse.json({ configured: false, posts: [], nextCursor: null })
   const u = new URL(req.url).searchParams
   try {
     const result = await new NeonSearchRepository().searchBoard({
-      q: u.get('q') || '', category: u.get('category') || '', kampus: u.get('kampus') || '',
+      q: u.get('q') || '', category: u.get('category') || '', campus: u.get('campus') || '',
       range: u.get('range') || '', sort: u.get('sort') || 'terbaru',
       cursor: u.get('cursor') || '', limit: Number(u.get('limit') || 30),
     })
@@ -25,8 +25,9 @@ const inputSchema = z.object({
   category: z.enum(CATEGORIES),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   alias: z.string().max(24).default(''),
-  kampus: z.string().max(160).optional(),
+  campus: z.string().max(160).optional(),
   deviceId: z.string().min(8).max(80).regex(/^[A-Za-z0-9_-]+$/).optional(),
+  instagramMentions: z.array(z.string().max(30).refine(isValidInstagramUsername)).max(5).optional(),
 })
 
 export async function POST(req: Request) {
