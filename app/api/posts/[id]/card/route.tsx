@@ -54,8 +54,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const stampRotate = -9 + (seed % 7)
   const rings = [150, 250, 350, 450]
   const image = new ImageResponse((
-    <div style={{ width: '100%', height: '100%', display: 'flex', background: '#F4F5F7', padding: 64, fontFamily: 'Plus Jakarta Sans' }}>
-      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: '100%', background: '#FFFFFF', border: '2px solid #E2E5EA', borderRadius: 44, boxShadow: '0 34px 70px rgba(16,24,40,.18)', padding: '0 64px 48px', overflow: 'hidden' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', background: '#101010', padding: 64, fontFamily: 'Plus Jakarta Sans' }}>
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: '100%', background: '#161616', border: '2px solid #262626', borderRadius: 44, boxShadow: 'none', padding: '0 64px 48px', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: -190, right: -190, width: 560, height: 560, borderRadius: 999, background: art.bg, display: 'flex' }} />
         {rings.map((size, i) => (
           <div key={size} style={{ position: 'absolute', top: 90 - size / 2, right: 90 - size / 2, width: size, height: size, borderRadius: 999, display: 'flex',
@@ -68,21 +68,21 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
           {post.category.split('/')[0].toUpperCase()}
         </div>
         <div style={{ marginTop: 64, display: 'flex', alignItems: 'center', gap: 18 }}>
-          <div style={{ width: 72, height: 72, borderRadius: 22, background: IG_GRADIENT, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40, fontWeight: 800 }}>U</div>
+          <div style={{ width: 72, height: 72, borderRadius: 999, background: '#F3F5F7', color: '#101010', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40, fontWeight: 800 }}>U</div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1, color: '#16181D', display: 'flex' }}>Unsaid</div>
+            <div style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1, color: '#F3F5F7', display: 'flex' }}>Unsaid</div>
             <div style={{ fontSize: 24, fontWeight: 600, color: '#68707E', display: 'flex' }}>Tulis yang tak terucap</div>
           </div>
           <div style={{ marginLeft: 'auto', fontSize: 23, fontWeight: 800, color: art.ink, background: art.bg, borderRadius: 999, padding: '10px 20px', display: 'flex' }}>{post.category}</div>
         </div>
-        <div style={{ marginTop: 72, fontSize, fontWeight: 600, lineHeight: 1.45, color: '#16181D', display: 'flex' }}>{post.text}</div>
+        <div style={{ marginTop: 72, fontSize, fontWeight: 600, lineHeight: 1.45, color: '#F3F5F7', display: 'flex' }}>{post.text}</div>
         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{ width: 62, height: 62, borderRadius: 999, background: IG_GRADIENT, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ width: 54, height: 54, borderRadius: 999, background: '#FFFFFF', color: '#16181D', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 800 }}>{(post.alias || 'A').trim().charAt(0).toUpperCase()}</div>
+            <div style={{ width: 62, height: 62, borderRadius: 999, background: '#3A3A3A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 54, height: 54, borderRadius: 999, background: '#262626', color: '#F3F5F7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 800 }}>{(post.alias || 'A').trim().charAt(0).toUpperCase()}</div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ fontSize: 31, fontWeight: 800, color: '#16181D', display: 'flex' }}>{post.alias}</div>
+              <div style={{ fontSize: 31, fontWeight: 800, color: '#F3F5F7', display: 'flex' }}>{post.alias}</div>
               {post.campus ? <div style={{ fontSize: 24, fontWeight: 600, color: '#68707E', display: 'flex' }}>{post.campus.slice(0, 52)}</div> : null}
             </div>
           </div>
