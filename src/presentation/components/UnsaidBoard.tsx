@@ -51,28 +51,27 @@ const CATEGORY_THEME: Record<Category, { Icon: typeof Heart; bg: string; ink: st
 /* ---------- Emotion layout: profesional modern ---------- */
 const App = styled.div`min-height: 100dvh; background: ${token.paper}; color: ${token.ink};`
 /* Page wrapper luar: tanpa padding/margin global; jarak diatur di dalam tiap section. */
-const Wrap = styled.div`max-width: 1040px; margin: 0 auto; padding: 0;`
+const Wrap = styled.div`width: 100%; max-width: 640px; margin: 0 auto; padding: 0;
+  @media (min-width: 700px) { border-left: 1px solid ${token.line}; border-right: 1px solid ${token.line}; }`
 const TopBar = styled.header`
   position: sticky; top: 0; z-index: 40;
   background: rgba(16,16,16,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
-  > div { padding: 12px 20px; }
+  > div { padding: 12px 16px; }
 `
 const MastMeta = styled.div`display: none;`
 const MastRow = styled.div`display: flex; align-items: center; justify-content: space-between; gap: 14px;`
 const Brand = styled.span`display: inline-flex; align-items: center; gap: 10px; font-size: 22px; line-height: 1; font-weight: 800; letter-spacing: -.03em;
-  i { width: 34px; height: 34px; border-radius: 50%; background: ${token.ink}; color: #101010; font-style: normal;
+  i { width: 34px; height: 34px; border-radius: 50%; background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; color: ${token.ink}; font-style: normal;
       display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
       box-shadow: none; }`
-const Hero = styled.section`position: relative; padding: 28px 20px 22px;
+const Hero = styled.section`position: relative; padding: 28px 16px 22px;
   &::before { content: ''; position: absolute; inset: 0 0 auto; height: 420px; pointer-events: none;
     background-image: radial-gradient(circle, #2C2C2C 1.2px, transparent 1.2px); background-size: 22px 22px;
     -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); }
   > * { position: relative; }`
-const HeroGrid = styled.div`display: block;
-  @media (min-width: 860px) { display: grid; gap: 30px; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); }`
-const HeroCards = styled.div`display: none;
-  @media (min-width: 860px) { display: block; position: relative; min-height: 248px; margin-top: 0; }`
+const HeroGrid = styled.div`display: block;`
+const HeroCards = styled.div`display: none;`
 const MiniCard = styled.div`position: absolute; width: min(300px, 82%); background: ${token.surfaceRaised};
   border: 1px solid ${token.line}; border-radius: 18px; padding: 16px 18px;
   p { margin: 8px 0 10px; font-size: 15px; font-weight: 650; line-height: 1.55; }
@@ -95,19 +94,19 @@ const Lead = styled.p`margin: 0 0 22px; font-size: 16px; line-height: 1.7; color
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
 const Stats = styled.div`margin: 28px 0 0; display: flex; gap: 0; background: ${token.surfaceRaised}; border: 1px solid ${token.line};
   border-radius: 18px; overflow: hidden;
-  > span { flex: 1; padding: 14px 16px; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint}; line-height: 1.45; }
+  > span { flex: 1; min-width: 0; padding: 14px 12px; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint}; line-height: 1.45; }
   > span + span { border-left: 1px solid ${token.line}; }
   strong { display: block; color: ${token.ink}; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
   svg { color: ${token.inkSoft}; margin-bottom: 6px; display: block; }`
-const Main = styled.main`padding: 28px 20px 124px; border-top: 1px solid ${token.line};`
+const Main = styled.main`padding: 28px 16px 124px; border-top: 1px solid ${token.line};`
 const H2 = styled.h2`font-weight: 800; font-size: clamp(26px, 7vw, 36px); letter-spacing: -.03em; margin: 0 0 8px;`
 const Sub = styled.p`margin: 0 0 20px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
 const Toolbar = styled.div`display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;
   @media (min-width: 720px) { flex-direction: row; align-items: center; }`
 /* Baris filter ala Instagram: chip dan pill geser horizontal, pilihan lewat sheet bawah. */
 const FilterRow = styled.div`
-  display: flex; align-items: center; gap: 8px; min-height: 44px;
-  margin: 0 -20px 18px; padding: 2px 20px 6px; overflow-x: auto; scrollbar-width: none;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px;
+  margin: 0 -16px 10px; padding: 2px 16px 6px; overflow-x: auto; scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
   > * { flex: none; }
   .filter-divider { width: 1px; height: 22px; background: ${token.line}; margin: 0 2px; }
@@ -124,29 +123,29 @@ const Segmented = styled(ToggleButtonGroup)`
     border: 0; background: transparent; border-radius: 999px; padding: 8px 13px; min-height: 38px;
     font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft}; cursor: pointer; white-space: nowrap;
   }
-  button[data-selected] { background: ${token.surface}; color: ${token.ink}; box-shadow: 0 1px 4px rgba(16,24,40,.14); }
+  button[data-selected] { background: ${token.line}; color: ${token.ink}; }
   button[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 1px; }
 `
 const ChipRow = styled(ToggleButtonGroup)`
-  display: flex; flex-wrap: nowrap; gap: 8px; min-height: 42px; align-items: center;
+  display: flex; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; gap: 8px; min-height: 42px; align-items: center;
   margin: 0; padding: 2px 0; overflow-x: auto; scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
   > button { flex: none; }
 `
-const Masonry = styled.div`max-width: 640px; margin: 0 auto; min-height: 420px;`
+const Masonry = styled.div`margin: 0 -16px; min-height: 420px;`
 const Card = styled.article`
   position: relative; margin: 0; overflow: hidden; isolation: isolate;
   background: transparent;
-  border-bottom: 1px solid ${token.line}; padding: 16px 2px 12px 56px;
+  border-bottom: 1px solid ${token.line}; padding: 16px 16px 12px 72px;
   transition: background .2s ease;
 
   > *:not([data-art]) { position: relative; z-index: 1; }
   [data-art] { transition: transform .5s ease, opacity .5s ease; }
   &:hover { background: rgba(255,255,255,.02); }
-  &.quote { padding: 16px 2px 12px 56px; }
-  &.featured { padding: 16px 2px 12px; }
+  &.quote { padding: 16px 16px 12px 72px; }
+  &.featured { padding: 16px 16px 12px; margin: 0 -16px; }
   &.featured [data-avatar] { position: static; }
-  @media (max-width: 520px) { &:not(.featured) .cat-label { display: none; } }
+  @media (max-width: 520px) { .cat-label { display: none; } }
   &.featured small { color: rgba(255,255,255,.62); }
   &.featured button { color: rgba(255,255,255,.88); }
   &.featured button[data-hovered] { background: rgba(255,255,255,.1); color: #FFFFFF; }
@@ -171,7 +170,7 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
 const CardMeta = styled.div`display: flex; align-items: center; gap: 8px; margin-bottom: 3px; min-height: 24px;`
-const Avatar = styled.span`position: absolute; left: -54px; top: -2px; flex: none; width: 36px; height: 36px; border-radius: 50%;
+const Avatar = styled.span`position: absolute; left: -56px; top: -2px; flex: none; width: 36px; height: 36px; border-radius: 50%;
   i { width: 100%; height: 100%; border-radius: 50%; background: ${token.neutralSoft}; border: 1px solid ${token.lineStrong}; color: ${token.ink};
       display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 13.5px; }`
 const Who = styled.span`flex: 1; display: flex; align-items: baseline; gap: 7px; min-width: 0; line-height: 1.3;
@@ -191,24 +190,26 @@ const CardText = styled.p`margin: 0 0 10px; font-size: 15.5px; font-weight: 450;
   .quote & { font-size: 17px; font-weight: 550; line-height: 1.5; }
   .featured & { font-size: 17.5px; font-weight: 600; line-height: 1.52; }`
 const Alias = styled.p`margin: 0 0 12px; font-size: 13px; font-weight: 700; color: ${token.inkSoft};`
-const CardActions = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 10px;
-  margin: 4px 0 0 -9px; padding: 2px 0 0;
+const CardActions = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 14px;
+  @media (max-width: 380px) { gap: 8px; }
+  margin: 2px 0 0 -4px; padding: 2px 0 0;
   .featured & { border-top-color: rgba(255,255,255,.12); }`
 const ReactionButton = styled(ToggleButton)`
-  display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; cursor: pointer;
-  border-radius: 999px; padding: 6px 7px; min-height: 34px; font: inherit; font-weight: 550; font-size: 13px; color: ${token.inkSoft};
+  display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer;
+  border-radius: 0; padding: 6px 4px; min-height: 36px; font: inherit; font-weight: 500; font-size: 13px; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums;
-  transition: transform .15s ease, background .15s ease;
-  svg { transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
-  &[data-hovered] { background: ${token.neutralSoft}; color: ${token.ink}; }
-  &[data-pressed] { transform: scale(.94); }
-  &[data-pressed] svg { transform: scale(1.28); }
+  transition: transform .15s ease, color .15s ease;
+  svg { fill: none; stroke: ${token.ink}; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+  &[data-hovered] { background: none; color: ${token.inkSoft}; }
+  &[data-pressed] { transform: scale(.92); }
+  &[data-pressed] svg { transform: scale(1.22); }
+  &[data-selected] { background: none; color: ${token.ink}; font-weight: 650; }
   &[data-selected] svg { animation: unsaid-heart-pulse .38s cubic-bezier(.34,1.56,.64,1); }
-  @keyframes unsaid-heart-pulse { 0% { transform: scale(.6); } 55% { transform: scale(1.32); } 100% { transform: scale(1); } }
+  &.hati[data-selected] svg { fill: #FF3040; stroke: #FF3040; }
+  &.peluk[data-selected] svg, &.tertawa[data-selected] svg { fill: none; stroke: ${token.ink}; stroke-width: 2.4; }
+  @keyframes unsaid-heart-pulse { 0% { transform: scale(.6); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { svg { transition: none; } &[data-selected] svg { animation: none; } }
-  &[data-selected] { color: ${token.accentDark}; background: ${token.accentSoft}; }
-  &[data-selected] svg { fill: ${token.ink}; color: ${token.ink}; }
-  &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 1px; }
+  &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: 2px; border-radius: 8px; }
 `
 const MenuPopover = styled(Popover)`
   background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; border-radius: 16px;
@@ -319,14 +320,14 @@ const WriteLink = styled(Link)`
 `
 const LinkButton = styled(Link)`
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
-  border: 0; border-radius: 999px; padding: 11px 18px; min-height: 44px;
-  background: ${token.ink}; color: #101010; font-weight: 700; font-size: 14.5px;
-  &:hover { background: #D9DDE2; }
+  border: 1px solid ${token.lineStrong}; border-radius: 999px; padding: 11px 18px; min-height: 44px;
+  background: ${token.neutralSoft}; color: ${token.ink}; font-weight: 700; font-size: 14.5px;
+  &:hover { background: ${token.line}; }
   &:focus-visible { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
 const WriteButton = styled(Button)`
   flex: none; width: 52px; height: 52px; margin: 4px 8px; border-radius: 18px;
-  border: 0; background: ${token.ink}; color: #101010; cursor: pointer;
+  border: 1px solid ${token.lineStrong}; background: ${token.neutralSoft}; color: ${token.ink}; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
@@ -363,7 +364,7 @@ const Preview = styled.div`
   small { font-size: 13px; font-weight: 600; color: ${token.inkSoft}; }
 `
 const Note = styled.p`margin: 0; font-size: 12.5px; color: ${token.inkFaint}; line-height: 1.6;`
-const ErrorBox = styled.p`margin: 0; background: ${token.dangerSoft}; border: 1px solid #F0C8C4; color: ${token.danger}; border-radius: 14px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.55;`
+const ErrorBox = styled.p`margin: 0; background: ${token.dangerSoft}; border: 1px solid #5A2A26; color: ${token.danger}; border-radius: 14px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.55;`
 const SuggestList = styled.div`display: flex; flex-direction: column; border: 1px solid ${token.lineStrong}; border-radius: 16px; overflow: hidden; background: ${token.surfaceRaised}; box-shadow: ${shadowPop};`
 const SuggestItem = styled(Button)`
   display: flex; justify-content: space-between; gap: 12px; text-align: left; border: 0; cursor: pointer;
@@ -383,10 +384,11 @@ const Swatch = styled(ToggleButton)`
 const Toast = styled.div`
   position: fixed; left: 18px; right: 18px; margin: 0 auto; width: fit-content; z-index: 60;
   bottom: calc(78px + env(safe-area-inset-bottom)); max-width: calc(100vw - 36px);
-  background: ${token.ink}; color: #101010; font-weight: 650; font-size: 14px;
+  background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; color: ${token.ink}; font-weight: 650; font-size: 14px;
   padding: 12px 18px; border-radius: 999px; text-align: center; line-height: 1.5; box-shadow: ${shadowPop};
 `
-const PageMain = styled.main`max-width: 760px; margin: 0 auto; padding: 32px 20px 124px;`
+const PageMain = styled.main`width: 100%; max-width: 640px; margin: 0 auto; padding: 32px 16px 124px;
+  @media (min-width: 700px) { border-left: 1px solid ${token.line}; border-right: 1px solid ${token.line}; min-height: 100dvh; }`
 /* Bar atas halaman detail/explore: tombol kembali bulat + judul kecil, ala aplikasi sosial. */
 const PageTopBar = styled.div`display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
   h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
@@ -539,7 +541,7 @@ const ConfirmIcon = styled.span`width: 52px; height: 52px; border-radius: 17px; 
   &.danger { background: ${token.dangerSoft}; color: ${token.danger}; }`
 const RelatedCard = styled(Link)`display: block; text-decoration: none; color: inherit;
   background: transparent; border-bottom: 1px solid ${token.line};
-  border-radius: 0; padding: 16px 2px;
+  border-radius: 0; padding: 16px; margin: 0 -16px;
   transition: box-shadow .2s ease, transform .2s ease;
   &:hover { background: rgba(255,255,255,.02); }
   p { margin: 8px 0 6px; font-size: 15px; font-weight: 600; line-height: 1.55;
@@ -549,7 +551,7 @@ const DetailMeta = styled.div`display: flex; flex-wrap: wrap; gap: 6px 14px; ali
   > span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550;
     color: ${token.inkFaint}; }`
 const SkeletonCard = styled.div`background: transparent; border-bottom: 1px solid ${token.line};
-  padding: 24px 2px;
+  padding: 24px 16px; margin: 0 -16px;
   .line { border-radius: 8px; margin-bottom: 12px;
     background: linear-gradient(100deg, ${token.neutralSoft} 40%, ${token.paper} 50%, ${token.neutralSoft} 60%); background-size: 200% 100%;
     animation: unsaid-shimmer 1.4s ease-in-out infinite; }
@@ -1233,7 +1235,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
             if (changed) onReact(item.id, changed)
           }}>
           {REACTIONS.map(({ key, label, Icon }) => (
-            <ReactionButton key={key} id={key} aria-label={label}>
+            <ReactionButton key={key} id={key} className={key} aria-label={label}>
               <Icon size={20} strokeWidth={1.8} /> {item.reactions[key]}
             </ReactionButton>
           ))}
