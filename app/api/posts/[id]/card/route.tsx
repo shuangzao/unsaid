@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server'
 import { ImageResponse } from 'next/og'
-import { readFile } from 'fs/promises'
-import path from 'path'
-import sharp from 'sharp'
+import { PNG } from 'pngjs'
+import { encode as encodeJpeg } from 'jpeg-js'
 import { NeonBoardRepository, neonConfigured } from '../../../../../src/infrastructure/neon-post-repository'
 
 export const runtime = 'nodejs'
@@ -23,20 +22,30 @@ function hashSeed(text: string): number {
   return h >>> 0
 }
 
-async function fonts() {
-  const dir = path.join(process.cwd(), 'src/assets/fonts')
-  const [fraunces600, fraunces700, jakarta600, jakarta800] = await Promise.all([
-    readFile(path.join(dir, 'Fraunces-SemiBold.ttf')),
-    readFile(path.join(dir, 'Fraunces-Bold.ttf')),
-    readFile(path.join(dir, 'PlusJakartaSans-SemiBold.ttf')),
-    readFile(path.join(dir, 'PlusJakartaSans-ExtraBold.ttf')),
-  ])
-  return [
-    { name: 'Fraunces', data: fraunces600, weight: 600 as const, style: 'normal' as const },
-    { name: 'Fraunces', data: fraunces700, weight: 700 as const, style: 'normal' as const },
-    { name: 'Plus Jakarta Sans', data: jakarta600, weight: 600 as const, style: 'normal' as const },
-    { name: 'Plus Jakarta Sans', data: jakarta800, weight: 800 as const, style: 'normal' as const },
-  ]
+// Font diambil dari repo publik: fs/sharp tidak tersedia di Cloudflare
+// Workers, dan ImageResponse (satori) butuh ArrayBuffer font.
+const FONT_BASE = 'https://raw.githubusercontent.com/shuangzao/unsaid/main/src/assets/fonts'
+let fontsPromise: Promise<{ name: string; data: ArrayBuffer; weight: 600 | 700 | 800; style: 'normal' }[]> | null = null
+function fonts() {
+  if (!fontsPromise) {
+    const load = async (file: string) => {
+      const res = await fetch(`${FONT_BASE}/${file}`)
+      if (!res.ok) throw new Error(`font ${file} HTTP ${res.status}`)
+      return res.arrayBuffer()
+    }
+    fontsPromise = Promise.all([
+      load('Fraunces-SemiBold.ttf'),
+      load('Fraunces-Bold.ttf'),
+      load('PlusJakartaSans-SemiBold.ttf'),
+      load('PlusJakartaSans-ExtraBold.ttf'),
+    ]).then(([fraunces600, fraunces700, jakarta600, jakarta800]) => [
+      { name: 'Fraunces', data: fraunces600, weight: 600 as const, style: 'normal' as const },
+      { name: 'Fraunces', data: fraunces700, weight: 700 as const, style: 'normal' as const },
+      { name: 'Plus Jakarta Sans', data: jakarta600, weight: 600 as const, style: 'normal' as const },
+      { name: 'Plus Jakarta Sans', data: jakarta800, weight: 800 as const, style: 'normal' as const },
+    ]).catch((e) => { fontsPromise = null; throw e })
+  }
+  return fontsPromise
 }
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -94,9 +103,15 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       </div>
     </div>
   ), { width: 1080, height: 1350, fonts: await fonts() })
-  const png = Buffer.from(await image.arrayBuffer())
-  const jpeg = await sharp(png).jpeg({ quality: 90 }).toBuffer()
-  return new NextResponse(new Uint8Array(jpeg), {
-    headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' },
+  // Instagram hanya menerima JPEG; ImageResponse menghasilkan PNG.
+  // Konversi murni JS (pngjs + jpeg-js) agar jalan di Workers maupun Node.
+  const png = PNG.sync.read(Buffer.from(await image.arrayBuffer()))
+  const jpeg = encodeJpeg({ data: png.data, width: png.width, height: png.height }, 88)
+  return new NextResponse(new Uint8Array(jpeg.data), {
+    headers: {
+      'Content-Type': 'image/jpeg',
+      'Content-Length': String(jpeg.data.length),
+      'Cache-Control': 'public, max-age=3600',
+    },
   })
 }
