@@ -1,8 +1,8 @@
 import {
-  MAX_CONFESSION_LENGTH, MIN_CONFESSION_LENGTH,
+  MAX_CONFESSION_LENGTH, MIN_CONFESSION_LENGTH, extractHashtags, extractMentions,
   type Confession, type NewConfessionInput,
 } from '../domain/confession'
-import { moderateByLocalRules } from '../domain/moderation-rules'
+import { moderateFieldsLocally } from '../domain/moderation-rules'
 import type { ConfessionRepository, ModerationPort } from './ports'
 
 export type SubmitOutcome =
@@ -18,9 +18,15 @@ export async function submitConfession(
   const text = input.text.trim()
   if (text.length < MIN_CONFESSION_LENGTH) return { kind: 'rejected', reason: `Pengakuan minimal ${MIN_CONFESSION_LENGTH} karakter.` }
   if (text.length > MAX_CONFESSION_LENGTH) return { kind: 'rejected', reason: `Maksimal ${MAX_CONFESSION_LENGTH} karakter.` }
-  if (moderateByLocalRules(input.alias).decision === 'tolak') return { kind: 'rejected', reason: 'Nama samaran tidak lolos moderasi.' }
+  const fields = {
+    text, category: input.category, alias: input.alias, campus: input.campus,
+    instagramMentions: input.instagramMentions,
+    hashtags: extractHashtags(text), mentions: extractMentions(text),
+  }
+  const local = moderateFieldsLocally(fields)
+  if (local.decision === 'tolak') return { kind: 'rejected', reason: local.reason }
 
-  const verdict = await deps.moderation.moderate(text, input.category)
+  const verdict = await deps.moderation.moderate(fields)
   if (verdict.decision === 'tolak') return { kind: 'rejected', reason: verdict.reason }
 
   const confession = await deps.repository.create(
