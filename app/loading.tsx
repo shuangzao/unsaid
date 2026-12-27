@@ -6,12 +6,12 @@ const shimmer = {
 
 export default function Loading() {
   return (
-    <main style={{ minHeight: '100dvh', background: '#101010', color: '#F3F5F7', padding: '28px 18px', fontFamily: 'system-ui, sans-serif' }}>
+    <main style={{ minHeight: '100dvh', background: '#101010', color: '#F3F5F7', padding: '28px 16px', fontFamily: 'system-ui, sans-serif' }}>
       <style>{`@keyframes unsaid-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }`}</style>
-      <div style={{ maxWidth: 760, margin: '0 auto' }}>
+      <div style={{ maxWidth: 640, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 34 }}>
-          <div style={{ width: 34, height: 34, borderRadius: 11, background: '#F3F5F7', color: '#101010', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>U</div>
+          <div style={{ width: 34, height: 34, borderRadius: 11, background: '#1C1C1C', color: '#F3F5F7', border: '1px solid #3A3A3A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>U</div>
           <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-.03em' }}>Unsaid</div>
         </div>
         <div aria-hidden="true" style={{ ...shimmer, height: 26, width: '46%', borderRadius: 999, marginBottom: 18 }} />
@@ -23,13 +23,12 @@ export default function Loading() {
           { lines: ['95%', '80%', '48%'], dark: false },
         ].map((card, i) => (
           <div key={i} aria-hidden="true" style={{
-            background: card.dark ? '#17181D' : '#fff', border: `1px solid ${card.dark ? '#23262E' : '#E2E5EA'}`,
-            borderRadius: 20, padding: 20, marginBottom: 16, opacity: 1 - i * 0.18,
-            boxShadow: '0 10px 28px -14px rgba(16,24,40,.16)',
+            background: 'transparent', borderBottom: '1px solid #262626',
+            padding: '20px 0', opacity: 1 - i * 0.18,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
               <div style={{ width: 38, height: 38, borderRadius: '50%', padding: 2.5, background: '#262626' }}>
-                <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: card.dark ? '#17181D' : '#fff' }} />
+                <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: '#1C1C1C' }} />
               </div>
               <div style={{ ...shimmer, height: 12, width: '26%', borderRadius: 999 }} />
               <div style={{ ...shimmer, height: 22, width: 74, borderRadius: 999, marginLeft: 'auto' }} />
@@ -39,7 +38,7 @@ export default function Loading() {
             ))}
           </div>
         ))}
-        <p style={{ fontSize: 14, color: '#68707E' }}>Memuat papan…</p>
+        <p style={{ fontSize: 14, color: '#8A8D91' }}>Memuat papan…</p>
       </div>
     </main>
   )
