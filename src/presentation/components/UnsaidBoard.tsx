@@ -242,13 +242,13 @@ function UserAvatar({ seed, size = 36 }: { seed: string; size?: number }) {
     </Avatar>
   )
 }
-const InlineAvatar = styled.span`flex: 0 0 28px; flex-shrink: 0; min-width: 28px; width: 28px; height: 28px; border-radius: 50%; overflow: hidden;
+const InlineAvatar = styled.span`flex: 0 0 32px; flex-shrink: 0; min-width: 32px; width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
   background: ${token.neutralSoft}; line-height: 0; display: inline-flex;
   svg { display: block; width: 100%; height: 100%; }`
 function CommentAvatar({ seed }: { seed: string }) {
   return (
     <InlineAvatar aria-hidden="true">
-      <InitialAvatar name={(seed.includes('-') ? seed.slice(0, seed.lastIndexOf('-')) : seed) || 'Anonim'} size={28} />
+      <InitialAvatar name={(seed.includes('-') ? seed.slice(0, seed.lastIndexOf('-')) : seed) || 'Anonim'} size={32} />
     </InlineAvatar>
   )
 }
@@ -347,19 +347,25 @@ const TokenChip = styled(Button)`
   &[data-pressed] { opacity: .65; }
   &[data-focus-visible] { outline: 2px solid rgba(0,149,246,.55); outline-offset: 1px; }
 `
-const Comments = styled.div`margin-top: 10px; display: flex; flex-direction: column;`
+/* Komentar gaya Threads: avatar inisial 32px, garis thread vertikal
+   menghubungkan komentar, header satu baris, aksi ringkas, jarak napas. */
+const Comments = styled.div`margin-top: 6px; display: flex; flex-direction: column;`
 const CommentBox = styled.div`
-  border-top: 1px solid ${token.line}; padding: 12px 0 8px; display: flex; gap: 10px; position: relative;
-  > span { flex-shrink: 0; }
+  padding: 14px 0 6px; display: flex; gap: 12px; position: relative;
+  &:first-child { border-top: 1px solid ${token.line}; }
+  &:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 52px; bottom: -8px;
+    width: 2px; border-radius: 999px; background: ${token.line}; }
+  > span { flex-shrink: 0; position: relative; z-index: 1; }
   > div { flex: 1; min-width: 0; }
-  &.reply { margin-left: 38px; border-top: 0; padding-top: 8px; }
-  &.reply::before { content: ''; position: absolute; left: -25px; top: 0; bottom: 14px;
-    width: 2px; border-radius: 999px; background: ${token.lineStrong}; }
-  .featured & { background: transparent; color: ${token.ink}; }
-  strong { font-size: 14px; font-weight: 650; } span { font-size: 13px; color: ${token.inkFaint}; margin-left: 6px; }
-  p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.55; overflow-wrap: anywhere; }
+  &.reply { margin-left: 44px; padding-top: 10px; }
+  &.reply:not(:last-child)::after { left: 15px; }
+  .comment-head { display: flex; align-items: baseline; gap: 7px; min-width: 0; line-height: 1.35; }
+  .comment-head strong { flex: 0 1 auto; min-width: 0; font-size: 14.5px; font-weight: 650;
+    letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .comment-head span { flex: none; font-size: 13px; color: ${token.inkFaint}; white-space: nowrap; }
+  p { margin: 3px 0 0; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; color: ${token.ink}; }
 `
-const CommentActions = styled.div`display: flex; align-items: center; gap: 18px; margin: 4px 0 0 -4px;`
+const CommentActions = styled.div`display: flex; align-items: center; gap: 20px; margin: 6px 0 0 -4px;`
 const CommentActionButton = styled(Button)`
   display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent;
   padding: 5px 4px; min-height: 32px; cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -1658,8 +1664,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
               <CommentBox key={c.id} className={isReply ? 'reply' : ''}>
                 <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
                 <div>
-                  <strong>{c.alias}</strong>
-                  <span title={fullTime(c.at)}>{compactTime(c.at)}</span>
+                  <div className="comment-head"><strong title={c.alias}>{c.alias}</strong><span title={fullTime(c.at)}>{compactTime(c.at)}</span></div>
                   <p>{c.text}</p>
                   <CommentActions>
                     <CommentActionButton aria-label="Sukai komentar"
@@ -1701,7 +1706,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
                 <div ref={commentSentinel} role="status" aria-label="Memuat komentar berikutnya">
                   {[0, 1].map((i) => (
                     <SkeletonRow key={i} aria-hidden="true" style={{ opacity: 1 - i * 0.25, padding: '12px 0', borderBottom: 0 }}>
-                      <div className="avatar line" style={{ width: 28, height: 28 }} />
+                      <div className="avatar line" style={{ width: 32, height: 32 }} />
                       <div className="lines">
                         <div className="line" style={{ width: i ? '42%' : '30%', height: 11 }} />
                         <div className="line" style={{ width: i ? '68%' : '86%', height: 13, marginBottom: 2 }} />
@@ -2009,8 +2014,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
               <CommentBox key={c.id} className={c.parentId ? 'reply' : ''}>
                 <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
                 <div>
-                  <strong>{c.alias}</strong>
-                  <span title={fullTime(c.at)}>{compactTime(c.at)}{!c.readAt && c.ownerId !== deviceId ? ' · baru' : ''}</span>
+                  <div className="comment-head"><strong title={c.alias}>{c.alias}</strong><span title={fullTime(c.at)}>{compactTime(c.at)}{!c.readAt && c.ownerId !== deviceId ? ' · baru' : ''}</span></div>
                   <p>{c.text}</p>
                   <Note style={{ marginTop: 8 }}>di pengakuanmu: “{item.text.slice(0, 80)}{item.text.length > 80 ? '…' : ''}”</Note>
                   <CommentForm>
