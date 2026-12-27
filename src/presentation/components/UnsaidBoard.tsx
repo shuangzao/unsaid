@@ -205,8 +205,10 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
 const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 6px; min-height: 36px; min-width: 0;
-  &.me-meta { flex-wrap: wrap; row-gap: 6px; }
-  &.me-meta > span:nth-child(2) { flex: 1 1 150px; min-width: 150px; }`
+  &.me-meta { flex-wrap: nowrap; gap: 6px; }
+  &.me-meta > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+  &.me-meta .cat-label { margin-left: 0; }
+  @media (max-width: 360px) { &.me-meta { gap: 5px; } &.me-meta small { display: none; } }`
 const Avatar = styled.span`position: absolute; left: -56px; top: 0; flex: 0 0 36px; flex-shrink: 0; min-width: 36px; width: 36px; height: 36px;
   border-radius: 50%; overflow: hidden; background: ${token.neutralSoft}; line-height: 0;
   svg { display: block; width: 100%; height: 100%; }`
@@ -1338,7 +1340,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               <ExploreActions>
                 <PrimaryButton onPress={randomCard}><Shuffle size={16} /> Berikutnya</PrimaryButton>
                 <GhostButton onPress={() => router.push(`/confessions/${explore.id}`)}>Detail</GhostButton>
-                <GhostButton aria-label="Bagikan sebagai gambar" onPress={() => setShareItem(explore)}><Share2 size={16} /> Gambar</GhostButton>
+                <IconButton aria-label="Bagikan" onPress={() => setShareItem(explore)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></IconButton>
               </ExploreActions>
             </ExploreWrap>
           ) : (
@@ -1380,7 +1382,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               ))}
             </DetailMeta>
             <DetailActions>
-              <DetailActionButton onPress={() => setShareItem(detail)}><Share2 size={19} strokeWidth={1.8} /> Gambar</DetailActionButton>
+              <DetailActionButton aria-label="Bagikan" onPress={() => setShareItem(detail)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></DetailActionButton>
               <DetailActionButton isDisabled={copyBusy} onPress={async () => {
                 if (copyBusy) return
                 setCopyBusy(true)
@@ -1647,7 +1649,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
         <IconButton aria-label="Komentar" onPress={() => setOpen((v) => !v)}>
           <MessageCircle size={20} strokeWidth={1.8} /> {localComments.length}
         </IconButton>
-        <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={20} strokeWidth={1.8} /></IconButton>
+        <IconButton aria-label="Bagikan" onPress={() => onShare(item)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></IconButton>
         <ActionMenu label="Aksi lain" items={[{
           id: 'report', label: 'Laporkan', Icon: Flag,
           onAction: () => confirmAction({
@@ -1969,7 +1971,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
             <Alias>— {item.alias}{item.campus ? ` · ${item.campus}` : ''}</Alias>
             <CardActions>
               <ExploreReactions key={item.id} item={item} reactedKeys={reacted[item.id] || []} onReact={onReact} />
-              <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={16} /> Gambar</IconButton>
+              <IconButton aria-label="Bagikan" onPress={() => onShare(item)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></IconButton>
               <ActionMenu label="Aksi pengakuan saya" onOpen={() => checkInstagram(item)} items={[
                 ...(item.status === 'lolos' ? [{
                   id: 'instagram',
