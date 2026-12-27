@@ -8,14 +8,14 @@ import { NeonBoardRepository, neonConfigured } from '../../../../../src/infrastr
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-const IG_GRADIENT = 'linear-gradient(90deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)'
+const IG_GRADIENT = 'linear-gradient(90deg,#FEDA75,#FA7E1E,#C2255C,#962FBF,#4F5BD5)'
 const CATEGORY_ART: Record<string, { bg: string; ink: string; bar: string }> = {
-  'Cinta': { bg: '#FDF0F6', ink: '#B91C5C', bar: '#E7548C' },
-  'Sekolah/Kampus': { bg: '#EEF2FB', ink: '#4059A8', bar: '#5B7FD4' },
-  'Kerja': { bg: '#FFF4E8', ink: '#9A5B13', bar: '#E08A2E' },
-  'Keluarga': { bg: '#EAF6EF', ink: '#177245', bar: '#3FA46A' },
-  'Rahasia': { bg: '#F1EEFA', ink: '#5B4B9E', bar: '#7C6BC4' },
-  'Lucu': { bg: '#FFF8E1', ink: '#8A6D1F', bar: '#D9A514' },
+  'Cinta': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
+  'Sekolah/Kampus': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
+  'Kerja': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
+  'Keluarga': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
+  'Rahasia': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
+  'Lucu': { bg: '#EEF0F3', ink: '#474E5A', bar: '#B9C0CC' },
 }
 function hashSeed(text: string): number {
   let h = 2166136261
@@ -54,12 +54,12 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const stampRotate = -9 + (seed % 7)
   const rings = [150, 250, 350, 450]
   const image = new ImageResponse((
-    <div style={{ width: '100%', height: '100%', display: 'flex', background: '#F5F6F8', padding: 64, fontFamily: 'Plus Jakarta Sans' }}>
-      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: '100%', background: '#FFFFFF', border: '2px solid #E5E8EE', borderRadius: 44, boxShadow: '0 34px 70px rgba(16,24,40,.18)', padding: '0 64px 48px', overflow: 'hidden' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', background: '#F4F5F7', padding: 64, fontFamily: 'Plus Jakarta Sans' }}>
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: '100%', background: '#FFFFFF', border: '2px solid #E2E5EA', borderRadius: 44, boxShadow: '0 34px 70px rgba(16,24,40,.18)', padding: '0 64px 48px', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: -190, right: -190, width: 560, height: 560, borderRadius: 999, background: art.bg, display: 'flex' }} />
         {rings.map((size, i) => (
           <div key={size} style={{ position: 'absolute', top: 90 - size / 2, right: 90 - size / 2, width: size, height: size, borderRadius: 999, display: 'flex',
-            border: i === 1 ? '14px solid #D62976' : `4px solid ${art.bar}`, opacity: 0.72 - i * 0.14 }} />
+            border: i === 1 ? '14px solid #C2255C' : `4px solid ${art.bar}`, opacity: 0.72 - i * 0.14 }} />
         ))}
         <div style={{ position: 'absolute', right: 28, bottom: 150, fontFamily: 'Fraunces', fontSize: 340, fontWeight: 700, color: art.bar, opacity: 0.1, display: 'flex' }}>”</div>
         <div style={{ position: 'absolute', inset: 20, border: `3px solid ${art.bg}`, borderRadius: 32, display: 'flex' }} />
@@ -70,25 +70,25 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
         <div style={{ marginTop: 64, display: 'flex', alignItems: 'center', gap: 18 }}>
           <div style={{ width: 72, height: 72, borderRadius: 22, background: IG_GRADIENT, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40, fontWeight: 800 }}>U</div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1, color: '#111318', display: 'flex' }}>Unsaid</div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: '#8A919E', display: 'flex' }}>Tulis yang tak terucap</div>
+            <div style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1, color: '#16181D', display: 'flex' }}>Unsaid</div>
+            <div style={{ fontSize: 24, fontWeight: 600, color: '#68707E', display: 'flex' }}>Tulis yang tak terucap</div>
           </div>
           <div style={{ marginLeft: 'auto', fontSize: 23, fontWeight: 800, color: art.ink, background: art.bg, borderRadius: 999, padding: '10px 20px', display: 'flex' }}>{post.category}</div>
         </div>
-        <div style={{ marginTop: 72, fontSize, fontWeight: 600, lineHeight: 1.45, color: '#111318', display: 'flex' }}>{post.text}</div>
+        <div style={{ marginTop: 72, fontSize, fontWeight: 600, lineHeight: 1.45, color: '#16181D', display: 'flex' }}>{post.text}</div>
         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{ width: 62, height: 62, borderRadius: 999, background: IG_GRADIENT, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ width: 54, height: 54, borderRadius: 999, background: '#FFFFFF', color: '#111318', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 800 }}>{(post.alias || 'A').trim().charAt(0).toUpperCase()}</div>
+              <div style={{ width: 54, height: 54, borderRadius: 999, background: '#FFFFFF', color: '#16181D', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 800 }}>{(post.alias || 'A').trim().charAt(0).toUpperCase()}</div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ fontSize: 31, fontWeight: 800, color: '#111318', display: 'flex' }}>{post.alias}</div>
-              {post.campus ? <div style={{ fontSize: 24, fontWeight: 600, color: '#8A919E', display: 'flex' }}>{post.campus.slice(0, 52)}</div> : null}
+              <div style={{ fontSize: 31, fontWeight: 800, color: '#16181D', display: 'flex' }}>{post.alias}</div>
+              {post.campus ? <div style={{ fontSize: 24, fontWeight: 600, color: '#68707E', display: 'flex' }}>{post.campus.slice(0, 52)}</div> : null}
             </div>
           </div>
-          <div style={{ marginTop: 36, paddingTop: 28, borderTop: '2px solid #E5E8EE', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 25, fontWeight: 700, color: '#B91C5C', display: 'flex' }}>@unsaid.official.menfess</div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: '#8A919E', display: 'flex' }}>No. {serial} · unsaid-shuangzao.vercel.app</div>
+          <div style={{ marginTop: 36, paddingTop: 28, borderTop: '2px solid #E2E5EA', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontSize: 25, fontWeight: 700, color: '#A61E4D', display: 'flex' }}>@unsaid.official.menfess</div>
+            <div style={{ fontSize: 24, fontWeight: 600, color: '#68707E', display: 'flex' }}>No. {serial} · unsaid-shuangzao.vercel.app</div>
           </div>
         </div>
       </div>

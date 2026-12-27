@@ -1,12 +1,12 @@
 const shimmer = {
-  background: 'linear-gradient(100deg, #EEF0F3 40%, #F7F8FA 50%, #EEF0F3 60%)',
+  background: 'linear-gradient(100deg, #EEF0F3 40%, #F4F5F7 50%, #EEF0F3 60%)',
   backgroundSize: '200% 100%',
   animation: 'unsaid-shimmer 1.4s ease-in-out infinite',
 } as const
 
 export default function Loading() {
   return (
-    <main style={{ minHeight: '100dvh', background: '#F5F6F8', color: '#111318', padding: '28px 18px', fontFamily: 'system-ui, sans-serif' }}>
+    <main style={{ minHeight: '100dvh', background: '#F4F5F7', color: '#16181D', padding: '28px 18px', fontFamily: 'system-ui, sans-serif' }}>
       <style>{`@keyframes unsaid-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }`}</style>
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
@@ -23,7 +23,7 @@ export default function Loading() {
           { lines: ['95%', '80%', '48%'], dark: false },
         ].map((card, i) => (
           <div key={i} aria-hidden="true" style={{
-            background: card.dark ? '#17181D' : '#fff', border: `1px solid ${card.dark ? '#26282F' : '#E5E8EE'}`,
+            background: card.dark ? '#17181D' : '#fff', border: `1px solid ${card.dark ? '#23262E' : '#E2E5EA'}`,
             borderRadius: 20, padding: 20, marginBottom: 16, opacity: 1 - i * 0.18,
             boxShadow: '0 10px 28px -14px rgba(16,24,40,.16)',
           }}>
@@ -39,7 +39,7 @@ export default function Loading() {
             ))}
           </div>
         ))}
-        <p style={{ fontSize: 14, color: '#8A919E' }}>Memuat papan…</p>
+        <p style={{ fontSize: 14, color: '#68707E' }}>Memuat papan…</p>
       </div>
     </main>
   )

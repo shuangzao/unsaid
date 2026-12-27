@@ -13,17 +13,19 @@ import {
 
 /** Token Unsaid profesional: netral terang, permukaan putih, aksen gradien IG terbatas. */
 export const token = {
-  paper: '#F5F6F8',
+  paper: '#F4F5F7',
   surface: '#FFFFFF',
-  ink: '#111318',
-  inkSoft: '#4B5563',
-  inkFaint: '#8A919E',
-  line: '#E5E8EE',
-  lineStrong: '#D3D9E2',
-  accent: '#D62976',
-  accentDark: '#B91C5C',
-  accentSoft: '#FDF0F6',
-  danger: '#C0262C',
+  ink: '#16181D',
+  inkSoft: '#474E5A',
+  inkFaint: '#68707E',
+  line: '#E2E5EA',
+  lineStrong: '#C7CDD6',
+  neutralSoft: '#EEF0F3',
+  accent: '#C2255C',
+  accentDark: '#A61E4D',
+  accentSoft: '#FBEFF3',
+  danger: '#B42318',
+  dangerSoft: '#FDF0EF',
 }
 export const shadowCard = '0 1px 2px rgba(16,24,40,.04), 0 10px 28px -14px rgba(16,24,40,.16)'
 export const shadowPop = '0 2px 6px rgba(16,24,40,.06), 0 22px 48px -18px rgba(16,24,40,.28)'
@@ -31,44 +33,44 @@ export const instagramGradient = 'linear-gradient(45deg, #FEDA75 0%, #FA7E1E 28%
 
 export const PrimaryButton = styled(AriaButton)`
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border: 0; border-radius: 999px; padding: 12px 22px; box-shadow: 0 8px 20px -8px rgba(214,41,118,.55);
-  background: ${instagramGradient}; color: #FFFFFF; text-shadow: 0 1px 2px rgba(20,19,17,.35); font: inherit; font-weight: 700; font-size: 15px;
-  cursor: pointer; min-height: 46px;
-  &[data-hovered] { filter: saturate(1.15) brightness(1.03); }
+  border: 0; border-radius: 999px; padding: 12px 22px; box-shadow: 0 6px 16px -8px rgba(22,24,29,.45);
+  background: ${token.ink}; color: #FFFFFF; font: inherit; font-weight: 700; font-size: 15px;
+  cursor: pointer; min-height: 46px; white-space: nowrap;
+  &[data-hovered] { background: #23262E; }
   &[data-pressed] { transform: translateY(1px); }
   &[data-disabled] { opacity: .55; cursor: default; }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 2px; }
 `
 export const GhostButton = styled(AriaButton)`
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   border: 1px solid ${token.line}; border-radius: 999px; padding: 11px 18px;
   background: ${token.surface}; box-shadow: 0 1px 2px rgba(16,24,40,.04); color: ${token.ink}; font: inherit; font-weight: 600; font-size: 14.5px;
-  cursor: pointer; min-height: 44px;
+  cursor: pointer; min-height: 44px; white-space: nowrap;
   &[data-hovered] { background: ${token.surface}; border-color: ${token.inkFaint}; }
   &[data-disabled] { opacity: .55; }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 2px; }
 `
 export const QuietButton = styled(AriaButton)`
   display: inline-flex; align-items: center; gap: 6px;
   border: 0; background: none; padding: 6px 4px; color: ${token.accent};
   font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer;
   &[data-hovered] { text-decoration: underline; }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; border-radius: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 2px; border-radius: 2px; }
 `
 export const IconButton = styled(AriaButton)`
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   border: 0; background: none; border-radius: 999px; padding: 8px; min-width: 38px; min-height: 38px;
   color: ${token.inkSoft}; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
-  &[data-hovered] { background: #F1F3F6; color: ${token.ink}; }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 1px; }
+  &[data-hovered] { background: ${token.neutralSoft}; color: ${token.ink}; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 1px; }
 `
 export const Chip = styled(AriaToggleButton)`
   display: inline-flex; align-items: center; gap: 6px; min-height: 38px;
   border: 1px solid ${token.line}; border-radius: 999px; padding: 7px 14px;
   background: ${token.surface}; color: ${token.inkSoft}; font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer;
   &[data-hovered] { border-color: ${token.lineStrong}; color: ${token.ink}; }
-  &[data-selected] { background: ${instagramGradient}; border-color: transparent; color: #FFFFFF; box-shadow: 0 6px 16px -8px rgba(214,41,118,.6); }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
+  &[data-selected] { background: ${token.ink}; border-color: ${token.ink}; color: #FFFFFF; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 2px; }
 `
 export const Field = styled(AriaTextField)`
   display: flex; flex-direction: column; gap: 7px;
@@ -80,7 +82,7 @@ const inputCss = `
   width: 100%; border: 1px solid ${token.line}; border-radius: 14px;
   padding: 12px 14px; font: inherit; font-size: 15px; background: ${token.surface}; color: ${token.ink};
   outline: none;
-  &[data-focused] { border-color: ${token.accent}; box-shadow: 0 0 0 4px rgba(214,41,118,.12); }
+  &[data-focused] { border-color: ${token.accent}; box-shadow: 0 0 0 4px rgba(194,37,92,.12); }
   &::placeholder { color: ${token.inkFaint}; }
 `
 export const TextInput = styled(AriaInput)`${inputCss}`
@@ -92,7 +94,7 @@ export const SearchBox = styled(AriaSearchField)`
   flex: 1; display: flex; align-items: center; gap: 9px;
   border: 1px solid ${token.line}; border-radius: 999px; padding: 0 16px; box-shadow: 0 1px 2px rgba(16,24,40,.04);
   background: ${token.surface}; color: ${token.inkFaint}; min-height: 46px;
-  &[data-focused] { border-color: ${token.accent}; box-shadow: 0 0 0 4px rgba(214,41,118,.12); }
+  &[data-focused] { border-color: ${token.accent}; box-shadow: 0 0 0 4px rgba(194,37,92,.12); }
   input {
     flex: 1; border: 0; outline: 0; background: transparent; font: inherit;
     font-size: 15px; color: ${token.ink}; min-width: 0; padding: 12px 0;
@@ -114,9 +116,9 @@ const SelectButton = styled(AriaButton)`
   background: ${token.surface}; color: ${token.ink}; font: inherit; font-weight: 600; font-size: 13.5px; letter-spacing: -.01em;
   cursor: pointer; width: 100%; transition: border-color .15s ease, box-shadow .15s ease;
   &[data-hovered] { border-color: ${token.inkFaint}; }
-  &[aria-expanded='true'] { border-color: ${token.accent}; box-shadow: 0 0 0 4px rgba(214,41,118,.12); }
+  &[aria-expanded='true'] { border-color: ${token.accent}; box-shadow: 0 0 0 4px rgba(194,37,92,.12); }
   &[aria-expanded='true'] svg { transform: rotate(180deg); }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 2px; }
   svg { color: ${token.inkFaint}; flex: none; transition: transform .18s ease; }
   .select-text { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
   .select-value-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -138,7 +140,7 @@ const SelectItem = styled(AriaListBoxItem)`
   cursor: pointer; outline: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   &[data-focused] { background: ${token.accentSoft}; }
   &[data-selected] { color: ${token.accentDark}; font-weight: 750; }
-  &[data-selected]::after { content: '✓'; color: #D62976; font-weight: 800; }
+  &[data-selected]::after { content: '✓'; color: ${token.accent}; font-weight: 800; }
 `
 
 export function FilterSelect({ label, value, options, onChange }: {

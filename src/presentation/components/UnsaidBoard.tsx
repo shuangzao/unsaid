@@ -40,12 +40,12 @@ const REACTIONS: { key: ReactionKey; label: string; Icon: typeof Heart }[] = [
 ]
 
 const CATEGORY_THEME: Record<Category, { Icon: typeof Heart; bg: string; ink: string; bar: string }> = {
-  'Cinta': { Icon: Heart, bg: '#FDF0F6', ink: '#B91C5C', bar: '#E7548C' },
-  'Sekolah/Kampus': { Icon: GraduationCap, bg: '#EEF2FB', ink: '#4059A8', bar: '#5B7FD4' },
-  'Kerja': { Icon: Briefcase, bg: '#FFF4E8', ink: '#9A5B13', bar: '#E08A2E' },
-  'Keluarga': { Icon: Home, bg: '#EAF6EF', ink: '#177245', bar: '#3FA46A' },
-  'Rahasia': { Icon: EyeOff, bg: '#F1EEFA', ink: '#5B4B9E', bar: '#7C6BC4' },
-  'Lucu': { Icon: Laugh, bg: '#FFF8E1', ink: '#8A6D1F', bar: '#D9A514' },
+  'Cinta': { Icon: Heart, bg: token.neutralSoft, ink: token.inkSoft, bar: '#B9C0CC' },
+  'Sekolah/Kampus': { Icon: GraduationCap, bg: token.neutralSoft, ink: token.inkSoft, bar: '#B9C0CC' },
+  'Kerja': { Icon: Briefcase, bg: token.neutralSoft, ink: token.inkSoft, bar: '#B9C0CC' },
+  'Keluarga': { Icon: Home, bg: token.neutralSoft, ink: token.inkSoft, bar: '#B9C0CC' },
+  'Rahasia': { Icon: EyeOff, bg: token.neutralSoft, ink: token.inkSoft, bar: '#B9C0CC' },
+  'Lucu': { Icon: Laugh, bg: token.neutralSoft, ink: token.inkSoft, bar: '#B9C0CC' },
 }
 
 /* ---------- Emotion layout: profesional modern ---------- */
@@ -53,11 +53,8 @@ const App = styled.div`min-height: 100dvh; background: ${token.paper}; color: ${
 const Wrap = styled.div`max-width: 1040px; margin: 0 auto; padding: 0 18px;`
 const TopBar = styled.header`
   position: sticky; top: 0; z-index: 40;
-  background: rgba(255,255,255,.9); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  background: rgba(255,255,255,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
-  box-shadow: 0 1px 0 rgba(255,255,255,.8), 0 12px 28px -24px rgba(16,24,40,.35);
-  &::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-    background: ${instagramGradient}; opacity: .85; }
   > div { padding-top: 11px; padding-bottom: 11px; }
 `
 const MastMeta = styled.div`display: none;`
@@ -65,10 +62,10 @@ const MastRow = styled.div`display: flex; align-items: center; justify-content: 
 const Brand = styled.span`display: inline-flex; align-items: center; gap: 10px; font-size: 22px; line-height: 1; font-weight: 800; letter-spacing: -.03em;
   i { width: 34px; height: 34px; border-radius: 11px; background: ${instagramGradient}; color: #fff; font-style: normal;
       display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
-      box-shadow: 0 8px 18px -8px rgba(214,41,118,.65); }`
+      box-shadow: none; }`
 const Hero = styled.section`position: relative; padding: 44px 0 8px;
   &::before { content: ''; position: absolute; inset: 0 -18px auto; height: 420px; pointer-events: none;
-    background-image: radial-gradient(circle, #D9DEE7 1.2px, transparent 1.2px); background-size: 22px 22px;
+    background-image: radial-gradient(circle, #D8DDE5 1.2px, transparent 1.2px); background-size: 22px 22px;
     -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); }
   > * { position: relative; }`
 const HeroGrid = styled.div`display: block;
@@ -80,19 +77,18 @@ const MiniCard = styled.div`position: absolute; width: min(300px, 82%); backgrou
   p { margin: 8px 0 10px; font-size: 15px; font-weight: 650; line-height: 1.55; }
   small { color: ${token.inkFaint}; font-weight: 600; font-size: 12px; }
   &.back { top: 0; right: 0; transform: rotate(3.5deg); opacity: .92; }
-  &.front { bottom: 0; left: 0; transform: rotate(-2.5deg); border-top: 4px solid transparent;
-    background: linear-gradient(${token.surface}, ${token.surface}) padding-box, ${instagramGradient} border-box; }`
+  &.front { bottom: 0; left: 0; transform: rotate(-2.5deg); border-top: 3px solid ${token.accent}; }`
 const SectionEyebrow = styled.p`margin: 0 0 8px; display: flex; align-items: center; gap: 10px;
   font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: ${token.accentDark};
-  &::after { content: ''; height: 1px; flex: 0 0 44px; background: ${instagramGradient}; border-radius: 999px; }`
+  &::after { content: ''; height: 1px; flex: 0 0 44px; background: ${token.lineStrong}; }`
 const Eyebrow = styled.p`margin: 0 0 16px; display: inline-flex; align-items: center; gap: 8px;
   font-size: 12px; font-weight: 700; letter-spacing: .04em; color: ${token.accentDark};
-  background: ${token.accentSoft}; border: 1px solid #F6D9E7; border-radius: 999px; padding: 6px 12px;
-  &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: ${instagramGradient}; }`
+  background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 999px; padding: 6px 12px;
+  &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: ${token.accent}; }`
 const H1 = styled.h1`
   font-weight: 800; letter-spacing: -.035em;
   font-size: clamp(34px, 9vw, 56px); line-height: 1.08; margin: 0 0 16px; max-width: 660px;
-  em { font-style: normal; background: ${instagramGradient}; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  em { font-style: normal; color: ${token.accentDark}; }
 `
 const Lead = styled.p`margin: 0 0 26px; font-size: 16px; line-height: 1.7; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
@@ -101,7 +97,7 @@ const Stats = styled.div`margin: 30px 0 0; display: flex; gap: 0; background: ${
   > span { flex: 1; padding: 16px 18px; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint}; line-height: 1.45; }
   > span + span { border-left: 1px solid ${token.line}; }
   strong { display: block; color: ${token.ink}; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
-  svg { color: ${token.accent}; margin-bottom: 6px; display: block; }`
+  svg { color: ${token.inkSoft}; margin-bottom: 6px; display: block; }`
 const Main = styled.main`padding: 34px 0 150px;`
 const H2 = styled.h2`font-weight: 800; font-size: clamp(26px, 7vw, 36px); letter-spacing: -.03em; margin: 0 0 8px;`
 const Sub = styled.p`margin: 0 0 24px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
@@ -115,14 +111,14 @@ const FilterBar = styled.div`
   @media (min-width: 720px) { > :last-child { grid-column: auto; } }
 `
 const Segmented = styled(ToggleButtonGroup)`
-  display: flex; border: 1px solid ${token.line}; border-radius: 999px; padding: 4px; background: #EEF0F3;
+  display: flex; border: 1px solid ${token.line}; border-radius: 999px; padding: 4px; background: ${token.neutralSoft};
   button {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     border: 0; background: transparent; border-radius: 999px; padding: 8px 13px; min-height: 38px;
     font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft}; cursor: pointer; white-space: nowrap;
   }
   button[data-selected] { background: ${token.surface}; color: ${token.ink}; box-shadow: 0 1px 4px rgba(16,24,40,.14); }
-  button[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); outline-offset: 1px; }
+  button[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 1px; }
 `
 const ChipRow = styled(ToggleButtonGroup)`display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; min-height: 38px;`
 const Masonry = styled.div`columns: 1; column-gap: 18px; margin-top: 6px; min-height: 420px;
@@ -130,13 +126,13 @@ const Masonry = styled.div`columns: 1; column-gap: 18px; margin-top: 6px; min-he
 const Card = styled.article`
   position: relative; break-inside: avoid; margin: 0 0 18px; overflow: hidden; isolation: isolate;
   background:
-    radial-gradient(320px 200px at var(--orb-x, 88%) -40px, var(--cat-bg, #F1F3F6) 0%, transparent 62%),
+    radial-gradient(320px 200px at var(--orb-x, 88%) -40px, var(--cat-bg, ${token.neutralSoft}) 0%, transparent 62%),
     ${token.surface};
   border: 1px solid ${token.line}; border-radius: 22px; padding: 18px 18px 12px;
   box-shadow: ${shadowCard}, inset 0 1px 0 rgba(255,255,255,.9);
   transition: box-shadow .25s ease, transform .25s ease;
   &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 2;
-    background: linear-gradient(90deg, var(--cat-bar, ${token.lineStrong}), ${'#D62976'} 55%, ${'#962FBF'}); }
+    background: var(--cat-bar, ${token.lineStrong}); }
   &::after { content: ''; position: absolute; inset: 7px; border: 1px solid var(--cat-bg, ${token.line});
     border-radius: 16px; pointer-events: none; z-index: 0; opacity: .85; }
   > *:not([data-art]) { position: relative; z-index: 1; }
@@ -149,24 +145,23 @@ const Card = styled.article`
       linear-gradient(150deg, var(--cat-bg, ${token.surface}), ${token.surface} 78%);
     padding: 24px 22px 14px; }
   &.quote::before { height: 0; }
-  &.featured { color: #FFFFFF; border-color: #26282F; padding: 26px 24px 14px;
+  &.featured { color: #FFFFFF; border-color: #23262E; padding: 26px 24px 14px;
     background:
-      radial-gradient(420px 260px at 92% -60px, rgba(214,41,118,.38) 0%, transparent 58%),
-      radial-gradient(340px 240px at -10% 108%, rgba(79,91,213,.34) 0%, transparent 58%),
-      linear-gradient(160deg, #1D1E25, #121318 72%); }
-  &.featured::before { height: 5px; background: ${instagramGradient}; }
+      radial-gradient(420px 260px at 92% -60px, rgba(194,37,92,.16) 0%, transparent 58%),
+      linear-gradient(160deg, #1B1D23, #121318 72%); }
+  &.featured::before { height: 3px; background: ${instagramGradient}; }
   &.featured::after { border-color: rgba(255,255,255,.1); }
   &.featured small { color: rgba(255,255,255,.62); }
   &.featured button { color: rgba(255,255,255,.88); }
   &.featured button[data-hovered] { background: rgba(255,255,255,.1); color: #FFFFFF; }
-  &.featured button[data-selected] { background: rgba(214,41,118,.28); color: #FFD7E8; }
+  &.featured button[data-selected] { background: rgba(255,255,255,.14); color: #FFFFFF; }
   @media (prefers-reduced-motion: reduce) { &, [data-art] { transition: none; } &:hover { transform: none; } }
 `
 const CardArtWrap = styled.div`position: absolute; top: -34px; right: -34px; width: 190px; height: 190px;
-  z-index: 0; pointer-events: none; opacity: .58;
+  z-index: 0; pointer-events: none; opacity: .42;
   &.flip { right: auto; left: -34px; transform: scaleX(-1); }
   article:hover &.flip { transform: scaleX(-1) translate(-6px, 6px) scale(1.06) rotate(-2deg); }
-  .featured & { opacity: .95; }`
+  .featured & { opacity: .8; }`
 const GhostGlyph = styled.span`position: absolute; right: 10px; bottom: 34px; z-index: 0; pointer-events: none;
   font-family: var(--font-display), serif; font-size: 120px; line-height: 1; font-weight: 700;
   color: var(--cat-bar, ${token.lineStrong}); opacity: .09; user-select: none;
@@ -176,31 +171,27 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
   font-size: 9.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
   color: var(--cat-ink, ${token.inkSoft}); border: 1.5px solid currentColor; outline: 1px solid currentColor; outline-offset: 2.5px;
   border-radius: 5px; padding: 3px 7px; opacity: .55; mix-blend-mode: multiply;
-  .featured & { color: #FFD7E8; mix-blend-mode: normal; opacity: .8; }`
+  .featured & { color: rgba(255,255,255,.65); mix-blend-mode: normal; opacity: .8; }`
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
 const CardMeta = styled.div`display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; row-gap: 8px;`
-const Avatar = styled.span`position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; padding: 2.5px;
+const Avatar = styled.span`position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; padding: 2px;
   background: conic-gradient(from 210deg, #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5, #FEDA75);
-  box-shadow: 0 6px 14px -6px rgba(214,41,118,.55);
-  &::after { content: ''; position: absolute; inset: -5px; border-radius: 50%;
-    border: 1.5px dashed var(--cat-bar, ${token.lineStrong}); opacity: .5; transition: transform .6s ease; }
-  article:hover &::after { transform: rotate(50deg); }
-  @media (prefers-reduced-motion: reduce) { &::after { transition: none; } }
   i { width: 100%; height: 100%; border-radius: 50%; background: ${token.surface}; color: ${token.ink};
       display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 15px; }`
 const Who = styled.span`flex: 1 1 118px; display: flex; flex-direction: column; min-width: 118px; line-height: 1.3;
   strong { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  small { font-size: 12px; color: ${token.inkFaint}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`
+  small { font-size: 12px; color: ${token.inkFaint}; }`
 const CategoryLabel = styled.span`flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
   font-size: 11.5px; font-weight: 750; color: var(--cat-ink, ${token.inkSoft});
-  background: var(--cat-bg, #F1F3F6); border-radius: 999px; padding: 5px 10px;
+  background: var(--cat-bg, ${token.neutralSoft}); border-radius: 999px; padding: 5px 10px;
   .featured & { background: rgba(255,255,255,.13); color: #FFFFFF; }`
 const FeaturedBadge = styled.span`display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800;
-  letter-spacing: .05em; text-transform: uppercase; color: #FFFFFF; background: ${instagramGradient};
+  letter-spacing: .05em; text-transform: uppercase; color: #FFFFFF; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
   border-radius: 999px; padding: 4px 10px; margin-bottom: 14px;`
-const SeedLabel = styled.span`font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ${token.accentDark};
-  background: ${token.accentSoft}; border-radius: 999px; padding: 4px 8px;`
+const SeedLabel = styled.span`font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ${token.inkSoft};
+  background: ${token.neutralSoft}; border-radius: 999px; padding: 4px 8px;
+  .featured & { background: rgba(255,255,255,.12); color: rgba(255,255,255,.85); }`
 const TimeLabel = styled.span`font-size: 12px; color: ${token.inkFaint}; white-space: nowrap;`
 const CardText = styled.p`margin: 0 0 12px; font-size: 16.5px; font-weight: 550; line-height: 1.62; overflow-wrap: anywhere; cursor: pointer;
   .quote & { font-family: var(--font-display), Georgia, serif; font-size: 21px; font-weight: 650; line-height: 1.48; letter-spacing: -.005em; }
@@ -208,26 +199,26 @@ const CardText = styled.p`margin: 0 0 12px; font-size: 16.5px; font-weight: 550;
 const Alias = styled.p`margin: 0 0 12px; font-size: 13px; font-weight: 700; color: ${token.inkSoft};`
 const CardActions = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 2px;
   margin: 4px -8px 2px; padding: 6px 8px; border-radius: 14px;
-  background: linear-gradient(90deg, var(--cat-bg, #F7F8FA), transparent 85%);
+  background: linear-gradient(90deg, var(--cat-bg, ${token.neutralSoft}), transparent 85%);
   .featured & { background: linear-gradient(90deg, rgba(255,255,255,.09), transparent 85%); }`
 const ReactionButton = styled(ToggleButton)`
   display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer;
   border-radius: 999px; padding: 8px 10px; min-height: 38px; font: inherit; font-weight: 600; font-size: 13.5px; color: ${token.inkSoft};
   transition: transform .15s ease, background .15s ease;
-  &[data-hovered] { background: #F1F3F6; color: ${token.ink}; }
+  &[data-hovered] { background: ${token.neutralSoft}; color: ${token.ink}; }
   &[data-pressed] { transform: scale(.92); }
   &[data-selected] { color: ${token.accentDark}; background: ${token.accentSoft}; }
-  &[data-selected] svg { fill: #F9C6DC; color: ${token.accent}; }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); outline-offset: 1px; }
+  &[data-selected] svg { fill: #F3C2D4; color: ${token.accent}; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 1px; }
 `
 const TokenChip = styled(Button)`
   border: 0; background: none; color: ${token.accentDark}; font: inherit; font-weight: 700;
   border-radius: 6px; padding: 0 2px; cursor: pointer;
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); }
 `
 const Comments = styled.div`margin-top: 12px; border-top: 1px solid ${token.line}; padding-top: 14px; display: flex; flex-direction: column; gap: 10px;`
 const CommentBox = styled.div`
-  background: #F7F8FA; border: 1px solid ${token.line}; border-radius: 14px; padding: 10px 12px;
+  background: ${token.paper}; border: 1px solid ${token.line}; border-radius: 14px; padding: 10px 12px;
   &.reply { margin-left: 20px; }
   .featured & { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); color: #FFFFFF; }
   strong { font-size: 13px; } span { font-size: 11.5px; color: ${token.inkFaint}; margin-left: 6px; }
@@ -237,25 +228,23 @@ const CommentForm = styled.div`display: flex; gap: 8px; align-items: stretch;
   > div { flex: 1; }`
 const Empty = styled.div`
   text-align: center; padding: 52px 22px; border: 1.5px dashed ${token.lineStrong}; border-radius: 24px;
-  background: radial-gradient(circle at 50% 0%, ${token.accentSoft}, ${token.surface} 62%);
+  background: ${token.surface};
   color: ${token.inkSoft}; display: flex; flex-direction: column; align-items: center; gap: 16px;
   p { margin: 0; max-width: 380px; line-height: 1.65; }
   strong { color: ${token.ink}; font-size: 17px; letter-spacing: -.01em; }
 `
-const EmptyIcon = styled.span`width: 58px; height: 58px; border-radius: 50%; padding: 3px; background: ${instagramGradient};
-  i { width: 100%; height: 100%; border-radius: 50%; background: ${token.surface}; color: ${token.accentDark};
+const EmptyIcon = styled.span`width: 58px; height: 58px; border-radius: 50%; background: ${token.neutralSoft};
+  i { width: 100%; height: 100%; border-radius: 50%; background: transparent; color: ${token.inkSoft};
       display: flex; align-items: center; justify-content: center; font-style: normal; }`
 const Footer = styled.footer`margin-top: 40px; padding-top: 20px; border-top: 1px solid ${token.line};
   color: ${token.inkFaint}; font-size: 13px; line-height: 1.7; max-width: 640px;
   a { color: ${token.accentDark}; font-weight: 700; }`
 const BottomNav = styled.nav`
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; pointer-events: none;
-  padding: 0 14px calc(12px + env(safe-area-inset-bottom));
-  > div { pointer-events: auto; max-width: 560px; margin: 0 auto; display: flex; align-items: center;
-    justify-content: space-around; gap: 2px; padding: 7px 8px;
-    background: rgba(255,255,255,.92); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
-    border: 1px solid rgba(213,219,229,.9); border-radius: 26px;
-    box-shadow: 0 18px 44px -16px rgba(16,24,40,.34), 0 2px 8px rgba(16,24,40,.08), inset 0 1px 0 #FFFFFF; }
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  background: ${token.surface}; border-top: 1px solid ${token.line};
+  padding-bottom: env(safe-area-inset-bottom);
+  > div { max-width: 560px; margin: 0 auto; display: flex; align-items: stretch;
+    justify-content: space-around; padding: 6px 10px 8px; }
 `
 const NavGroup = styled(ToggleButtonGroup)`display: contents;`
 const NavButton = styled(ToggleButton)`
@@ -263,47 +252,42 @@ const NavButton = styled(ToggleButton)`
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   font-size: 11px; font-weight: 700; color: ${token.inkFaint}; padding: 10px 4px 8px; min-height: 56px;
   &[data-selected] { color: ${token.accentDark}; }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); outline-offset: -3px; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: -3px; }
 `
 const NavLink = styled(Link)`
   flex: 1; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  font-size: 11px; font-weight: 700; color: ${token.inkFaint}; padding: 8px 2px 7px; min-height: 54px; position: relative;
-  border-radius: 19px; transition: background .18s ease, color .18s ease, transform .15s ease;
-  svg { transition: transform .18s ease; }
-  &:active { transform: scale(.95); }
-  &.active { color: ${token.accentDark};
-    background: linear-gradient(160deg, #FDF0F6, #F7EEFC); box-shadow: inset 0 0 0 1px #F6D9E7; }
-  &.active svg { transform: translateY(-1px); color: ${token.accent}; }
-  &.active::after { content: ''; position: absolute; bottom: 4px; width: 16px; height: 3px; border-radius: 999px; background: ${instagramGradient}; }
-  &:focus-visible { outline: 3px solid rgba(214,41,118,.4); outline-offset: -3px; }
-  @media (prefers-reduced-motion: reduce) { &, svg { transition: none; } }
+  font-size: 10.5px; font-weight: 600; letter-spacing: .01em; color: ${token.inkFaint};
+  padding: 6px 2px 4px; min-height: 52px; position: relative; border-radius: 10px;
+  transition: color .15s ease;
+  &:hover { color: ${token.inkSoft}; }
+  &.active { color: ${token.ink}; font-weight: 750; }
+  &.active::after { content: ''; position: absolute; bottom: 0; width: 18px; height: 2px; border-radius: 999px; background: ${token.accent}; }
+  &:focus-visible { outline: 3px solid rgba(194,37,92,.4); outline-offset: -3px; }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 `
 const WriteLink = styled(Link)`
-  flex: none; width: 56px; height: 56px; margin: -22px 6px 0; border-radius: 20px;
+  flex: none; align-self: center; width: 48px; height: 48px; margin: 0 8px; border-radius: 14px;
   background: ${instagramGradient}; color: #FFFFFF; text-decoration: none;
   display: flex; align-items: center; justify-content: center;
-  border: 3px solid #FFFFFF;
-  box-shadow: 0 14px 28px -10px rgba(214,41,118,.7), 0 4px 10px rgba(16,24,40,.14);
-  transition: transform .18s ease, filter .18s ease;
-  &:active { transform: scale(.94); }
-  &.active { filter: saturate(1.18); transform: translateY(-2px); }
-  &:focus-visible { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
+  transition: filter .15s ease, transform .15s ease;
+  &:hover { filter: brightness(1.05); }
+  &:active { transform: scale(.96); }
+  &.active { box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+  &:focus-visible { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { transition: none; }
 `
 const LinkButton = styled(Link)`
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
   border: 0; border-radius: 999px; padding: 11px 18px; min-height: 44px;
-  background: ${instagramGradient}; color: #FFFFFF; font-weight: 700; font-size: 14.5px;
-  box-shadow: 0 8px 20px -8px rgba(214,41,118,.55);
-  &:hover { filter: saturate(1.12) brightness(1.03); }
-  &:focus-visible { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
+  background: ${token.ink}; color: #FFFFFF; font-weight: 700; font-size: 14.5px;
+  &:hover { background: #23262E; }
+  &:focus-visible { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
 `
 const WriteButton = styled(Button)`
   flex: none; width: 52px; height: 52px; margin: 4px 8px; border-radius: 18px;
-  border: 0; background: ${instagramGradient}; color: #FFFFFF; cursor: pointer;
-  box-shadow: 0 10px 22px -8px rgba(214,41,118,.65);
+  border: 0; background: ${token.ink}; color: #FFFFFF; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
 `
 const SheetOverlay = styled(ModalOverlay)`
   position: fixed; inset: 0; z-index: 50; background: rgba(17,19,24,.5);
@@ -321,14 +305,14 @@ const SheetHead = styled.div`display: flex; align-items: center; justify-content
   h3 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin: 0; }`
 const Preview = styled.div`
   position: relative; overflow: hidden;
-  background: ${token.surface};
+  background: var(--card-color, ${token.surface});
   border: 1px solid ${token.line}; border-radius: 20px; padding: 20px; box-shadow: ${shadowCard};
-  &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: ${instagramGradient}; }
+  &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: ${token.accent}; }
   p { margin: 6px 0 10px; font-size: 17px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
   small { font-size: 13px; font-weight: 600; color: ${token.inkSoft}; }
 `
 const Note = styled.p`margin: 0; font-size: 12.5px; color: ${token.inkFaint}; line-height: 1.6;`
-const ErrorBox = styled.p`margin: 0; background: #FDF0F0; border: 1px solid #F3C2C4; color: ${token.danger}; border-radius: 14px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.55;`
+const ErrorBox = styled.p`margin: 0; background: ${token.dangerSoft}; border: 1px solid #F0C8C4; color: ${token.danger}; border-radius: 14px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.55;`
 const SuggestList = styled.div`display: flex; flex-direction: column; border: 1px solid ${token.line}; border-radius: 16px; overflow: hidden; background: ${token.surface}; box-shadow: ${shadowPop};`
 const SuggestItem = styled(Button)`
   display: flex; justify-content: space-between; gap: 12px; text-align: left; border: 0; cursor: pointer;
@@ -336,27 +320,27 @@ const SuggestItem = styled(Button)`
   & + & { border-top: 1px solid ${token.line}; }
   &[data-hovered] { background: ${token.accentSoft}; }
   small { color: ${token.inkFaint}; }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.4); outline-offset: -3px; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: -3px; }
 `
 const Swatches = styled(ToggleButtonGroup)`display: flex; gap: 10px; flex-wrap: wrap;`
 const Swatch = styled(ToggleButton)`
   width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
   border: 1px solid ${token.lineStrong};
   &[data-selected] { outline: 2.5px solid ${token.accent}; outline-offset: 2px; }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
 `
 const Toast = styled.div`
   position: fixed; left: 18px; right: 18px; margin: 0 auto; width: fit-content; z-index: 60;
-  bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100vw - 36px);
+  bottom: calc(78px + env(safe-area-inset-bottom)); max-width: calc(100vw - 36px);
   background: ${token.ink}; color: #FFFFFF; font-weight: 600; font-size: 14px;
   padding: 12px 18px; border-radius: 999px; text-align: center; line-height: 1.5; box-shadow: ${shadowPop};
 `
 const PageMain = styled.main`max-width: 760px; margin: 0 auto; padding: 36px 18px 150px;`
 const Panel = styled.section`background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 20px; box-shadow: ${shadowCard}; padding: 20px; margin-bottom: 20px; line-height: 1.7; font-size: 14.5px;
   p { margin: 0 0 12px; } p:last-child { margin-bottom: 0; }
-  code { background: #F1F3F6; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 8px; font-size: 13px; word-break: break-all; }`
-const StatusBadge = styled.span`font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #E7F6EC; color: #177245;
-  &.tahan { background: #FBF3DC; color: #8A6D1F; } &.tolak { background: #FDF0F0; color: ${token.danger}; }`
+  code { background: ${token.neutralSoft}; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 8px; font-size: 13px; word-break: break-all; }`
+const StatusBadge = styled.span`font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #EAF4EE; color: #1E6B45;
+  &.tahan { background: #F7F0DC; color: #7A5C14; } &.tolak { background: ${token.dangerSoft}; color: ${token.danger}; }`
 const CampusGrid = styled.div`display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px;
   @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }`
 const CampusCard = styled(Button)`
@@ -364,20 +348,20 @@ const CampusCard = styled(Button)`
   padding: 18px; display: flex; flex-direction: column; gap: 5px; color: ${token.ink}; font: inherit; cursor: pointer;
   transition: box-shadow .22s ease, transform .22s ease;
   &[data-hovered] { box-shadow: ${shadowPop}; transform: translateY(-2px); }
-  &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
-  small { color: ${token.inkFaint}; } span { font-size: 12px; font-weight: 800; color: ${token.accentDark}; }
+  &[data-focus-visible] { outline: 3px solid rgba(194,37,92,.45); outline-offset: 2px; }
+  small { color: ${token.inkFaint}; } span { font-size: 12px; font-weight: 800; color: ${token.inkSoft}; }
 `
 const CampusTop = styled.span`display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%;
   > svg { color: ${token.inkFaint}; flex: none; margin-top: 4px; }`
 const Monogram = styled.i`flex: none; width: 44px; height: 44px; border-radius: 14px; font-style: normal;
   display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px;
-  background: var(--mono-bg); color: var(--mono-ink); margin-bottom: 8px;`
-const CountPill = styled.span`align-self: flex-start; background: ${token.accentSoft}; border-radius: 999px; padding: 4px 10px; margin-top: 6px;`
+  background: ${token.neutralSoft}; color: ${token.inkSoft}; margin-bottom: 8px;`
+const CountPill = styled.span`align-self: flex-start; background: ${token.neutralSoft}; color: ${token.inkSoft}; border-radius: 999px; padding: 4px 10px; margin-top: 6px;`
 const RuleRow = styled.div`display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid ${token.line};
   &:first-of-type { border-top: 0; padding-top: 4px; }
   p { margin: 0; }`
 const RuleIcon = styled.span`flex: none; width: 40px; height: 40px; border-radius: 13px;
-  background: var(--mono-bg, ${token.accentSoft}); color: var(--mono-ink, ${token.accentDark});
+  background: ${token.neutralSoft}; color: ${token.inkSoft};
   display: inline-flex; align-items: center; justify-content: center;`
 const SharePreview = styled.div`
   margin: 0 auto; border-radius: 20px; overflow: hidden; background: ${token.surface};
@@ -388,7 +372,7 @@ const SharePreview = styled.div`
   p { color: ${token.inkFaint}; font-weight: 600; }
 `
 const FilterNote = styled.div`display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-  background: ${token.accentSoft}; border: 1px solid #F6D9E7; border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px;`
+  background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px;`
 
 function hashSeed(text: string): number {
   let h = 2166136261
@@ -460,10 +444,10 @@ function confirmAction(request: ConfirmRequest) {
   window.dispatchEvent(new CustomEvent('unsaid-confirm', { detail: request }))
 }
 const DangerButton = styled(Button)`
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1;
-  border: 0; border-radius: 999px; padding: 12px 22px; min-height: 46px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 0;
+  border: 0; border-radius: 999px; padding: 12px 16px; min-height: 48px; white-space: nowrap;
   background: ${token.danger}; color: #FFFFFF; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
-  box-shadow: 0 8px 20px -8px rgba(192,38,44,.55);
+  box-shadow: none;
   &[data-hovered] { filter: brightness(1.06); }
   &[data-disabled] { opacity: .55; cursor: default; }
   &[data-focus-visible] { outline: 3px solid rgba(192,38,44,.4); outline-offset: 2px; }
@@ -471,7 +455,7 @@ const DangerButton = styled(Button)`
 const ConfirmIcon = styled.span`width: 52px; height: 52px; border-radius: 17px; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
   background: ${token.accentSoft}; color: ${token.accentDark};
-  &.danger { background: #FDF0F0; color: ${token.danger}; }`
+  &.danger { background: ${token.dangerSoft}; color: ${token.danger}; }`
 const RelatedCard = styled(Link)`display: block; text-decoration: none; color: inherit;
   background: ${token.surface}; border: 1px solid ${token.line}; border-left: 4px solid var(--cat-bar, ${token.lineStrong});
   border-radius: 16px; padding: 15px 17px; box-shadow: ${shadowCard};
@@ -487,7 +471,7 @@ const DetailMeta = styled.div`display: flex; flex-wrap: wrap; gap: 8px; align-it
 const SkeletonCard = styled.div`background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 22px;
   padding: 24px; box-shadow: ${shadowCard};
   .line { border-radius: 8px; margin-bottom: 12px;
-    background: linear-gradient(100deg, #EEF0F3 40%, #F7F8FA 50%, #EEF0F3 60%); background-size: 200% 100%;
+    background: linear-gradient(100deg, ${token.neutralSoft} 40%, ${token.paper} 50%, ${token.neutralSoft} 60%); background-size: 200% 100%;
     animation: unsaid-shimmer 1.4s ease-in-out infinite; }
   @keyframes unsaid-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
   @media (prefers-reduced-motion: reduce) { .line { animation: none; } }`
@@ -787,7 +771,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   {watched.text.trim() && (
     <QuietButton style={{ alignSelf: 'center', color: token.danger }} onPress={() => confirmAction({
       title: 'Buang draf ini?', body: 'Teks pengakuan yang sedang kamu tulis akan dihapus dari perangkat ini dan tidak bisa dikembalikan.',
-      confirmLabel: 'Ya, buang draf', danger: true,
+      confirmLabel: 'Buang', danger: true,
       onConfirm: () => { form.setValue('text', ''); setSavedDraft(''); ui.showToast('Draf dibuang.') },
     })}><Trash2 size={14} /> Buang draf</QuietButton>
   )}
@@ -877,7 +861,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             <Chip id="Semua">Semua</Chip>
             {CATEGORIES.map((c) => {
               const Icon = CATEGORY_THEME[c].Icon
-              return <Chip key={c} id={c}><Icon size={15} style={{ color: CATEGORY_THEME[c].bar }} />{c}</Chip>
+              return <Chip key={c} id={c}><Icon size={15} />{c}</Chip>
             })}
           </ChipRow>
           {ui.campusFilter && (
@@ -1010,11 +994,11 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
       </motion.div>
 
       <BottomNav aria-label="Navigasi utama"><div>
-        <NavLink prefetch href="/" className={pathname === '/' ? 'active' : ''}><Home size={20} /><span>Papan</span></NavLink>
-        <NavLink prefetch href="/campuses" className={pathname.startsWith('/campuses') ? 'active' : ''}><GraduationCap size={20} /><span>Kampus</span></NavLink>
-        <WriteLink prefetch href="/write" aria-label="Tulis pengakuan" className={pathname === '/write' ? 'active' : ''}><PenLine size={22} /></WriteLink>
-        <NavLink prefetch href="/me" className={pathname === '/me' ? 'active' : ''}><UserRound size={20} /><span>Saya</span></NavLink>
-        <NavLink prefetch href="/rules" className={pathname === '/rules' || pathname === '/about' ? 'active' : ''}><ScrollText size={20} /><span>Aturan</span></NavLink>
+        <NavLink prefetch href="/" className={pathname === '/' ? 'active' : ''}><Home size={21} strokeWidth={1.9} /><span>Papan</span></NavLink>
+        <NavLink prefetch href="/campuses" className={pathname.startsWith('/campuses') ? 'active' : ''}><GraduationCap size={21} strokeWidth={1.9} /><span>Kampus</span></NavLink>
+        <WriteLink prefetch href="/write" aria-label="Tulis pengakuan" className={pathname === '/write' ? 'active' : ''}><PenLine size={21} strokeWidth={2} /></WriteLink>
+        <NavLink prefetch href="/me" className={pathname === '/me' ? 'active' : ''}><UserRound size={21} strokeWidth={1.9} /><span>Saya</span></NavLink>
+        <NavLink prefetch href="/rules" className={pathname === '/rules' || pathname === '/about' ? 'active' : ''}><ScrollText size={21} strokeWidth={1.9} /><span>Aturan</span></NavLink>
       </div></BottomNav>
 
       {/* Composer dialog dari papan; halaman penuh ada di /write */}
@@ -1065,14 +1049,14 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               <p style={{ margin: 0, color: token.inkSoft, fontSize: 14.5, lineHeight: 1.65 }}>{confirm?.body}</p>
             </div>
           </div>
-          <Row style={{ flexWrap: 'nowrap' }}>
-            <GhostButton style={{ flex: 1 }} isDisabled={confirmBusy} onPress={() => setConfirm(null)}>Batal</GhostButton>
+          <Row style={{ flexWrap: 'nowrap', gap: 10 }}>
+            <GhostButton style={{ flex: '1 1 0', minHeight: 48, whiteSpace: 'nowrap' }} isDisabled={confirmBusy} onPress={() => setConfirm(null)}>Batal</GhostButton>
             {confirm?.danger
               ? <DangerButton isDisabled={confirmBusy} onPress={async () => {
                   setConfirmBusy(true)
                   try { await confirm.onConfirm() } finally { setConfirmBusy(false); setConfirm(null) }
                 }}>{confirmBusy ? 'Memproses…' : confirm.confirmLabel}</DangerButton>
-              : <PrimaryButton style={{ flex: 1 }} isDisabled={confirmBusy} onPress={async () => {
+              : <PrimaryButton style={{ flex: '1 1 0', minHeight: 48, whiteSpace: 'nowrap' }} isDisabled={confirmBusy} onPress={async () => {
                   if (!confirm) return
                   setConfirmBusy(true)
                   try { await confirm.onConfirm() } finally { setConfirmBusy(false); setConfirm(null) }
@@ -1171,7 +1155,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
           <IconButton aria-label="Laporkan kartu" onPress={() => confirmAction({
             title: 'Laporkan pengakuan ini?',
             body: 'Laporanmu anonim. Kartu yang dilaporkan 3 perangkat berbeda otomatis disembunyikan dari papan dan ditinjau moderasi.',
-            confirmLabel: 'Ya, laporkan',
+            confirmLabel: 'Laporkan',
             onConfirm: () => onReport(item.id),
           })}><Flag size={15} /></IconButton>
         </span>
@@ -1310,7 +1294,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
                 : <IconButton isDisabled={igBusy === item.id} onPress={() => confirmAction({
                     title: 'Posting ke Instagram?',
                     body: 'Pengakuan ini akan diposting sebagai gambar ke @unsaid.official.menfess dan bisa dilihat publik. Mention Instagram di pengakuanmu ikut dimention di caption.',
-                    confirmLabel: 'Ya, posting ke IG',
+                    confirmLabel: 'Posting',
                     onConfirm: () => postToInstagram(item),
                   })}>
                     {igBusy === item.id ? 'Memposting…' : 'Posting ke IG'}
@@ -1320,7 +1304,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
                 <IconButton aria-label="Hapus pengakuan" onPress={() => confirmAction({
                   title: 'Hapus pengakuan ini?',
                   body: 'Pengakuan, reaksi, dan komentarnya akan hilang dari papan dan tidak bisa dikembalikan.',
-                  confirmLabel: 'Ya, hapus', danger: true,
+                  confirmLabel: 'Hapus', danger: true,
                   onConfirm: async () => {
                     const res = await fetch(`/api/posts/${item.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
                     showToast((await res.json()).ok ? 'Pengakuan dihapus.' : 'Gagal menghapus pengakuan.')
@@ -1349,7 +1333,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
                     }}><Send size={16} /></PrimaryButton>
                     {c.ownerId === deviceId && <IconButton aria-label="Hapus komentar" onPress={() => confirmAction({
                       title: 'Hapus komentar ini?', body: 'Komentar akan hilang dan tidak bisa dikembalikan.',
-                      confirmLabel: 'Ya, hapus', danger: true,
+                      confirmLabel: 'Hapus', danger: true,
                       onConfirm: async () => {
                         await fetch(`/api/comments/${c.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
                         showToast('Komentar dihapus.'); load()
@@ -1383,13 +1367,10 @@ function CampusesPage({ items, onPick }: { items: Confession[]; onPick: (k: { id
         {q && <IconButton aria-label="Hapus pencarian" onPress={() => setQ('')}><X size={15} /></IconButton>}
       </SearchBox>
       <CampusGrid>
-        {shown.map((k, i) => {
-          const themes = Object.values(CATEGORY_THEME)
-          const theme = themes[[...k.name].reduce((n, ch) => n + ch.charCodeAt(0), 0) % themes.length]
-          return (
+        {shown.map((k, i) => {          return (
           <CampusCard key={k.id} onPress={() => onPick(k)}>
             <CampusTop>
-              <Monogram aria-hidden="true" style={{ ['--mono-bg' as string]: theme.bg, ['--mono-ink' as string]: theme.ink }}>
+              <Monogram aria-hidden="true">
                 {(k.abbreviation || k.name).trim().charAt(0).toUpperCase()}
               </Monogram>
               <ArrowUpRight size={18} aria-hidden="true" />
@@ -1413,22 +1394,22 @@ function InfoPage({ kind }: { kind: 'rules' | 'about' }) {
       <Sub>{kind === 'rules' ? 'Agar papan tetap aman untuk semua orang.' : 'Papan pengakuan anonim untuk kampus dan umum.'}</Sub>
       <Panel>
         {kind === 'rules' ? <>
-          <RuleRow><RuleIcon style={{ ['--mono-bg' as string]: '#FDF0F6', ['--mono-ink' as string]: '#B91C5C' }}><HeartHandshake size={19} /></RuleIcon>
+          <RuleRow><RuleIcon><HeartHandshake size={19} /></RuleIcon>
             <p><strong>Jaga orang lain.</strong> Jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi siapa pun. Fitnah, doxing, pelecehan, ancaman, dan spam ditahan atau ditolak moderasi.</p></RuleRow>
-          <RuleRow><RuleIcon style={{ ['--mono-bg' as string]: '#EEF2FB', ['--mono-ink' as string]: '#4059A8' }}><ShieldCheck size={19} /></RuleIcon>
+          <RuleRow><RuleIcon><ShieldCheck size={19} /></RuleIcon>
             <p><strong>Moderasi berlapis dan ketat.</strong> Pengakuan dan komentar dinilai AI dan filter lokal sebelum tampil. Yang meragukan masuk antrean, tidak tampil, dan tidak diposting ke Instagram. Kartu yang dilaporkan 3 perangkat berbeda otomatis disembunyikan.</p></RuleRow>
-          <RuleRow><RuleIcon style={{ ['--mono-bg' as string]: '#FFF4E8', ['--mono-ink' as string]: '#9A5B13' }}><Scale size={19} /></RuleIcon>
+          <RuleRow><RuleIcon><Scale size={19} /></RuleIcon>
             <p><strong>Dilarang dan ditolak:</strong> ujaran kebencian berbasis suku, agama, ras, antargolongan, atau identitas; ancaman kekerasan; pelecehan dan perundungan terarah; menyebar data pribadi orang lain; fitnah dan tuduhan menyebut nama orang; konten seksual melibatkan anak; dorongan bunuh diri atau menyakiti diri; penipuan; spam; dan ajakan melakukan tindak kriminal. Papan ini taat hukum Indonesia, termasuk UU ITE dan perlindungan data pribadi.</p></RuleRow>
-          <RuleRow><RuleIcon style={{ ['--mono-bg' as string]: '#EAF6EF', ['--mono-ink' as string]: '#177245' }}><Smartphone size={19} /></RuleIcon>
+          <RuleRow><RuleIcon><Smartphone size={19} /></RuleIcon>
             <p><strong>Satu HP satu ID.</strong> Akunmu terikat perangkat lewat sidik jari browser. Hapus cookie tidak mengubah ID, ganti browser di HP yang sama diantisipasi pemetaan sidik jari. Simpan kode pemulihan di halaman Saya untuk klaim yang pasti, karena browser membatasi sinyal demi privasi.</p></RuleRow>
-          <RuleRow><RuleIcon style={{ ['--mono-bg' as string]: '#F1EEFA', ['--mono-ink' as string]: '#5B4B9E' }}><Heart size={19} /></RuleIcon>
+          <RuleRow><RuleIcon><Heart size={19} /></RuleIcon>
             <p><strong>Butuh bantuan?</strong> Bila kamu sedang tertekan, cerita ke orang terdekat atau tenaga profesional. Papan ini tempat curhat, bukan pengganti bantuan darurat.</p></RuleRow>
         </> : <>
-          <RuleRow><RuleIcon style={{ ['--mono-bg' as string]: '#FDF0F6', ['--mono-ink' as string]: '#B91C5C' }}><MessagesSquare size={19} /></RuleIcon>
+          <RuleRow><RuleIcon><MessagesSquare size={19} /></RuleIcon>
             <p><strong>Unsaid — tulis yang tak terucap.</strong> Papan pengakuan anonim: tempel, beri reaksi, komentar, lalu bagikan sebagai gambar ke WA dan sosial.</p></RuleRow>
-          <RuleRow><RuleIcon style={{ ['--mono-bg' as string]: '#EEF2FB', ['--mono-ink' as string]: '#4059A8' }}><ShieldCheck size={19} /></RuleIcon>
+          <RuleRow><RuleIcon><ShieldCheck size={19} /></RuleIcon>
             <p>Dibangun dengan Next.js, React Aria, Emotion, Neon, moderasi AI Bynara, dan notifikasi Firebase. Data kampus berbasis PDDikti.</p></RuleRow>
-          <RuleRow><RuleIcon style={{ ['--mono-bg' as string]: '#EAF6EF', ['--mono-ink' as string]: '#177245' }}><UserRound size={19} /></RuleIcon>
+          <RuleRow><RuleIcon><UserRound size={19} /></RuleIcon>
             <p>Pengakuanmu bisa dikelola di halaman Saya: edit, hapus, balas komentar, dan lihat status moderasinya.</p></RuleRow>
         </>}
       </Panel>
