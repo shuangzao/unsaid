@@ -380,13 +380,21 @@ const ReplyBar = styled.div`
   .reply-inner { max-width: 640px; margin: 0 auto; padding: 0 16px; }
   &.detail .reply-inner { padding: 0 16px; }
   &:not(.detail) .reply-inner { padding: 0; }
-  .reply-alias { display: flex; align-items: center; gap: 6px; margin: 0 0 10px 38px;
-    font-size: 12px; color: ${token.inkFaint}; font-weight: 550; }
-  .reply-alias > div { flex: none; }
-  .reply-alias input { width: 118px; border: 0; background: transparent; box-shadow: none;
-    padding: 2px 0; border-radius: 0; font-size: 12.5px; font-weight: 650; color: ${token.inkSoft}; }
+  .reply-alias { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; margin: 0 0 10px 38px;
+    font-size: 12px; color: ${token.inkFaint}; font-weight: 550; min-width: 0; }
+  .reply-alias > span { flex: none; }
+  .reply-alias > div { flex: 1 1 auto; min-width: 0; }
+  .reply-alias input { width: 100%; min-width: 0; border: 0; background: transparent; box-shadow: none;
+    padding: 2px 0; border-radius: 0; font-size: 12.5px; font-weight: 650; color: ${token.inkSoft};
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .reply-alias input[data-focused] { background: transparent; box-shadow: none; border-color: transparent; color: ${token.ink}; }
-  .reply-alias button { margin-left: auto; }
+  .replying { flex: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    border: 1px solid ${token.line}; border-radius: 999px; padding: 3px 4px 3px 10px;
+    font-size: 12px; font-weight: 600; color: ${token.inkSoft}; }
+  .replying button { flex: none; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+    border: 0; border-radius: 999px; padding: 3px 8px; cursor: pointer; font: inherit;
+    font-size: 12px; font-weight: 700; color: ${token.danger}; background: ${token.dangerSoft};
+    -webkit-tap-highlight-color: transparent; }
   .reply-row { display: flex; align-items: center; gap: 10px; }
   .reply-field { flex: 1; min-width: 0; }
   .reply-field input { border-radius: 999px; padding: 10px 16px; font-size: 15px; min-height: 42px; }
@@ -1662,7 +1670,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
                       <TextInput value={commentAlias || ''} maxLength={24} placeholder="Anonim"
                         onChange={(e) => setCommentAlias(e.target.value)} />
                     </Field>
-                    {replyTo && <QuietButton onPress={() => setReplyTo(undefined)}>Membalas · Batal</QuietButton>}
+                    {replyTo && <span className="replying">Membalas<button type="button" aria-label="Batal membalas" title="Batal membalas" onClick={() => setReplyTo(undefined)}><X size={12} strokeWidth={2.4} /> Batal</button></span>}
                   </div>
                   <div className="reply-row">
                     <CommentAvatar seed={commentAlias || 'Anonim'} />
