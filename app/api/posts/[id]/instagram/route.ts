@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { NeonBoardRepository, neonConfigured } from '../../../../../src/infrastructure/neon-post-repository'
-import { extractHashtags } from '../../../../../src/domain/confession'
+import { extractHashtags, extractMentions, isValidInstagramUsername } from '../../../../../src/domain/confession'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -58,18 +58,24 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (post.igMediaId) return NextResponse.json({ ok: true, already: true, mediaId: post.igMediaId })
 
   const origin = new URL(req.url).origin
-  const tags = [...new Set([...extractHashtags(post.text), 'unsaid', 'menfess', 'pengakuananonim'])]
+  const tags = [...new Set([...extractHashtags(post.text), 'unsaid', 'menfess', 'pengakuananonim'])].slice(0, 30)
+  // Mention caption: yang disimpan dari editor + @username di teks yang
+  // formatnya valid sebagai username Instagram.
+  const mentions = [...new Set([
+    ...(post.instagramMentions || []),
+    ...extractMentions(post.text).filter(isValidInstagramUsername),
+  ].map((u) => u.replace(/^@/, '').toLowerCase()))].slice(0, 20)
   const caption = [
     `“${post.text}”`,
     `— ${post.alias}${post.campus ? ` · ${post.campus}` : ''}`,
     '',
-    ...(post.instagramMentions?.length ? [post.instagramMentions.map((u) => `@${u}`).join(' ')] : []),
+    ...(mentions.length ? [mentions.map((u) => `@${u}`).join(' ')] : []),
     'Tulis pengakuan anonimmu di Unsaid, link di bio.',
     tags.map((t) => `#${t}`).join(' '),
   ].join('\n')
 
   const container = await graph(`${igUserId}/media`, {
-    image_url: `${origin}/api/posts/${id}/card`,
+    image_url: `${origin}/api/posts/${id}/card.jpg`,
     caption,
     access_token: token,
   }, 'POST')
