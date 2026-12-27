@@ -950,7 +950,6 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   const [notifState, setNotifState] = useState<'idle' | 'aktif' | 'ditolak' | 'belum-dikonfigurasi' | 'tidak-didukung'>('idle')
   const [notifBusy, setNotifBusy] = useState(false)
   const [downloadBusy, setDownloadBusy] = useState(false)
-  const [copyBusy, setCopyBusy] = useState(false)
   const [formError, setFormError] = useState('')
   const [campusList, setCampusList] = useState<{ id: string; name: string; abbreviation: string; province: string; city: string; group: string }[]>([])
   const [campusQuery, setCampusQuery] = useState('')
@@ -1358,7 +1357,13 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               <ExploreActions>
                 <PrimaryButton onPress={randomCard}><Shuffle size={16} /> Berikutnya</PrimaryButton>
                 <GhostButton onPress={() => router.push(`/confessions/${explore.id}`)}>Detail</GhostButton>
-                <IconButton aria-label="Bagikan" onPress={() => setShareItem(explore)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></IconButton>
+                <ActionMenu label="Aksi lain" items={[
+                  { id: 'share', label: 'Bagikan gambar', Icon: Share2, onAction: () => setShareItem(explore) },
+                  { id: 'copy', label: 'Salin tautan', Icon: Link2, onAction: async () => {
+                    try { await copyToClipboard(`${window.location.origin}/confessions/${explore.id}`); ui.showToast('Tautan langsung pengakuan disalin.') }
+                    catch { ui.showToast('Gagal menyalin tautan.') }
+                  } },
+                ]} />
               </ExploreActions>
             </ExploreWrap>
           ) : (
@@ -1402,15 +1407,6 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               </div>
             </DetailMeta>
             <DetailActions>
-              <DetailActionButton aria-label="Bagikan" onPress={() => setShareItem(detail)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></DetailActionButton>
-              <DetailActionButton isDisabled={copyBusy} onPress={async () => {
-                if (copyBusy) return
-                setCopyBusy(true)
-                try {
-                  await copyToClipboard(`${window.location.origin}/confessions/${detail.id}`)
-                  ui.showToast('Tautan langsung pengakuan disalin.')
-                } catch { ui.showToast('Gagal menyalin tautan.') } finally { setCopyBusy(false) }
-              }}>{copyBusy ? <SpinIcon size={18} /> : <Link2 size={19} strokeWidth={1.8} />} Salin tautan</DetailActionButton>
               <DetailActionButton onPress={randomCard}><Shuffle size={19} strokeWidth={1.8} /> Acak</DetailActionButton>
             </DetailActions>
             {(() => {
@@ -1548,6 +1544,7 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
   onCampus: (name: string) => void
   onDetail: (item: Confession) => void
 }) {
+  const [, copyLink] = useCopyToClipboard()
   const [open, setOpen] = useState(defaultOpen)
   const [commentText, setCommentText] = useState('')
   const [commentAlias, setCommentAlias] = useLocalStorage('unsaid-alias', '')
@@ -1668,8 +1665,13 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
         <IconButton aria-label="Komentar" onPress={() => setOpen((v) => !v)}>
           <MessageCircle size={20} strokeWidth={1.8} /><span className="action-count">{localComments.length}</span>
         </IconButton>
-        <IconButton aria-label="Bagikan" onPress={() => onShare(item)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></IconButton>
-        <ActionMenu label="Aksi lain" items={[{
+        <ActionMenu label="Aksi lain" items={[
+          { id: 'share', label: 'Bagikan gambar', Icon: Share2, onAction: () => onShare(item) },
+          { id: 'copy', label: 'Salin tautan', Icon: Link2, onAction: async () => {
+            try { await copyLink(`${window.location.origin}/confessions/${item.id}`); showToast('Tautan langsung pengakuan disalin.') }
+            catch { showToast('Gagal menyalin tautan.') }
+          } },
+          {
           id: 'report', label: 'Laporkan', Icon: Flag,
           onAction: () => confirmAction({
             title: 'Laporkan pengakuan ini?',
@@ -1996,8 +1998,12 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
             <Alias>— {item.alias}{item.campus ? ` · ${item.campus}` : ''}</Alias>
             <CardActions>
               <ExploreReactions key={item.id} item={item} reactedKeys={reacted[item.id] || []} onReact={onReact} />
-              <IconButton aria-label="Bagikan" onPress={() => onShare(item)}><span title="Bagikan" style={{ display: 'inline-flex' }}><Share2 size={20} strokeWidth={1.8} /></span></IconButton>
               <ActionMenu label="Aksi pengakuan saya" onOpen={() => checkInstagram(item)} items={[
+                { id: 'share', label: 'Bagikan gambar', Icon: Share2, onAction: () => onShare(item) },
+                { id: 'copy', label: 'Salin tautan', Icon: Link2, onAction: async () => {
+                  try { await copy(`${window.location.origin}/confessions/${item.id}`); showToast('Tautan langsung pengakuan disalin.') }
+                  catch { showToast('Gagal menyalin tautan.') }
+                } },
                 ...(item.status === 'lolos' ? [{
                   id: 'instagram',
                   label: (igPosted[item.id] ?? !!item.igMediaId) ? 'Sudah di Instagram' : igBusy === item.id ? 'Memposting…' : 'Posting ke IG',
