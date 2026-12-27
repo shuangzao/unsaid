@@ -42,8 +42,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const { id } = await ctx.params
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success || !neonConfigured()) return NextResponse.json({ ok: false, error: 'Permintaan tidak valid.' }, { status: 400 })
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN
-  const igUserId = process.env.INSTAGRAM_USER_ID
+  const token = (process.env.INSTAGRAM_ACCESS_TOKEN || '').trim().replace(/^["']|["']$/g, '')
+  const igUserId = (process.env.INSTAGRAM_USER_ID || '').trim().replace(/^["']|["']$/g, '')
   if (!token || !igUserId) {
     return NextResponse.json({ ok: false, error: 'Instagram belum terhubung di server.' }, { status: 503 })
   }
