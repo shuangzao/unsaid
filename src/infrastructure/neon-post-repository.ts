@@ -174,6 +174,11 @@ export class NeonBoardRepository extends NeonPostRepository {
     await ensureSchema()
     await sql()`update unsaid_posts set ig_media_id = ${mediaId}, ig_posted_at = now() where id = ${id}`
   }
+  /** Postingan IG sudah dihapus pemiliknya: lupakan media lama agar bisa posting lagi. */
+  async clearInstagramPosted(id: string) {
+    await ensureSchema()
+    await sql()`update unsaid_posts set ig_media_id = null, ig_posted_at = null where id = ${id}`
+  }
   async deleteMine(id: string, ownerId: string) {
     await ensureSchema()
     const rows = (await sql()`delete from unsaid_posts where id = ${id} and owner_id = ${ownerId} returning id`) as any[]
