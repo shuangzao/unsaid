@@ -39,7 +39,7 @@ export class NeonPostRepository implements ConfessionRepository {
     }[]
     return rows.map((row) => ({
       id: row.id, text: row.text, category: row.category, color: row.color,
-      alias: row.alias, kampus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
+      alias: row.alias, campus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
       reactions: { hati: row.hati, peluk: row.peluk, tertawa: row.tertawa },
       comments: comments.filter((c) => c.post_id === row.id)
         .map((c) => ({ id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime(), parentId: c.parent_id || undefined, ownerId: c.owner_id || undefined })),
@@ -51,8 +51,11 @@ export class NeonPostRepository implements ConfessionRepository {
     if (input.deviceId) await sql()`insert into unsaid_device_accounts (id) values (${input.deviceId}) on conflict (id) do update set last_seen_at = now()`
     const rows = (await sql()`
       insert into unsaid_posts (text, category, color, alias, kampus_nama, status, moderation_reason, owner_id)
-      values (${input.text}, ${input.category}, ${input.color}, ${input.alias}, ${input.kampus || null}, ${status}, ${reason}, ${input.deviceId || null})
+      values (${input.text}, ${input.category}, ${input.color}, ${input.alias}, ${input.campus || null}, ${status}, ${reason}, ${input.deviceId || null})
       returning id, created_at`) as { id: string; created_at: string }[]
+    for (const username of input.instagramMentions || []) {
+      await sql()`insert into unsaid_instagram_mentions (post_id, username) values (${rows[0].id}, ${username.toLowerCase()}) on conflict do nothing`
+    }
     for (const tag of extractHashtags(input.text)) {
       await sql()`insert into unsaid_hashtags (post_id, tag) values (${rows[0].id}, ${tag}) on conflict do nothing`
     }
@@ -62,8 +65,8 @@ export class NeonPostRepository implements ConfessionRepository {
     }
     return {
       id: rows[0].id, text: input.text, category: input.category, color: input.color,
-      alias: input.alias, kampus: input.kampus, at: new Date(rows[0].created_at).getTime(), reports: 0,
-      reactions: { hati: 0, peluk: 0, tertawa: 0 }, comments: [], ownerId: input.deviceId, status,
+      alias: input.alias, campus: input.campus, at: new Date(rows[0].created_at).getTime(), reports: 0,
+      reactions: { hati: 0, peluk: 0, tertawa: 0 }, comments: [], ownerId: input.deviceId, status, instagramMentions: input.instagramMentions || [],
     }
   }
 
@@ -90,6 +93,9 @@ export function ensureSchema(): Promise<void> {
       await q`create table if not exists unsaid_mentions (post_id uuid references unsaid_posts(id) on delete cascade, comment_id uuid references unsaid_comments(id) on delete cascade, mentioned_alias text not null, device_id text, created_at timestamptz not null default now())`
       await q`create table if not exists unsaid_hashtags (post_id uuid not null references unsaid_posts(id) on delete cascade, tag text not null, primary key (post_id, tag))`
       await q`create index if not exists unsaid_hashtags_tag_idx on unsaid_hashtags (tag)`
+      await q`alter table unsaid_posts add column if not exists ig_media_id text`
+      await q`alter table unsaid_posts add column if not exists ig_posted_at timestamptz`
+      await q`create table if not exists unsaid_instagram_mentions (post_id uuid not null references unsaid_posts(id) on delete cascade, username text not null, primary key (post_id, username))`
     })()
   }
   return schemaReady
@@ -105,7 +111,7 @@ export class NeonBoardRepository extends NeonPostRepository {
     await ensureSchema()
     const rows = (await sql()`
       select p.id, p.text, p.category, p.color, p.alias, p.kampus_nama, p.reports, p.created_at,
-        p.status, p.moderation_reason, p.owner_id,
+        p.status, p.moderation_reason, p.owner_id, p.ig_media_id,
         count(r.*) filter (where r.reaction = 'hati')::int as hati,
         count(r.*) filter (where r.reaction = 'peluk')::int as peluk,
         count(r.*) filter (where r.reaction = 'tertawa')::int as tertawa
@@ -117,8 +123,8 @@ export class NeonBoardRepository extends NeonPostRepository {
       where p.owner_id = ${ownerId} and c.status = 'lolos' order by c.created_at asc`) as any[]
     return rows.map((row) => ({
       id: row.id, text: row.text, category: row.category, color: row.color, alias: row.alias,
-      kampus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
-      ownerId: row.owner_id, status: row.status, moderationReason: row.moderation_reason || undefined,
+      campus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
+      ownerId: row.owner_id, igMediaId: row.ig_media_id || undefined, status: row.status, moderationReason: row.moderation_reason || undefined,
       reactions: { hati: row.hati, peluk: row.peluk, tertawa: row.tertawa },
       comments: comments.filter((c) => c.post_id === row.id).map((c) => ({
         id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime(),
@@ -132,6 +138,31 @@ export class NeonBoardRepository extends NeonPostRepository {
     const rows = (await sql()`update unsaid_posts set text = ${text}, status = ${status}, moderation_reason = ${reason}
       where id = ${id} and owner_id = ${ownerId} returning id`) as any[]
     return rows.length > 0
+  }
+  async getMine(id: string, ownerId: string) {
+    await ensureSchema()
+    const rows = (await sql()`select id, text, category, color, alias, kampus_nama, status, ig_media_id, created_at
+      from unsaid_posts where id = ${id} and owner_id = ${ownerId}`) as any[]
+    if (!rows.length) return null
+    const r = rows[0]
+    const mentions = (await sql()`select username from unsaid_instagram_mentions where post_id = ${id} order by username`) as any[]
+    return { id: r.id, text: r.text, category: r.category, color: r.color, alias: r.alias,
+      campus: r.kampus_nama || undefined, status: r.status, igMediaId: r.ig_media_id || undefined,
+      instagramMentions: mentions.map((m) => m.username),
+      at: new Date(r.created_at).getTime() }
+  }
+  async getApprovedCard(id: string) {
+    await ensureSchema()
+    const rows = (await sql()`select id, text, category, color, alias, kampus_nama, status, created_at
+      from unsaid_posts where id = ${id} and status = 'lolos' and reports < 3`) as any[]
+    if (!rows.length) return null
+    const r = rows[0]
+    return { id: r.id, text: r.text, category: r.category, color: r.color, alias: r.alias,
+      campus: r.kampus_nama || undefined, status: r.status, at: new Date(r.created_at).getTime() }
+  }
+  async markInstagramPosted(id: string, mediaId: string) {
+    await ensureSchema()
+    await sql()`update unsaid_posts set ig_media_id = ${mediaId}, ig_posted_at = now() where id = ${id}`
   }
   async deleteMine(id: string, ownerId: string) {
     await ensureSchema()
@@ -175,7 +206,7 @@ export class NeonBoardRepository extends NeonPostRepository {
   }
 }
 
-export interface BoardQuery { q?: string; category?: string; kampus?: string; range?: string; sort?: string; cursor?: string; limit?: number }
+export interface BoardQuery { q?: string; category?: string; campus?: string; range?: string; sort?: string; cursor?: string; limit?: number }
 export class NeonSearchRepository extends NeonBoardRepository {
   async searchBoard(query: BoardQuery) {
     await ensureSchema()
@@ -200,7 +231,7 @@ export class NeonSearchRepository extends NeonBoardRepository {
       left join unsaid_comments c on c.post_id = p.id and c.status = 'lolos'
       where p.status = 'lolos' and p.reports < 3
         and (${query.category || ''} = '' or p.category = ${query.category || ''})
-        and (${query.kampus || ''} = '' or p.kampus_nama = ${query.kampus || ''})
+        and (${query.campus || ''} = '' or p.kampus_nama = ${query.campus || ''})
         and (${query.q || ''} = '' or (${query.q || ''} like '#%' and exists (select 1 from unsaid_hashtags h where h.post_id = p.id and h.tag = lower(substring(${query.q || ''} from 2)))) or p.text ilike ${'%' + (query.q || '') + '%'} or p.alias ilike ${'%' + (query.q || '') + '%'} or similarity(p.text, ${query.q || ''}) > 0.12)
         and (${query.range || ''} = '' or p.created_at > now() - case ${query.range || ''} when 'hari' then interval '1 day' when 'minggu' then interval '7 days' else interval '100 years' end)
         and (${query.cursor || ''} = '' or p.created_at < ${query.cursor || '2999-01-01'}::timestamptz)
@@ -216,10 +247,12 @@ export class NeonSearchRepository extends NeonBoardRepository {
     const comments = ids.length ? (await q`
       select id, post_id, alias, text, created_at, parent_id, owner_id from unsaid_comments
       where status = 'lolos' and post_id = any(${ids}) order by created_at asc`) as any[] : []
+    const igMentions = ids.length ? (await q`select post_id, username from unsaid_instagram_mentions where post_id = any(${ids}) order by username`) as any[] : []
     return {
       posts: page.map((row) => ({
+        instagramMentions: igMentions.filter((m) => m.post_id === row.id).map((m) => m.username),
         id: row.id, text: row.text, category: row.category, color: row.color, alias: row.alias,
-        kampus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
+        campus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
         ownerId: row.owner_id || undefined,
         reactions: { hati: row.hati, peluk: row.peluk, tertawa: row.tertawa },
         comments: comments.filter((c) => c.post_id === row.id).map((c) => ({
