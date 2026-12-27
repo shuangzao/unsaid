@@ -288,11 +288,11 @@ const MenuEntry = styled(MenuItem)`
   &.danger[data-focused] { background: ${token.dangerSoft}; }
 `
 type ActionMenuItem = { id: string; label: string; Icon: typeof Flag; danger?: boolean; disabled?: boolean; onAction: () => void }
-function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }) {
+function ActionMenu({ label, items, onOpen }: { label: string; items: ActionMenuItem[]; onOpen?: () => void }) {
   const [open, setOpen] = useState(false)
   return (
     <span style={{ marginLeft: 'auto', display: 'inline-flex' }}>
-      <IconButton aria-label={label} aria-haspopup="dialog" onPress={() => setOpen(true)}>
+      <IconButton aria-label={label} aria-haspopup="dialog" onPress={() => { onOpen?.(); setOpen(true) }}>
         <MoreHorizontal size={18} />
       </IconButton>
       <BottomSheet open={open} onOpenChange={setOpen} label={label} snapPoints={[0.42, 0.75]}>
@@ -1705,6 +1705,17 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
   const [recovery] = useLocalStorage('unsaid-recovery-code', '')
   const [claimCode, setClaimCode] = useState('')
   const [igBusy, setIgBusy] = useState('')
+  // Status IG hasil cek terakhir per pengakuan; mengalahkan igMediaId lama
+  // bila postingannya ternyata sudah dihapus di Instagram.
+  const [igPosted, setIgPosted] = useState<Record<string, boolean>>({})
+  const checkInstagram = async (item: Confession) => {
+    if (!item.igMediaId) return
+    try {
+      const res = await fetch(`/api/posts/${item.id}/instagram?deviceId=${encodeURIComponent(deviceId)}`)
+      const data = await res.json()
+      if (data.ok) setIgPosted((prev) => ({ ...prev, [item.id]: !!data.posted }))
+    } catch { /* gagal cek: biarkan label apa adanya */ }
+  }
   const [claimBusy, setClaimBusy] = useState(false)
   const [readBusy, setReadBusy] = useState(false)
   const [editBusy, setEditBusy] = useState(false)
@@ -1833,12 +1844,12 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
             <CardActions>
               <ExploreReactions key={item.id} item={item} reactedKeys={reacted[item.id] || []} onReact={onReact} />
               <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={16} /> Gambar</IconButton>
-              <ActionMenu label="Aksi pengakuan saya" items={[
+              <ActionMenu label="Aksi pengakuan saya" onOpen={() => checkInstagram(item)} items={[
                 ...(item.status === 'lolos' ? [{
                   id: 'instagram',
-                  label: item.igMediaId ? 'Sudah di Instagram' : igBusy === item.id ? 'Memposting…' : 'Posting ke IG',
+                  label: (igPosted[item.id] ?? !!item.igMediaId) ? 'Sudah di Instagram' : igBusy === item.id ? 'Memposting…' : 'Posting ke IG',
                   Icon: Instagram,
-                  disabled: !!item.igMediaId || igBusy === item.id,
+                  disabled: (igPosted[item.id] ?? !!item.igMediaId) || igBusy === item.id,
                   onAction: () => confirmAction({
                     title: 'Posting ke Instagram?',
                     body: 'Pengakuan ini akan diposting sebagai gambar ke @unsaid.official.menfess dan bisa dilihat publik. Mention Instagram di pengakuanmu ikut dimention di caption.',
