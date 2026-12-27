@@ -2,7 +2,7 @@
 html, body { margin: 0; padding: 0; }
 body {
   font-family: var(--font-body), 'Plus Jakarta Sans', system-ui, sans-serif;
-  background: #F4F5F7; color: #16181D; overflow-x: clip;
+  background: #101010; color: #F3F5F7; color-scheme: dark; overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 button, input, textarea { font-family: inherit; }
