@@ -55,7 +55,10 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   const canvas = document.createElement('canvas')
   canvas.width = W; canvas.height = H
   const ctx = canvas.getContext('2d')!
-  try { await Promise.all([document.fonts.load('600 74px Caveat'), document.fonts.load('800 54px "Plus Jakarta Sans"')]) } catch { /* fallback fonts */ }
+  const rootStyle = getComputedStyle(document.documentElement)
+  const handFont = rootStyle.getPropertyValue('--font-hand').trim() || 'Caveat'
+  const bodyFont = rootStyle.getPropertyValue('--font-body').trim() || '"Plus Jakarta Sans"'
+  try { await Promise.all([document.fonts.load(`600 74px ${handFont}`), document.fonts.load(`800 54px ${bodyFont}`)]) } catch { /* fallback fonts */ }
 
   // Background: warm cream gradient + soft colour blobs + dot grid
   const bg = ctx.createLinearGradient(0, 0, W, H)
@@ -85,10 +88,10 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   ctx.textAlign = 'center'
   ctx.drawImage(pin, W / 2 - 150, topY - 46, 58, 58)
   ctx.fillStyle = '#7A3B2E'
-  ctx.font = '800 54px "Plus Jakarta Sans", sans-serif'
+  ctx.font = `800 54px ${bodyFont}, sans-serif`
   ctx.fillText('Unsaid', W / 2 + 24, topY)
   ctx.fillStyle = 'rgba(107,85,70,0.9)'
-  ctx.font = '600 30px "Plus Jakarta Sans", sans-serif'
+  ctx.font = `600 30px ${bodyFont}, sans-serif`
   ctx.fillText('tulis yang tak terucap', W / 2, topY + 52)
 
   // Sticky-note card
@@ -97,7 +100,7 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   let fontSize = 74
   let lines: string[] = []
   while (fontSize > 34) {
-    ctx.font = `600 ${fontSize}px Caveat, cursive`
+    ctx.font = `600 ${fontSize}px ${handFont}, cursive`
     lines = wrap(ctx, item.text, cardW - 150)
     if (lines.length * fontSize * 1.28 <= maxTextH) break
     fontSize -= 4
@@ -128,7 +131,7 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   ctx.drawImage(pin, W / 2 - 27, cardY - 21, 54, 54)
 
   // category chip
-  ctx.font = '800 29px "Plus Jakarta Sans", sans-serif'
+  ctx.font = `800 29px ${bodyFont}, sans-serif`
   const chipText = item.category.toUpperCase()
   const chipW = ctx.measureText(chipText).width + 108
   ctx.fillStyle = 'rgba(255,255,255,0.72)'
@@ -139,16 +142,16 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
 
   // confession text
   ctx.fillStyle = '#3A2A1E'
-  ctx.font = `600 ${fontSize}px Caveat, cursive`
+  ctx.font = `600 ${fontSize}px ${handFont}, cursive`
   let ty = cardY + 226
   for (const line of lines) { ctx.fillText(line, cardX + 76, ty); ty += lineH }
 
   // alias + kampus
-  ctx.font = '700 34px "Plus Jakarta Sans", sans-serif'
+  ctx.font = `700 34px ${bodyFont}, sans-serif`
   ctx.fillStyle = 'rgba(51,38,27,0.72)'
   ctx.fillText(`— ${item.alias}`, cardX + 76, cardY + cardH - (item.kampus ? 118 : 66))
   if (item.kampus) {
-    ctx.font = '600 30px "Plus Jakarta Sans", sans-serif'
+    ctx.font = `600 30px ${bodyFont}, sans-serif`
     ctx.fillStyle = 'rgba(122,59,46,0.9)'
     const k = item.kampus.length > 44 ? `${item.kampus.slice(0, 43)}…` : item.kampus
     ctx.fillText(k, cardX + 76, cardY + cardH - 62)
@@ -158,7 +161,7 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   // reactions + footer
   const footY = H - (format === 'story' ? 170 : 92)
   const parts: [HTMLImageElement, number][] = [[heart, item.reactions.hati], [hug, item.reactions.peluk], [laugh, item.reactions.tertawa]]
-  ctx.font = '800 36px "Plus Jakarta Sans", sans-serif'
+  ctx.font = `800 36px ${bodyFont}, sans-serif`
   const widths = parts.map(([, n]) => 52 + ctx.measureText(String(n)).width + 44)
   let rx = (W - widths.reduce((a, b) => a + b, 0)) / 2
   ctx.textAlign = 'left'
@@ -170,7 +173,7 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   })
   ctx.textAlign = 'center'
   ctx.fillStyle = 'rgba(122,82,52,0.95)'
-  ctx.font = '700 31px "Plus Jakarta Sans", sans-serif'
+  ctx.font = `700 31px ${bodyFont}, sans-serif`
   ctx.fillText('unsaid-shuangzao.vercel.app', W / 2, footY + 66)
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('canvas'))), 'image/png'))

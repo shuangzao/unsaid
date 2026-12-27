@@ -1,7 +1,7 @@
 // Infrastructure (server-only): repository Neon Postgres.
 // Connection string hanya dari env DATABASE_URL, publik tidak pegang kredensial.
 import { neon } from '@neondatabase/serverless'
-import type { Confession, NewConfessionInput } from '../domain/confession'
+import { extractHashtags, extractMentions, type Confession, type NewConfessionInput } from '../domain/confession'
 import type { ConfessionRepository } from '../application/ports'
 
 export function neonConfigured(): boolean {
@@ -53,6 +53,13 @@ export class NeonPostRepository implements ConfessionRepository {
       insert into unsaid_posts (text, category, color, alias, kampus_nama, status, moderation_reason, owner_id)
       values (${input.text}, ${input.category}, ${input.color}, ${input.alias}, ${input.kampus || null}, ${status}, ${reason}, ${input.deviceId || null})
       returning id, created_at`) as { id: string; created_at: string }[]
+    for (const tag of extractHashtags(input.text)) {
+      await sql()`insert into unsaid_hashtags (post_id, tag) values (${rows[0].id}, ${tag}) on conflict do nothing`
+    }
+    for (const alias of extractMentions(input.text)) {
+      const owner = (await sql()`select owner_id from unsaid_posts where lower(alias) = lower(${alias}) and owner_id is not null order by created_at desc limit 1`) as any[]
+      await sql()`insert into unsaid_mentions (post_id, mentioned_alias, device_id) values (${rows[0].id}, ${alias}, ${owner[0]?.owner_id || null})`
+    }
     return {
       id: rows[0].id, text: input.text, category: input.category, color: input.color,
       alias: input.alias, kampus: input.kampus, at: new Date(rows[0].created_at).getTime(), reports: 0,
@@ -80,6 +87,9 @@ export function ensureSchema(): Promise<void> {
       await q`alter table unsaid_comments add column if not exists parent_id uuid references unsaid_comments(id) on delete cascade`
       await q`alter table unsaid_comments add column if not exists read_at timestamptz`
       await q`create table if not exists unsaid_reports (post_id uuid not null references unsaid_posts(id) on delete cascade, device_id text not null, created_at timestamptz not null default now(), primary key (post_id, device_id))`
+      await q`create table if not exists unsaid_mentions (post_id uuid references unsaid_posts(id) on delete cascade, comment_id uuid references unsaid_comments(id) on delete cascade, mentioned_alias text not null, device_id text, created_at timestamptz not null default now())`
+      await q`create table if not exists unsaid_hashtags (post_id uuid not null references unsaid_posts(id) on delete cascade, tag text not null, primary key (post_id, tag))`
+      await q`create index if not exists unsaid_hashtags_tag_idx on unsaid_hashtags (tag)`
     })()
   }
   return schemaReady
@@ -140,6 +150,10 @@ export class NeonBoardRepository extends NeonPostRepository {
     const rows = (await sql()`insert into unsaid_comments (post_id, alias, text, status, owner_id, parent_id)
       values (${postId}, ${alias}, ${text}, 'lolos', ${ownerId}, ${parentId || null})
       returning id, created_at`) as any[]
+    for (const mentioned of extractMentions(text)) {
+      const owner = (await sql()`select owner_id from unsaid_posts where lower(alias) = lower(${mentioned}) and owner_id is not null order by created_at desc limit 1`) as any[]
+      await sql()`insert into unsaid_mentions (post_id, comment_id, mentioned_alias, device_id) values (${postId}, ${rows[0].id}, ${mentioned}, ${owner[0]?.owner_id || null})`
+    }
     return { id: rows[0].id, alias, text, at: new Date(rows[0].created_at).getTime(), parentId, ownerId }
   }
   async deleteComment(id: string, ownerId: string) {
@@ -187,7 +201,7 @@ export class NeonSearchRepository extends NeonBoardRepository {
       where p.status = 'lolos' and p.reports < 3
         and (${query.category || ''} = '' or p.category = ${query.category || ''})
         and (${query.kampus || ''} = '' or p.kampus_nama = ${query.kampus || ''})
-        and (${query.q || ''} = '' or p.text ilike ${'%' + (query.q || '') + '%'} or p.alias ilike ${'%' + (query.q || '') + '%'} or similarity(p.text, ${query.q || ''}) > 0.12)
+        and (${query.q || ''} = '' or (${query.q || ''} like '#%' and exists (select 1 from unsaid_hashtags h where h.post_id = p.id and h.tag = lower(substring(${query.q || ''} from 2)))) or p.text ilike ${'%' + (query.q || '') + '%'} or p.alias ilike ${'%' + (query.q || '') + '%'} or similarity(p.text, ${query.q || ''}) > 0.12)
         and (${query.range || ''} = '' or p.created_at > now() - case ${query.range || ''} when 'hari' then interval '1 day' when 'minggu' then interval '7 days' else interval '100 years' end)
         and (${query.cursor || ''} = '' or p.created_at < ${query.cursor || '2999-01-01'}::timestamptz)
       group by p.id

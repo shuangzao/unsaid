@@ -63,3 +63,10 @@ export function isVisibleOnBoard(item: Confession): boolean {
 export const REPORT_HIDE_THRESHOLD = 3
 export const POST_COOLDOWN_MS = 30_000
 export const MIN_CONFESSION_LENGTH = 10
+
+export function extractMentions(text: string): string[] {
+  return [...new Set([...text.matchAll(/@([A-Za-z0-9_]{2,24})/g)].map((m) => m[1]))].slice(0, 10)
+}
+export function extractHashtags(text: string): string[] {
+  return [...new Set([...text.matchAll(/#([A-Za-z0-9_]{2,30})/g)].map((m) => m[1].toLowerCase()))].slice(0, 10)
+}

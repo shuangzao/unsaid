@@ -27,6 +27,12 @@ const REACTIONS: { key: ReactionKey; label: string; emoji: string }[] = [
   { key: 'tertawa', label: 'Tertawa', emoji: REACTION_EMOJI.tertawa },
 ]
 const SparklesIcon = () => <Emoji src="/emoji/2728.svg" size={16} />
+function RichText({ text, onToken }: { text: string; onToken?: (token: string) => void }) {
+  const parts = text.split(/([@#][A-Za-z0-9_]{2,30})/g)
+  return <>{parts.map((part, i) => /^[@#]/.test(part)
+    ? <button key={i} type="button" className="token-chip" onClick={(e) => { e.stopPropagation(); onToken?.(part) }}>{part}</button>
+    : <span key={i}>{part}</span>)}</>
+}
 const Emoji = ({ src, size = 18 }: { src: string; size?: number }) => (
   // eslint-disable-next-line @next/next/no-img-element
   <img src={src} alt="" width={size} height={size} loading="lazy" style={{ display: 'inline-block', verticalAlign: '-3px' }} />
@@ -72,6 +78,17 @@ export default function UnsaidBoard() {
     if (list.length) setExplore(list[Math.floor(Math.random() * list.length)])
   }
   useEffect(() => {
+    const handler = (e: Event) => {
+      const token = (e as CustomEvent).detail as string
+      goView('papan'); ui.setQuery(token); ui.setFilter('Semua')
+      boardRef.current?.scrollIntoView({ behavior: 'smooth' })
+      ui.showToast(token.startsWith('#') ? `Menampilkan hashtag ${token}` : `Menampilkan yang menyebut ${token}`)
+    }
+    window.addEventListener('unsaid-token', handler)
+    return () => window.removeEventListener('unsaid-token', handler)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('post')
     if (!id) return
     const found = board.items.find((i) => i.id === id)
@@ -92,6 +109,28 @@ export default function UnsaidBoard() {
     defaultValues: { text: savedDraft || '', category: 'Rahasia', color: CARD_COLORS[0].value, alias: savedAlias || '', kampus: '' },
   })
   const watched = form.watch()
+  const [suggestions, setSuggestions] = useState<{ value: string; label: string; detail: string; kind: string }[]>([])
+  useEffect(() => {
+    const match = watched.text.match(/([@#])([A-Za-z0-9_]{0,30})$/)
+    if (!match) { setSuggestions([]); return }
+    const kind = match[1] === '@' ? 'mention' : 'hashtag'
+    const local = kind === 'hashtag'
+      ? [...new Set(board.items.flatMap((i) => [...i.text.matchAll(/#([A-Za-z0-9_]{2,30})/g)].map((m) => m[1].toLowerCase())))]
+          .filter((t) => t.startsWith(match[2].toLowerCase())).slice(0, 5)
+          .map((t) => ({ value: t, label: `#${t}`, detail: 'hashtag populer', kind }))
+      : [...new Set(board.items.map((i) => i.alias).filter((a) => a !== 'Anonim'))]
+          .filter((a) => a.toLowerCase().startsWith(match[2].toLowerCase())).slice(0, 5)
+          .map((a) => ({ value: a.replace(/\s+/g, '_'), label: `@${a.replace(/\s+/g, '_')}`, detail: 'nama samaran', kind }))
+    setSuggestions(local)
+    fetch(`/api/suggest?type=${kind}&q=${encodeURIComponent(match[2])}`).then((r) => r.json())
+      .then((d) => { if (d.suggestions?.length) setSuggestions(d.suggestions.map((x: any) => ({ ...x, kind }))) }).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watched.text])
+  const applySuggestion = (value: string, kind: string) => {
+    const prefix = kind === 'mention' ? '@' : '#'
+    form.setValue('text', watched.text.replace(/([@#])([A-Za-z0-9_]{0,30})$/, `${prefix}${value} `))
+    setSuggestions([])
+  }
 
   useEffect(() => { setSavedDraft(watched.text) }, [watched.text, setSavedDraft])
   useEffect(() => {
@@ -285,8 +324,23 @@ export default function UnsaidBoard() {
                 <small>{watched.alias.trim() || 'Anonim'} · {watched.category}</small>
               </div>
               <textarea {...form.register('text')} maxLength={MAX_CONFESSION_LENGTH} rows={4}
-                placeholder="Tulis pengakuan atau curhatanmu. Tanpa nama, tanpa dihakimi." />
+                placeholder="Tulis pengakuanmu… sebut @nama_samaran atau #topik bila perlu." />
               <div className="field-row"><span className="char-count">{watched.text.length}/{MAX_CONFESSION_LENGTH}</span></div>
+              {suggestions.length > 0 && (
+                <div className="suggest-box">
+                  {suggestions.map((sg) => (
+                    <button type="button" key={sg.label} onClick={() => applySuggestion(sg.value, sg.kind)}>
+                      <strong>{sg.label}</strong><small>{sg.detail}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="emoji-row" aria-label="Sisip emoji">
+                {[['/emoji/2764.svg', '❤️'], ['/emoji/1f917.svg', '🤗'], ['/emoji/1f602.svg', '😂'], ['/emoji/2728.svg', '✨'], ['/emoji/1f92b.svg', '🤫']].map(([src, ch]) => (
+                  <button type="button" key={src} onClick={() => form.setValue('text', `${watched.text}${ch}`)}><Emoji src={src} size={22} /></button>
+                ))}
+                <span>ketik @ untuk mention, # untuk hashtag</span>
+              </div>
               <label className="field-label">Kategori</label>
               <div className="chips">
                 {CATEGORIES.map((c: Category) => (
@@ -442,7 +496,7 @@ function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComme
         {item.seed && <span className="card-seed">Contoh</span>}
         <span className="card-time">{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</span>
       </div>
-      <p className="card-text" onClick={() => onDetail(item)} style={{ cursor: 'pointer' }}>{item.text}</p>
+      <p className="card-text" onClick={() => onDetail(item)} style={{ cursor: 'pointer' }}><RichText text={item.text} onToken={(t) => window.dispatchEvent(new CustomEvent('unsaid-token', { detail: t }))} /></p>
       <p className="card-alias">— {item.alias}</p>
       {item.kampus && <button type="button" className="card-kampus" onClick={() => onKampus(item.kampus as string)}>{item.kampus}</button>}
       <div className="card-actions">

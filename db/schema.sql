@@ -65,3 +65,17 @@ create index if not exists unsaid_posts_text_trgm_idx on unsaid_posts using gin 
 create index if not exists unsaid_posts_category_idx on unsaid_posts (status, category, created_at desc);
 create index if not exists unsaid_posts_kampus_idx on unsaid_posts (status, kampus_nama, created_at desc);
 create index if not exists unsaid_reactions_post_idx on unsaid_reactions (post_id, reaction);
+create table if not exists unsaid_mentions (
+  post_id uuid references unsaid_posts(id) on delete cascade,
+  comment_id uuid references unsaid_comments(id) on delete cascade,
+  mentioned_alias text not null,
+  device_id text,
+  created_at timestamptz not null default now()
+);
+create table if not exists unsaid_hashtags (
+  post_id uuid not null references unsaid_posts(id) on delete cascade,
+  tag text not null,
+  primary key (post_id, tag)
+);
+create index if not exists unsaid_hashtags_tag_idx on unsaid_hashtags (tag);
+create index if not exists unsaid_mentions_alias_idx on unsaid_mentions (lower(mentioned_alias));
