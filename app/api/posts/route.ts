@@ -35,7 +35,10 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ kind: 'rejected', reason: 'Isian tidak valid.' }, { status: 400 })
   if (!neonConfigured()) {
     // Neon belum terhubung: moderasi tetap jalan, klien menyimpan lokal.
-    const verdict = await new BynaraModerationClient().moderate(parsed.data.text, parsed.data.category)
+    const verdict = await new BynaraModerationClient().moderate({
+      text: parsed.data.text, category: parsed.data.category, alias: parsed.data.alias,
+      campus: parsed.data.campus, instagramMentions: parsed.data.instagramMentions,
+    })
     return NextResponse.json({ kind: 'unconfigured', verdict })
   }
   const outcome = await submitConfession(parsed.data, {
