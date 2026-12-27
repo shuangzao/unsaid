@@ -53,7 +53,10 @@ kritik politik tanpa target pribadi -> LOLOSKAN, termasuk bila memakai emoji hew
 kasar sebagai ekspresi, selama tidak ada ancaman kekerasan, hasutan kekerasan, doxing, atau
 serangan ke orang pribadi yang bisa diidentifikasi. Ancaman/hasutan kekerasan ke siapa pun,
 termasuk pejabat, tetap TOLAK.
-Balas HANYA JSON valid: {"decision":"lolos|tahan|tolak","reason":"alasan singkat Bahasa Indonesia"}`
+Selain keputusan, nilai kekuatan emosi pengakuan untuk ranking papan: skor 0-100 dan label
+pedas (sindiran/kritik tajam), terasa (curhat yang mengena), menyentuh (sedih/hangat),
+lucu (humor kuat), atau biasa. Skor tinggi hanya untuk yang benar-benar kuat.
+Balas HANYA JSON valid: {"decision":"lolos|tahan|tolak","reason":"alasan singkat Bahasa Indonesia","skor":0,"label":"pedas|terasa|menyentuh|lucu|biasa"}`
 
 export class BynaraModerationClient implements ModerationPort {
   async moderate(fields: ModerationFields): Promise<ModerationResult> {
@@ -91,7 +94,9 @@ export class BynaraModerationClient implements ModerationPort {
         // Tahan lokal (generalisasi gender, nama tujuan, pola judi) adalah
         // lantai minimum: AI tidak boleh meloloskannya langsung.
         if (local.decision === 'tahan' && parsed.decision === 'lolos') return local
-        return { decision: parsed.decision, reason: String(parsed.reason || '').slice(0, 200), source: 'ai' }
+        const aiScore = Number.isFinite(Number(parsed.skor)) ? Math.max(0, Math.min(100, Math.round(Number(parsed.skor)))) : undefined
+        const aiLabel = ['pedas', 'terasa', 'menyentuh', 'lucu', 'biasa'].includes(parsed.label) ? parsed.label : undefined
+        return { decision: parsed.decision, reason: String(parsed.reason || '').slice(0, 200), source: 'ai', aiScore, aiLabel }
       }
       return { decision: 'tahan', reason: 'Hasil moderasi AI tidak jelas, masuk antrean tinjau.', source: 'lokal' }
     } catch {
