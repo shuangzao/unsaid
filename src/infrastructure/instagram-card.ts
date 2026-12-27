@@ -88,7 +88,7 @@ export async function renderInstagramCard(post: CardPost): Promise<Buffer> {
     <text text-anchor="middle" y="10" font-family="'Plus Jakarta Sans', sans-serif" font-size="26" font-weight="800" letter-spacing="3" fill="rgba(166,43,31,.85)">UNSAID</text>
   </g>
   <rect x="140" y="1168" width="772" height="2" fill="#141311"/>
-  <text x="526" y="1214" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="25" font-weight="600" fill="#85827A">unsaid-shuangzao.vercel.app</text>
+  <text x="526" y="1214" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="25" font-weight="600" fill="#85827A">unsaid.invitnesia.com</text>
 </svg>`
   return sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toBuffer()
 }
