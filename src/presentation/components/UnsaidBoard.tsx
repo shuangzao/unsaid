@@ -33,7 +33,13 @@ import type { ShareFormat } from '../share-image'
 const loadShareImage = () => import('../share-image').then((m) => m.renderShareImage)
 const ConfessionEditor = dynamic(() => import('./ConfessionEditor'), {
   ssr: false,
-  loading: () => <div aria-label="Memuat editor" role="status" style={{ minHeight: 118, borderRadius: 14, background: '#1E1E1E' }} />,
+  loading: () => (
+    <div aria-label="Memuat editor" role="status" style={{ minHeight: 118, borderRadius: 14, background: '#1E1E1E', padding: '16px 14px' }}>
+      {['92%', '78%', '46%'].map((w, i) => (
+        <div key={i} aria-hidden="true" className="unsaid-skel-line" style={{ width: w, height: 14, marginBottom: i === 2 ? 0 : 12 }} />
+      ))}
+    </div>
+  ),
 })
 import {
   token, shadowCard, shadowPop, instagramGradient, PrimaryButton, GhostButton, QuietButton, IconButton, Chip,
@@ -199,7 +205,7 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
 const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 6px; min-height: 36px; min-width: 0;`
-const Avatar = styled.span`position: absolute; left: -56px; top: 0; flex: none; width: 36px; height: 36px;
+const Avatar = styled.span`position: absolute; left: -56px; top: 0; flex: 0 0 36px; flex-shrink: 0; min-width: 36px; width: 36px; height: 36px;
   border-radius: 50%; overflow: hidden; background: ${token.neutralSoft}; line-height: 0;
   svg { display: block; width: 100%; height: 100%; }`
 /* Avatar inisial nama: lingkaran bersih, warna tenang deterministik dari
@@ -219,7 +225,7 @@ function InitialAvatar({ name, size = 36, square = false }: { name: string; size
   const clean = (name || 'Anonim').trim() || 'Anonim'
   return (
     <span aria-hidden="true" style={{
-      flex: 'none', width: size, height: size, borderRadius: square ? Math.round(size * 0.3) : '50%',
+      flex: 'none', flexShrink: 0, minWidth: size, width: size, height: size, borderRadius: square ? Math.round(size * 0.3) : '50%',
       background: avatarColor(clean), color: '#FFFFFF', display: 'inline-flex',
       alignItems: 'center', justifyContent: 'center', fontWeight: 700,
       fontSize: Math.round(size * (initialsOf(clean).length > 1 ? 0.36 : 0.44)),
@@ -236,7 +242,7 @@ function UserAvatar({ seed, size = 36 }: { seed: string; size?: number }) {
     </Avatar>
   )
 }
-const InlineAvatar = styled.span`flex: none; width: 28px; height: 28px; border-radius: 50%; overflow: hidden;
+const InlineAvatar = styled.span`flex: 0 0 28px; flex-shrink: 0; min-width: 28px; width: 28px; height: 28px; border-radius: 50%; overflow: hidden;
   background: ${token.neutralSoft}; line-height: 0; display: inline-flex;
   svg { display: block; width: 100%; height: 100%; }`
 function CommentAvatar({ seed }: { seed: string }) {
@@ -344,6 +350,7 @@ const TokenChip = styled(Button)`
 const Comments = styled.div`margin-top: 10px; display: flex; flex-direction: column;`
 const CommentBox = styled.div`
   border-top: 1px solid ${token.line}; padding: 12px 0 8px; display: flex; gap: 10px; position: relative;
+  > span { flex-shrink: 0; }
   > div { flex: 1; min-width: 0; }
   &.reply { margin-left: 38px; border-top: 0; padding-top: 8px; }
   &.reply::before { content: ''; position: absolute; left: -25px; top: 0; bottom: 14px;
@@ -1538,6 +1545,18 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
     if (!ok) { setReactions(prevReactions); setMyReaction(prevMine) }
   }
   const [localComments, setLocalComments] = useState(item.comments)
+  const [visibleRoots, setVisibleRoots] = useState(5)
+  const commentSentinel = useRef<HTMLDivElement | null>(null)
+  useEffect(() => { setVisibleRoots(5) }, [item.id])
+  useEffect(() => {
+    const node = commentSentinel.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setVisibleRoots((v) => v + 5)
+    }, { rootMargin: '240px' })
+    io.observe(node)
+    return () => io.disconnect()
+  }, [open, visibleRoots, localComments.length])
   useEffect(() => { setLocalComments(item.comments) }, [item.id, item.comments.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const [likedComments, setLikedComments] = useLocalStorage<string[]>('unsaid-liked-comments', [])
   const [likePending, setLikePending] = useState<string | null>(null)
@@ -1672,10 +1691,26 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
                 </div>
               </CommentBox>
             )
-            return roots.flatMap((root) => [
-              renderComment(root, false),
-              ...repliesOf(root.id).map((reply) => renderComment(reply, true)),
-            ])
+            const shown = roots.slice(0, visibleRoots)
+            return (<>
+              {shown.flatMap((root) => [
+                renderComment(root, false),
+                ...repliesOf(root.id).map((reply) => renderComment(reply, true)),
+              ])}
+              {roots.length > visibleRoots && (
+                <div ref={commentSentinel} role="status" aria-label="Memuat komentar berikutnya">
+                  {[0, 1].map((i) => (
+                    <SkeletonRow key={i} aria-hidden="true" style={{ opacity: 1 - i * 0.25, padding: '12px 0', borderBottom: 0 }}>
+                      <div className="avatar line" style={{ width: 28, height: 28 }} />
+                      <div className="lines">
+                        <div className="line" style={{ width: i ? '42%' : '30%', height: 11 }} />
+                        <div className="line" style={{ width: i ? '68%' : '86%', height: 13, marginBottom: 2 }} />
+                      </div>
+                    </SkeletonRow>
+                  ))}
+                </div>
+              )}
+            </>)
           })()}
           {(() => {
             const replyBar = (
@@ -1819,6 +1854,16 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
     .sort((a, b) => b.c.at - a.c.at)
   return (
     <PageMain style={{ paddingTop: 20 }}>
+      {loading && mine.length === 0 ? (
+        <ProfileHead role="status" aria-label="Memuat profil">
+          <div style={{ flex: 1 }}>
+            <div aria-hidden="true" className="unsaid-skel-line" style={{ width: '42%', height: 22, marginBottom: 12 }} />
+            <div aria-hidden="true" className="unsaid-skel-line" style={{ width: '30%', height: 13, marginBottom: 14 }} />
+            <div aria-hidden="true" className="unsaid-skel-line" style={{ width: '72%', height: 13 }} />
+          </div>
+          <div aria-hidden="true" className="unsaid-skel-line" style={{ flex: 'none', width: 64, height: 64, borderRadius: '50%' }} />
+        </ProfileHead>
+      ) : (
       <ProfileHead>
         <div>
           <h2>{profileName}</h2>
@@ -1830,6 +1875,7 @@ function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
           <InitialAvatar name={profileName} size={64} />
         </ProfileAvatar>
       </ProfileHead>
+      )}
       <ProfileActions>
         <LinkButton href="/write"><PenLine size={15} /> Tulis pengakuan</LinkButton>
         <GhostButton onPress={async () => {
