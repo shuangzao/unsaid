@@ -20,6 +20,7 @@ interface PostRow {
 
 export class NeonPostRepository implements ConfessionRepository {
   async listApproved(): Promise<Confession[]> {
+    await ensureSchema()
     const rows = (await sql()`
       select p.id, p.text, p.category, p.color, p.alias, p.kampus_nama, p.reports, p.created_at,
         count(r.*) filter (where r.reaction = 'hati')::int as hati,
@@ -32,17 +33,17 @@ export class NeonPostRepository implements ConfessionRepository {
       order by p.created_at desc
       limit 200`) as PostRow[]
     const comments = (await sql()`
-      select id, post_id, alias, text, created_at, parent_id, owner_id from unsaid_comments
-      where status = 'lolos' order by created_at asc`) as {
+      select c.id, c.post_id, c.alias, c.text, c.created_at, c.parent_id, c.owner_id, (select count(*)::int from unsaid_comment_reactions cr where cr.comment_id = c.id) as likes from unsaid_comments c
+      where c.status = 'lolos' order by c.created_at asc`) as {
       id: string; post_id: string; alias: string; text: string; created_at: string
-      parent_id: string | null; owner_id: string | null
+      parent_id: string | null; owner_id: string | null; likes: number
     }[]
     return rows.map((row) => ({
       id: row.id, text: row.text, category: row.category, color: row.color,
       alias: row.alias, campus: row.kampus_nama || undefined, at: new Date(row.created_at).getTime(), reports: row.reports,
       reactions: { hati: row.hati, peluk: row.peluk, tertawa: row.tertawa },
       comments: comments.filter((c) => c.post_id === row.id)
-        .map((c) => ({ id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime(), parentId: c.parent_id || undefined, ownerId: c.owner_id || undefined })),
+        .map((c) => ({ id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime(), parentId: c.parent_id || undefined, ownerId: c.owner_id || undefined, likes: c.likes || 0 })),
     }))
   }
 
@@ -101,6 +102,7 @@ export function ensureSchema(): Promise<void> {
       await q`delete from unsaid_reactions r using unsaid_reactions r2
         where r.post_id = r2.post_id and r.voter = r2.voter and r.reaction > r2.reaction`
       await q`create unique index if not exists unsaid_reactions_one_per_voter_idx on unsaid_reactions (post_id, voter)`
+      await q`create table if not exists unsaid_comment_reactions (comment_id uuid not null references unsaid_comments(id) on delete cascade, voter text not null, created_at timestamptz not null default now(), primary key (comment_id, voter))`
     })()
   }
   return schemaReady
@@ -123,7 +125,7 @@ export class NeonBoardRepository extends NeonPostRepository {
       from unsaid_posts p left join unsaid_reactions r on r.post_id = p.id
       where p.owner_id = ${ownerId} group by p.id order by p.created_at desc limit 200`) as any[]
     const comments = (await sql()`
-      select c.id, c.post_id, c.alias, c.text, c.created_at, c.parent_id, c.owner_id, c.read_at
+      select c.id, c.post_id, c.alias, c.text, c.created_at, c.parent_id, c.owner_id, c.read_at, (select count(*)::int from unsaid_comment_reactions cr where cr.comment_id = c.id) as likes
       from unsaid_comments c join unsaid_posts p on p.id = c.post_id
       where p.owner_id = ${ownerId} and c.status = 'lolos' order by c.created_at asc`) as any[]
     return rows.map((row) => ({
@@ -134,7 +136,7 @@ export class NeonBoardRepository extends NeonPostRepository {
       comments: comments.filter((c) => c.post_id === row.id).map((c) => ({
         id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime(),
         parentId: c.parent_id || undefined, ownerId: c.owner_id || undefined,
-        readAt: c.read_at ? new Date(c.read_at).getTime() : undefined,
+        readAt: c.read_at ? new Date(c.read_at).getTime() : undefined, likes: c.likes || 0,
       })),
     }))
   }
@@ -212,6 +214,20 @@ export class NeonBoardRepository extends NeonPostRepository {
     }
     return { id: rows[0].id, alias, text, at: new Date(rows[0].created_at).getTime(), parentId, ownerId }
   }
+  /** Hati komentar: satu voter satu hati, klik lagi membatalkan. */
+  async toggleCommentLike(commentId: string, voter: string) {
+    await ensureSchema()
+    const existing = (await sql()`select comment_id from unsaid_comment_reactions where comment_id = ${commentId} and voter = ${voter}`) as any[]
+    let liked = false
+    if (existing.length) {
+      await sql()`delete from unsaid_comment_reactions where comment_id = ${commentId} and voter = ${voter}`
+    } else {
+      await sql()`insert into unsaid_comment_reactions (comment_id, voter) values (${commentId}, ${voter}) on conflict do nothing`
+      liked = true
+    }
+    const counts = (await sql()`select count(*)::int as likes from unsaid_comment_reactions where comment_id = ${commentId}`) as any[]
+    return { liked, likes: counts[0].likes }
+  }
   async deleteComment(id: string, ownerId: string) {
     await ensureSchema()
     const rows = (await sql()`delete from unsaid_comments where id = ${id} and owner_id = ${ownerId} returning id`) as any[]
@@ -270,8 +286,8 @@ export class NeonSearchRepository extends NeonBoardRepository {
     const page = rows.slice(0, limit)
     const ids = page.map((r) => r.id)
     const comments = ids.length ? (await q`
-      select id, post_id, alias, text, created_at, parent_id, owner_id from unsaid_comments
-      where status = 'lolos' and post_id = any(${ids}) order by created_at asc`) as any[] : []
+      select c.id, c.post_id, c.alias, c.text, c.created_at, c.parent_id, c.owner_id, (select count(*)::int from unsaid_comment_reactions cr where cr.comment_id = c.id) as likes from unsaid_comments c
+      where c.status = 'lolos' and c.post_id = any(${ids}) order by c.created_at asc`) as any[] : []
     const igMentions = ids.length ? (await q`select post_id, username from unsaid_instagram_mentions where post_id = any(${ids}) order by username`) as any[] : []
     return {
       posts: page.map((row) => ({
@@ -282,7 +298,7 @@ export class NeonSearchRepository extends NeonBoardRepository {
         reactions: { hati: row.hati, peluk: row.peluk, tertawa: row.tertawa },
         comments: comments.filter((c) => c.post_id === row.id).map((c) => ({
           id: c.id, alias: c.alias, text: c.text, at: new Date(c.created_at).getTime(),
-          parentId: c.parent_id || undefined, ownerId: c.owner_id || undefined,
+          parentId: c.parent_id || undefined, ownerId: c.owner_id || undefined, likes: c.likes || 0,
         })),
       })),
       nextCursor: rows.length > limit ? page[page.length - 1].created_at : null,
