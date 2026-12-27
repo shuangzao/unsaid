@@ -162,10 +162,12 @@ const SelectItem = styled(AriaListBoxItem)`
 /* ---------- Filter ala Instagram: pill geser + sheet pilihan bawah ---------- */
 export const FilterPill = styled(AriaButton)`
   display: inline-flex; align-items: center; gap: 6px; min-height: 38px; flex: none;
+  min-width: 0; max-width: 100%; overflow: hidden;
   border: 1px solid ${token.line}; border-radius: 999px; padding: 7px 14px;
   background: ${token.surface}; color: ${token.ink}; font: inherit; font-weight: 650; font-size: 13.5px;
   cursor: pointer; white-space: nowrap;
   svg { color: ${token.inkFaint}; flex: none; }
+  .pill-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   &[data-hovered] { border-color: ${token.lineStrong}; }
   transition: transform .15s ease, background .15s ease;
   &[data-pressed] { background: ${token.neutralSoft}; transform: scale(.96); }
@@ -207,7 +209,7 @@ export function FilterSheetPill({ label, value, options, onChange, defaultValue 
       <FilterPill className={isActive ? 'active' : ''} aria-haspopup="dialog"
         aria-label={`${label}: ${selected?.label || ''}. Ketuk untuk mengubah`}
         onPress={() => setOpen(true)}>
-        {selected?.label}
+        <span className="pill-label">{selected?.label}</span>
         <ChevronDown size={15} aria-hidden="true" />
       </FilterPill>
       <BottomSheet open={open} onOpenChange={setOpen} label={label} snapPoints={[0.45, 0.8]}>
