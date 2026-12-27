@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
@@ -11,7 +12,7 @@ import {
 } from 'react-aria-components'
 import {
   ArrowLeft, ArrowUpRight, Bell, Briefcase, ChevronDown, Clock3, EyeOff, Flag, Flame, GraduationCap, HandHeart, Heart,
-  HeartHandshake, Home, Instagram, Laugh, MessageCircle, MessagesSquare, MoreHorizontal, Pencil, PenLine, Quote, Scale, ScrollText, Search, SearchX,
+  HeartHandshake, Home, Instagram, Laugh, Link2, MessageCircle, MessagesSquare, MoreHorizontal, Pencil, PenLine, Quote, Scale, ScrollText, Search, SearchX,
   LoaderCircle, Send, Share2, ShieldCheck, Shuffle, Smartphone, Trash2, TrendingUp, UserRound, X,
 } from 'lucide-react'
 import BoringAvatar from 'boring-avatars'
@@ -109,18 +110,22 @@ const H2 = styled.h2`font-weight: 800; font-size: clamp(26px, 7vw, 36px); letter
 const Sub = styled.p`margin: 0 0 20px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
 const Toolbar = styled.div`display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;
   @media (min-width: 720px) { flex-direction: row; align-items: center; }`
-/* Baris filter ala Instagram: chip dan pill geser horizontal, pilihan lewat sheet bawah. */
+/* Filter gaya Threads: tab kategori full-bleed di atas hairline, lalu
+   pill waktu/urut/jelajah satu baris grid sama tinggi di bawahnya. */
 const FilterRow = styled.div`
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px;
-  margin: 0 -16px 10px; padding: 2px 16px 6px; overflow-x: auto; scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
-  > * { flex: none; }
-  .filter-divider { width: 1px; height: 22px; background: ${token.line}; margin: 0 2px; }
+  display: flex; flex-direction: column; gap: 10px;
+  margin: 0 -16px 12px; padding: 0;
   && [role='radiogroup'] > button { border: 0 !important; background: none !important; border-radius: 0; padding: 10px 12px 9px;
-    color: ${token.inkFaint}; font-weight: 600; position: relative; }
+    min-height: 42px; color: ${token.inkFaint}; font-weight: 600; position: relative; }
   && [role='radiogroup'] > button[data-selected] { background: none !important; color: ${token.ink}; font-weight: 750; }
-  && [role='radiogroup'] > button[data-selected]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0;
+  && [role='radiogroup'] > button[data-selected]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px;
     height: 2px; border-radius: 999px; background: ${token.ink}; }
+`
+const FilterActions = styled.div`
+  display: grid; grid-template-columns: 1.18fr 1fr .92fr; gap: 8px; padding: 0 16px;
+  > button { width: 100%; min-width: 0; height: 38px; min-height: 38px; justify-content: center;
+    padding: 0 10px; font-size: 13px; gap: 4px; }
+  @media (max-width: 359px) { > button { font-size: 12.5px; padding: 0 6px; } }
 `
 const Segmented = styled(ToggleButtonGroup)`
   display: flex; border: 1px solid ${token.line}; border-radius: 999px; padding: 4px; background: ${token.neutralSoft};
@@ -133,10 +138,15 @@ const Segmented = styled(ToggleButtonGroup)`
   button[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 1px; }
 `
 const ChipRow = styled(ToggleButtonGroup)`
-  display: flex; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; gap: 8px; min-height: 42px; align-items: center;
-  margin: 0; padding: 2px 0; overflow-x: auto; scrollbar-width: none;
+  display: flex; width: 100%; min-width: 0; flex-wrap: nowrap; gap: 2px; min-height: 42px; align-items: stretch;
+  margin: 0; padding: 0 16px; box-sizing: border-box;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  scroll-padding-inline: 16px; overscroll-behavior-x: contain;
+  border-bottom: 1px solid ${token.line};
   &::-webkit-scrollbar { display: none; }
   > button { flex: none; }
+  > button:first-of-type { padding-left: 0; }
+  > button:first-of-type[data-selected]::after { left: 0; }
 `
 const Masonry = styled.div`margin: 0 -16px; min-height: 420px;`
 const Card = styled.article`
@@ -292,6 +302,40 @@ const CommentBox = styled.div`
 const CommentForm = styled.div`display: flex; gap: 8px; align-items: center; position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; background: ${token.paper}; padding: 10px 0;
   &.detail { bottom: calc(8px + env(safe-area-inset-bottom)); }
   > div { flex: 1; }`
+/* Composer balasan gaya Threads: bar lengket bawah, avatar + pill input +
+   kirim ikon. Nama samaran satu baris kecil di atas pill, tidak mendominasi. */
+const ReplyBar = styled.div`
+  position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 30;
+  margin: 8px -16px -12px -72px; padding: 8px 16px 10px;
+  &.featured { margin-left: -16px; }
+  background: rgba(16,16,16,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid ${token.line};
+  &.detail { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; z-index: 44;
+    padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); }
+  .reply-inner { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  &.detail .reply-inner { padding: 0 16px; }
+  &:not(.detail) .reply-inner { padding: 0; }
+  .reply-alias { display: flex; align-items: center; gap: 6px; margin: 0 0 6px 38px;
+    font-size: 12px; color: ${token.inkFaint}; font-weight: 550; }
+  .reply-alias > div { flex: none; }
+  .reply-alias input { width: 118px; border: 0; background: transparent; box-shadow: none;
+    padding: 2px 0; border-radius: 0; font-size: 12.5px; font-weight: 650; color: ${token.inkSoft}; }
+  .reply-alias input[data-focused] { background: transparent; box-shadow: none; border-color: transparent; color: ${token.ink}; }
+  .reply-alias button { margin-left: auto; }
+  .reply-row { display: flex; align-items: center; gap: 10px; }
+  .reply-field { flex: 1; min-width: 0; }
+  .reply-field input { border-radius: 999px; padding: 10px 16px; font-size: 15px; min-height: 42px; }
+`
+const SendButton = styled(Button)`
+  flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+  background: transparent; color: #0095F6; -webkit-tap-highlight-color: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform .15s ease, opacity .15s ease;
+  &[data-hovered] { background: ${token.neutralSoft}; }
+  &[data-pressed] { transform: scale(.9); }
+  &[data-disabled] { color: ${token.inkFaint}; opacity: .45; cursor: default; }
+  &[data-focus-visible] { outline: 2px solid rgba(0,149,246,.55); outline-offset: 2px; }
+`
 const Empty = styled.div`
   text-align: center; padding: 52px 22px; margin: 0 -16px;
   border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line};
@@ -434,9 +478,19 @@ const BackButton = styled(Button)`
   &[data-pressed] { background: ${token.neutralSoft}; }
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.4); outline-offset: 2px; }
 `
-const DetailActions = styled.div`display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 4px;
-  > button { width: 100%; padding-left: 8px; padding-right: 8px; font-size: 13.5px; }
-  @media (max-width: 420px) { grid-template-columns: 1fr; }`
+/* Aksi sekunder detail: ikon garis sebaris gaya Threads, bukan pill besar. */
+const DetailActions = styled.div`display: flex; align-items: center; gap: 22px;
+  margin: 2px -16px 0; padding: 8px 16px; border-bottom: 1px solid ${token.line};`
+const DetailActionButton = styled(Button)`
+  display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent;
+  padding: 6px 0; min-height: 36px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: inherit; font-size: 13.5px; font-weight: 600; color: ${token.ink};
+  svg { stroke: ${token.ink}; flex: none; }
+  transition: transform .15s ease, opacity .15s ease;
+  &[data-hovered] { opacity: .75; }
+  &[data-pressed] { transform: scale(.94); }
+  &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: 2px; border-radius: 8px; }
+`
 const ExploreWrap = styled.div`display: flex; flex-direction: column; gap: 18px;`
 const ExploreCard = styled.article`
   background: ${token.surfaceRaised}; margin: 0 -16px;
@@ -585,9 +639,10 @@ const RelatedCard = styled(Link)`display: block; text-decoration: none; color: i
   p { margin: 8px 0 6px; font-size: 15px; font-weight: 600; line-height: 1.55;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   small { color: ${token.inkFaint}; font-weight: 600; }`
-const DetailMeta = styled.div`display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 16px 0 20px;
-  > span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550;
-    color: ${token.inkFaint}; }`
+const DetailMeta = styled.div`display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 14px 0 6px;
+  > span { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 550;
+    color: ${token.inkFaint}; white-space: nowrap; }
+  > span:first-child { flex-basis: 100%; }`
 const SkeletonCard = styled.div`background: transparent; border-bottom: 1px solid ${token.line};
   padding: 24px 16px; margin: 0 -16px;
   .line { border-radius: 8px; margin-bottom: 12px;
@@ -677,6 +732,8 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   const board = useBoard()
   const { ui } = board
   const boardRef = useRef<HTMLElement>(null)
+  const categoryTabsRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (categoryTabsRef.current) categoryTabsRef.current.scrollLeft = 0 }, [])
   const sentinelRef = useRef<HTMLDivElement>(null)
   const intersection = useIntersection(sentinelRef as React.RefObject<HTMLElement>, { rootMargin: '240px' })
   const [, copyToClipboard] = useCopyToClipboard()
@@ -987,7 +1044,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             </SearchBox>
           </Toolbar>
           <FilterRow aria-label="Filter papan">
-            <ChipRow aria-label="Kategori" selectionMode="single" disallowEmptySelection
+            <ChipRow ref={categoryTabsRef} aria-label="Kategori" selectionMode="single" disallowEmptySelection
               selectedKeys={[ui.filter]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k) ui.setFilter(k as typeof ui.filter) }}>
               <Chip id="Semua">Semua</Chip>
               {CATEGORIES.map((c) => {
@@ -995,16 +1052,17 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
                 return <Chip key={c} id={c}><Icon size={15} />{c}</Chip>
               })}
             </ChipRow>
-            <span className="filter-divider" aria-hidden="true" />
-            <FilterSheetPill label="Waktu" value={ui.range || 'semua'} defaultValue="semua"
-              options={[{ id: 'semua', label: 'Semua waktu' }, { id: 'hari', label: 'Hari ini' }, { id: 'minggu', label: 'Minggu ini' }]}
-              onChange={(v) => ui.setRange(v === 'semua' ? '' : v as typeof ui.range)} />
-            <FilterSheetPill label="Urutkan" value={ui.sort} defaultValue="terbaru"
-              options={[{ id: 'terbaru', label: 'Terbaru' }, { id: 'reaksi', label: 'Reaksi terbanyak' }, { id: 'terpanas', label: 'Terpanas' }]}
-              onChange={(v) => ui.setSort(v as typeof ui.sort)} />
-            <FilterPill onPress={randomCard} aria-label="Jelajah acak satu kartu">
-              <Shuffle size={15} aria-hidden="true" /> Jelajah
-            </FilterPill>
+            <FilterActions>
+              <FilterSheetPill label="Waktu" value={ui.range || 'semua'} defaultValue="semua"
+                options={[{ id: 'semua', label: 'Semua waktu' }, { id: 'hari', label: 'Hari ini' }, { id: 'minggu', label: 'Minggu ini' }]}
+                onChange={(v) => ui.setRange(v === 'semua' ? '' : v as typeof ui.range)} />
+              <FilterSheetPill label="Urutkan" value={ui.sort} defaultValue="terbaru"
+                options={[{ id: 'terbaru', label: 'Terbaru' }, { id: 'reaksi', label: 'Reaksi terbanyak' }, { id: 'terpanas', label: 'Terpanas' }]}
+                onChange={(v) => ui.setSort(v as typeof ui.sort)} />
+              <FilterPill onPress={randomCard} aria-label="Jelajah acak satu kartu">
+                <Shuffle size={15} aria-hidden="true" /> Jelajah
+              </FilterPill>
+            </FilterActions>
           </FilterRow>
           {ui.campusFilter && (
             <FilterNote>
@@ -1090,7 +1148,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
         </PageMain>
       )}
       {view === 'detail' && (
-        <PageMain style={{ paddingBottom: 40 }}>
+        <PageMain style={{ paddingBottom: 176 }}>
           <PageTopBar style={{ marginBottom: 0 }}>
             <BackButton aria-label="Kembali" onPress={() => router.back()}><ArrowLeft size={19} /></BackButton>
             <div><h2>Pengakuan</h2><p>Detail dan komentar</p></div>
@@ -1118,12 +1176,12 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               ))}
             </DetailMeta>
             <DetailActions>
-              <PrimaryButton onPress={() => setShareItem(detail)}><Share2 size={16} /> Gambar</PrimaryButton>
-              <GhostButton onPress={async () => {
+              <DetailActionButton onPress={() => setShareItem(detail)}><Share2 size={19} strokeWidth={1.8} /> Gambar</DetailActionButton>
+              <DetailActionButton onPress={async () => {
                 await copyToClipboard(`${window.location.origin}/confessions/${detail.id}`)
                 ui.showToast('Tautan langsung pengakuan disalin.')
-              }}>Salin Tautan</GhostButton>
-              <GhostButton onPress={randomCard}><Shuffle size={15} /> Acak</GhostButton>
+              }}><Link2 size={19} strokeWidth={1.8} /> Salin tautan</DetailActionButton>
+              <DetailActionButton onPress={randomCard}><Shuffle size={19} strokeWidth={1.8} /> Acak</DetailActionButton>
             </DetailActions>
             {(() => {
               const related = board.items
@@ -1340,22 +1398,40 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
               </div>
             </CommentBox>
           ))}
-          <Field>
-            <FieldLabel>Nama samaran (opsional)</FieldLabel>
-            <TextInput value={commentAlias || ''} maxLength={24} placeholder="Anonim"
-              onChange={(e) => setCommentAlias(e.target.value)} />
-          </Field>
-          <CommentForm className={defaultOpen ? 'detail' : ''}>
-            <Field aria-label="Komentar">
-              <TextInput value={commentText} maxLength={240}
-                onChange={(e) => setCommentText(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') sendComment() }}
-                placeholder={replyTo ? 'Balas komentar…' : 'Komentar anonim…'} />
-            </Field>
-            <PrimaryButton aria-label="Kirim komentar" onPress={sendComment} isDisabled={sending} style={{ padding: '12px 16px' }}>
-              {sending ? <SpinIcon size={16} /> : <Send size={16} />}
-            </PrimaryButton>
-          </CommentForm>
+          {(() => {
+            const replyBar = (
+              <ReplyBar className={defaultOpen ? 'detail' : variant}>
+                <div className="reply-inner">
+                  <div className="reply-alias">
+                    <span>Sebagai</span>
+                    <Field aria-label="Nama samaran (opsional)">
+                      <TextInput value={commentAlias || ''} maxLength={24} placeholder="Anonim"
+                        onChange={(e) => setCommentAlias(e.target.value)} />
+                    </Field>
+                    {replyTo && <QuietButton onPress={() => setReplyTo(undefined)}>Membalas · Batal</QuietButton>}
+                  </div>
+                  <div className="reply-row">
+                    <CommentAvatar seed={commentAlias || 'Anonim'} />
+                    <Field aria-label="Komentar" className="reply-field">
+                      <TextInput value={commentText} maxLength={240}
+                        onChange={(e) => setCommentText(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') sendComment() }}
+                        placeholder={replyTo ? 'Balas komentar…' : 'Balas pengakuan ini…'} />
+                    </Field>
+                    <SendButton aria-label="Kirim komentar" onPress={sendComment}
+                      isDisabled={sending || commentText.trim().length < 2}>
+                      {sending ? <SpinIcon size={18} /> : <Send size={19} strokeWidth={1.9} />}
+                    </SendButton>
+                  </div>
+                </div>
+              </ReplyBar>
+            )
+            /* Detail: portal ke body agar bar fixed tidak terjebak transform
+               animasi kartu; di feed bar lengket di dalam kartu. */
+            return defaultOpen && typeof document !== 'undefined'
+              ? createPortal(replyBar, document.body)
+              : replyBar
+          })()}
         </Comments>
         </motion.div>
       )}
