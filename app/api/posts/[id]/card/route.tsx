@@ -131,7 +131,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
           <span style={{ display: 'flex', fontSize: 36, fontWeight: 800, letterSpacing: -0.5, color: INK }}>Unsaid</span>
           <span style={{ display: 'flex', fontSize: 25, fontWeight: 600, color: MUTED }}>@unsaid.official.menfess</span>
         </div>
-        <div style={{ display: 'flex', fontSize: 23, fontWeight: 600, color: MUTED }}>unsaid.dadanhidayt0.workers.dev</div>
+        <div style={{ display: 'flex', fontSize: 23, fontWeight: 600, color: MUTED }}>unsaid.invitnesia.com</div>
       </div>
     </div>
   ), { width: 1080, height: 1350, fonts: await fonts() })
