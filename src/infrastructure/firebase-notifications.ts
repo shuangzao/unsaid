@@ -25,8 +25,14 @@ export async function enableNotifications(deviceId: string): Promise<'aktif' | '
   if (permission !== 'granted') return 'ditolak'
   const app = getApps()[0] || initializeApp(config)
   const messaging = getMessaging(app)
-  const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js')
-  const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: registration })
+  const swParams = new URLSearchParams({
+    apiKey: config.apiKey || '', authDomain: config.authDomain || '',
+    projectId: config.projectId || '', messagingSenderId: config.messagingSenderId || '',
+    appId: config.appId || '',
+  })
+  const registration = await navigator.serviceWorker.register(`/firebase-messaging-sw.js?${swParams}`)
+  await navigator.serviceWorker.ready
+  const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: registration }).catch(() => '')
   if (!token) return 'tidak-didukung'
   await fetch('/api/notifications/token', {
     method: 'POST',
