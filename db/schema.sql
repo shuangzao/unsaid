@@ -79,3 +79,9 @@ create table if not exists unsaid_hashtags (
 );
 create index if not exists unsaid_hashtags_tag_idx on unsaid_hashtags (tag);
 create index if not exists unsaid_mentions_alias_idx on unsaid_mentions (lower(mentioned_alias));
+create table if not exists unsaid_comment_reactions (
+  comment_id uuid not null references unsaid_comments(id) on delete cascade,
+  voter text not null,
+  created_at timestamptz not null default now(),
+  primary key (comment_id, voter)
+);
