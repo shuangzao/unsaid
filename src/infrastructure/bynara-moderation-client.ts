@@ -29,8 +29,6 @@ export class BynaraModerationClient implements ModerationPort {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
         body: JSON.stringify({
           model: process.env.NARAROUTER_MODEL || 'mistral-medium-3-5',
-          max_tokens: 512,
-          reasoning_effort: 'none',
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
             { role: 'user', content: `Kategori: ${category}\nTeks: ${text}` },
