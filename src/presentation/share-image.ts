@@ -31,7 +31,25 @@ function igGradient(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: n
   return g
 }
 
-/** Kartu gambar profesional: latar netral, kartu putih membulat, aksen gradien IG. */
+const CATEGORY_ART: Record<string, { bg: string; ink: string; bar: string }> = {
+  'Cinta': { bg: '#FDF0F6', ink: '#B91C5C', bar: '#E7548C' },
+  'Sekolah/Kampus': { bg: '#EEF2FB', ink: '#4059A8', bar: '#5B7FD4' },
+  'Kerja': { bg: '#FFF4E8', ink: '#9A5B13', bar: '#E08A2E' },
+  'Keluarga': { bg: '#EAF6EF', ink: '#177245', bar: '#3FA46A' },
+  'Rahasia': { bg: '#F1EEFA', ink: '#5B4B9E', bar: '#7C6BC4' },
+  'Lucu': { bg: '#FFF8E1', ink: '#8A6D1F', bar: '#D9A514' },
+}
+function hashSeed(text: string): number {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) }
+  return h >>> 0
+}
+function seededRandom(seed: number) {
+  let a = seed
+  return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+}
+
+/** Kartu gambar sekelas papan: pola generatif per id, stempel kategori, bingkai dalam, nomor seri. */
 export async function renderShareImage(item: Confession, format: ShareFormat): Promise<Blob> {
   const W = 1080
   const H = format === 'story' ? 1920 : 1080
@@ -42,6 +60,10 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   try { await document.fonts.load(`700 34px ${bodyFont}`) } catch { /* fallback */ }
 
   ctx.fillStyle = '#F5F6F8'; ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = 'rgba(17,19,24,.07)'
+  for (let y = 40; y < H; y += 44) for (let x = 40; x < W; x += 44) {
+    ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill()
+  }
 
   const topY = format === 'story' ? 150 : 96
   ctx.fillStyle = igGradient(ctx, W / 2 - 150, topY - 64, W / 2 - 86, topY)
@@ -76,13 +98,73 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   ctx.fillStyle = '#FFFFFF'; roundRect(ctx, cardX, cardY, cardW, cardH, 36); ctx.fill()
   ctx.restore()
   ctx.strokeStyle = '#E5E8EE'; ctx.lineWidth = 2; roundRect(ctx, cardX, cardY, cardW, cardH, 36); ctx.stroke()
+  const art = CATEGORY_ART[item.category] || CATEGORY_ART['Rahasia']
+  const seed = hashSeed(item.id)
+  const rand = seededRandom(seed)
   ctx.save(); roundRect(ctx, cardX, cardY, cardW, cardH, 36); ctx.clip()
+  const orb = ctx.createRadialGradient(cardX + cardW - 60, cardY - 40, 20, cardX + cardW - 60, cardY - 40, 460)
+  orb.addColorStop(0, art.bg); orb.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = orb; ctx.fillRect(cardX, cardY, cardW, cardH)
+  // pola generatif deterministik, sama keluarga dengan kartu papan
+  const pattern = seed % 4
+  const cx = cardX + cardW - 90; const cy = cardY + 70
+  if (pattern === 0) {
+    ;[70, 128, 186, 244].forEach((r, i) => {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2)
+      ctx.strokeStyle = i === 1 ? igGradient(ctx, cx - r, cy + r, cx + r, cy - r) : art.bar
+      ctx.globalAlpha = 0.75 - i * 0.14; ctx.lineWidth = i === 1 ? 13 : 4
+      if (i === 2) ctx.setLineDash([8, 16]); ctx.stroke(); ctx.setLineDash([])
+    })
+  } else if (pattern === 1) {
+    for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+      const d = Math.hypot(col - 7, row)
+      ctx.beginPath(); ctx.arc(cardX + cardW - 330 + col * 42, cardY + 44 + row * 42, Math.max(3, 11 - d * 1.3), 0, Math.PI * 2)
+      ctx.fillStyle = d < 2.6 ? igGradient(ctx, cx - 120, cy + 120, cx + 120, cy - 120) : art.bar
+      ctx.globalAlpha = Math.max(0.14, 0.72 - d * 0.09); ctx.fill()
+    }
+  } else if (pattern === 2) {
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath()
+      ctx.moveTo(cardX + cardW - 430, cardY + 60 + i * 58)
+      ctx.bezierCurveTo(cardX + cardW - 300, cardY - 30 + i * 58, cardX + cardW - 180, cardY + 150 + i * 58, cardX + 40, cardY + 30 + i * 58)
+      ctx.strokeStyle = i === 1 ? igGradient(ctx, cardX + cardW - 430, cardY + 200, cardX + cardW, cardY) : art.bar
+      ctx.globalAlpha = 0.75 - i * 0.14; ctx.lineWidth = i === 1 ? 11 : 4; ctx.lineCap = 'round'; ctx.stroke()
+    }
+  } else {
+    const pts = Array.from({ length: 10 }, () => ({ x: cardX + cardW - 380 + rand() * 340, y: cardY + 30 + rand() * 300, r: 4 + rand() * 8 }))
+    ctx.beginPath(); pts.forEach((pt, i) => (i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)))
+    ctx.strokeStyle = art.bar; ctx.globalAlpha = 0.4; ctx.lineWidth = 3; ctx.stroke()
+    pts.forEach((pt, i) => {
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2)
+      ctx.fillStyle = i % 3 === 0 ? igGradient(ctx, pt.x - 20, pt.y + 20, pt.x + 20, pt.y - 20) : art.bar
+      ctx.globalAlpha = 0.85; ctx.fill()
+    })
+  }
+  ctx.globalAlpha = 1
   ctx.fillStyle = igGradient(ctx, cardX, 0, cardX + cardW, 0); ctx.fillRect(cardX, cardY, cardW, 10)
   ctx.restore()
+  // bingkai dalam + stempel kategori + nomor seri
+  ctx.strokeStyle = art.bg; ctx.lineWidth = 3; roundRect(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 26); ctx.stroke()
+  ctx.save()
+  ctx.translate(cardX + cardW - 150, cardY + 128); ctx.rotate((-9 + (seed % 7)) * Math.PI / 180)
+  ctx.globalAlpha = 0.62; ctx.strokeStyle = art.ink; ctx.lineWidth = 3
+  const stampText = item.category.split('/')[0].toUpperCase()
+  ctx.font = `800 25px ${bodyFont}, sans-serif`
+  const stampW = ctx.measureText(stampText).width + 44
+  roundRect(ctx, -stampW / 2, -26, stampW, 52, 10); ctx.stroke()
+  roundRect(ctx, -stampW / 2 - 7, -33, stampW + 14, 66, 13); ctx.lineWidth = 2; ctx.stroke()
+  ctx.fillStyle = art.ink; ctx.textAlign = 'center'
+  ctx.fillText(stampText.split('').join(' '), 0, 9)
+  ctx.restore(); ctx.globalAlpha = 1
+  ctx.textAlign = 'right'; ctx.fillStyle = '#8A919E'; ctx.font = `700 25px ${bodyFont}, sans-serif`
+  ctx.fillText(`No. ${String(seed % 10000).padStart(4, '0')}`, cardX + cardW - 70, cardY + cardH - 56)
+  ctx.textAlign = 'left'
 
   const avX = cardX + 70; const avY = cardY + 58
   ctx.fillStyle = igGradient(ctx, avX, avY, avX + 76, avY + 76)
   ctx.beginPath(); ctx.arc(avX + 38, avY + 38, 38, 0, Math.PI * 2); ctx.fill()
+  ctx.strokeStyle = art.bar; ctx.globalAlpha = 0.55; ctx.lineWidth = 3; ctx.setLineDash([7, 9])
+  ctx.beginPath(); ctx.arc(avX + 38, avY + 38, 47, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1
   ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(avX + 38, avY + 38, 33, 0, Math.PI * 2); ctx.fill()
   ctx.fillStyle = '#111318'; ctx.textAlign = 'center'
   ctx.font = `800 34px ${bodyFont}, sans-serif`
@@ -93,6 +175,10 @@ export async function renderShareImage(item: Confession, format: ShareFormat): P
   ctx.fillStyle = '#8A919E'; ctx.font = `600 27px ${bodyFont}, sans-serif`
   ctx.fillText(item.category, avX + 96, avY + 72)
 
+  ctx.fillStyle = art.bar; ctx.globalAlpha = 0.12; ctx.textAlign = 'right'
+  ctx.font = `700 300px Georgia, serif`
+  ctx.fillText('”', cardX + cardW - 36, cardY + cardH - 90)
+  ctx.globalAlpha = 1; ctx.textAlign = 'left'
   ctx.fillStyle = '#111318'
   ctx.font = `600 ${fontSize}px ${bodyFont}, sans-serif`
   let ty = cardY + 230
