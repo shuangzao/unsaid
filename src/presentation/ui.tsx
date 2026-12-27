@@ -110,18 +110,27 @@ import { ChevronDown } from 'lucide-react'
 const SelectRoot = styled(AriaSelect)`display: flex; flex-direction: column; gap: 6px; min-width: 0;`
 const SelectButton = styled(AriaButton)`
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  border: 1px solid ${token.line}; border-radius: 12px; padding: 10px 13px; min-height: 44px;
-  background: ${token.surface}; color: ${token.ink}; font: inherit; font-weight: 600; font-size: 14px;
-  cursor: pointer; width: 100%;
+  border: 1px solid ${token.line}; border-radius: 12px; padding: 10px 11px; height: 46px; min-height: 46px;
+  background: ${token.surface}; color: ${token.ink}; font: inherit; font-weight: 600; font-size: 13.5px; letter-spacing: -.01em;
+  cursor: pointer; width: 100%; transition: border-color .15s ease, box-shadow .15s ease;
   &[data-hovered] { border-color: ${token.inkFaint}; }
+  &[aria-expanded='true'] { border-color: ${token.accent}; box-shadow: 0 0 0 4px rgba(214,41,118,.12); }
+  &[aria-expanded='true'] svg { transform: rotate(180deg); }
   &[data-focus-visible] { outline: 3px solid rgba(214,41,118,.45); outline-offset: 2px; }
-  svg { color: ${token.inkFaint}; flex: none; }
-  span { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  svg { color: ${token.inkFaint}; flex: none; transition: transform .18s ease; }
+  .select-text { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+  .select-value-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `
 const SelectPopover = styled(AriaPopover)`
   background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 16px;
-  box-shadow: ${shadowPop}; padding: 6px; min-width: var(--trigger-width);
-  max-height: 320px; overflow-y: auto; outline: none;
+  box-shadow: ${shadowPop}; padding: 6px; width: var(--trigger-width); min-width: var(--trigger-width);
+  max-width: calc(100vw - 36px); max-height: 320px; overflow-y: auto; outline: none; z-index: 55;
+  transform-origin: top center;
+  &[data-entering] { animation: unsaid-pop-in .16s ease-out; }
+  &[data-exiting] { animation: unsaid-pop-out .12s ease-in; }
+  @keyframes unsaid-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes unsaid-pop-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-3px) scale(.99); } }
+  @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
 `
 const SelectList = styled(AriaListBox)`outline: none; display: flex; flex-direction: column;`
 const SelectItem = styled(AriaListBoxItem)`
@@ -138,14 +147,16 @@ export function FilterSelect({ label, value, options, onChange }: {
   options: { id: string; label: string }[]
   onChange: (value: string) => void
 }) {
+  const selectedLabel = options.find((o) => o.id === value)?.label || options[0]?.label || ''
   return (
     <SelectRoot aria-label={label} selectedKey={value} onSelectionChange={(key) => onChange(String(key))}>
       <FieldLabel>{label}</FieldLabel>
       <SelectButton>
-        <SelectValue />
+        <span className="select-text" aria-hidden="true">{selectedLabel}</span>
+        <SelectValue className="select-value-sr" />
         <ChevronDown size={16} aria-hidden="true" />
       </SelectButton>
-      <SelectPopover>
+      <SelectPopover placement="bottom start" offset={6} containerPadding={18}>
         <SelectList>
           {options.map((o) => <SelectItem key={o.id} id={o.id} textValue={o.label}>{o.label}</SelectItem>)}
         </SelectList>
