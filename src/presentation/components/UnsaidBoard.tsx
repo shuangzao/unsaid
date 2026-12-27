@@ -13,7 +13,7 @@ import {
 import {
   ArrowLeft, ArrowUpRight, Bell, Briefcase, ChevronDown, Clock3, EyeOff, Flag, Flame, GraduationCap, HandHeart, Heart,
   HeartHandshake, Home, Instagram, Laugh, Link2, MessageCircle, MessagesSquare, MoreHorizontal, Pencil, PenLine, Quote, Scale, ScrollText, Search, SearchX,
-  LoaderCircle, Send, Share2, ShieldCheck, Shuffle, Smartphone, Trash2, TrendingUp, UserRound, X,
+  CalendarDays, LoaderCircle, Send, Share2, ShieldCheck, Shuffle, Smartphone, Sun, Trash2, TrendingUp, UserRound, X,
 } from 'lucide-react'
 import BoringAvatar from 'boring-avatars'
 import { useForm } from 'react-hook-form'
@@ -72,7 +72,7 @@ const Brand = styled.span`display: inline-flex; align-items: center; gap: 10px; 
   i { width: 34px; height: 34px; border-radius: 50%; background: ${token.surfaceRaised}; border: 1px solid ${token.lineStrong}; color: ${token.ink}; font-style: normal;
       display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
       box-shadow: none; }`
-const Hero = styled.section`position: relative; padding: 28px 16px 22px;
+const Hero = styled.section`position: relative; padding: 22px 16px 18px;
   &::before { content: ''; position: absolute; inset: 0 0 auto; height: 420px; pointer-events: none;
     background-image: radial-gradient(circle, #2C2C2C 1.2px, transparent 1.2px); background-size: 22px 22px;
     -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); }
@@ -93,21 +93,21 @@ const Eyebrow = styled.p`margin: 0 0 14px; display: inline-flex; align-items: ce
   background: ${token.surfaceRaised}; border: 1px solid ${token.line}; border-radius: 999px; padding: 6px 12px;
   &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: ${token.accent}; }`
 const H1 = styled.h1`
-  font-weight: 800; letter-spacing: -.035em;
-  font-size: clamp(30px, 8vw, 44px); line-height: 1.12; margin: 0 0 12px; max-width: 660px;
+  font-weight: 800; letter-spacing: -.03em;
+  font-size: clamp(26px, 7vw, 36px); line-height: 1.16; margin: 0 0 10px; max-width: 560px;
   em { font-style: normal; color: ${token.accentDark}; }
 `
-const Lead = styled.p`margin: 0 0 22px; font-size: 16px; line-height: 1.7; color: ${token.inkSoft}; max-width: 560px;`
+const Lead = styled.p`margin: 0 0 18px; font-size: 14.5px; line-height: 1.65; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
-const Stats = styled.div`margin: 28px -16px 0; display: flex; gap: 0; background: ${token.surfaceRaised};
+const Stats = styled.div`margin: 20px -16px 0; display: flex; gap: 0;
   border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; overflow: hidden;
-  > span { flex: 1; min-width: 0; padding: 14px 12px; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint}; line-height: 1.45; }
+  > span { flex: 1; min-width: 0; padding: 12px 14px; font-size: 12px; font-weight: 550; color: ${token.inkFaint}; line-height: 1.45; }
   > span + span { border-left: 1px solid ${token.line}; }
-  strong { display: block; color: ${token.ink}; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
-  svg { color: ${token.inkSoft}; margin-bottom: 6px; display: block; }`
-const Main = styled.main`padding: 28px 16px 124px; border-top: 1px solid ${token.line};`
-const H2 = styled.h2`font-weight: 800; font-size: clamp(26px, 7vw, 36px); letter-spacing: -.03em; margin: 0 0 8px;`
-const Sub = styled.p`margin: 0 0 20px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
+  strong { display: block; color: ${token.ink}; font-size: 18px; font-weight: 750; letter-spacing: -.02em; }
+  svg { display: none; }`
+const Main = styled.main`padding: 20px 16px 124px;`
+const H2 = styled.h2`font-weight: 750; font-size: clamp(20px, 5.5vw, 26px); letter-spacing: -.025em; margin: 0 0 6px;`
+const Sub = styled.p`margin: 0 0 16px; color: ${token.inkFaint}; font-size: 13.5px; line-height: 1.6; max-width: 620px;`
 const Toolbar = styled.div`display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;
   @media (min-width: 720px) { flex-direction: row; align-items: center; }`
 /* Filter gaya Threads: tab kategori full-bleed di atas hairline, lalu
@@ -152,16 +152,16 @@ const Masonry = styled.div`margin: 0 -16px; min-height: 420px;`
 const Card = styled.article`
   position: relative; margin: 0; overflow: hidden; isolation: isolate;
   background: transparent;
-  border-bottom: 1px solid ${token.line}; padding: 16px 16px 12px 72px;
+  border-bottom: 1px solid ${token.line}; padding: 14px 16px 10px 72px;
   transition: background .2s ease;
 
   > *:not([data-art]) { position: relative; z-index: 1; }
   [data-art] { transition: transform .5s ease, opacity .5s ease; }
   &:hover { background: rgba(255,255,255,.02); }
-  &.quote { padding: 16px 16px 12px 72px; }
+  &.quote { padding: 14px 16px 10px 72px; }
   /* Unggulan: full-bleed tanpa kotak inset. Di feed ia sudah selebar viewport
      lewat Masonry; di detail PageMain yang memberi margin negatifnya. */
-  &.featured { padding: 16px 16px 12px; margin: 0; background: transparent; }
+  &.featured { padding: 14px 16px 10px; margin: 0; background: transparent; }
   &.featured [data-avatar] { position: static; }
   &.featured small { color: ${token.inkFaint}; }
   @media (prefers-reduced-motion: reduce) { &, [data-art] { transition: none; } &:hover { transform: none; } }
@@ -220,7 +220,7 @@ const SeedLabel = styled.span`font-size: 13px; font-weight: 500; color: ${token.
 const TimeLabel = styled.span`font-size: 12px; color: ${token.inkFaint}; white-space: nowrap;`
 const CardText = styled.p`margin: 0 0 10px; font-size: 15.5px; font-weight: 450; line-height: 1.55; letter-spacing: -.004em; overflow-wrap: anywhere; cursor: pointer;
   .quote & { font-size: 17px; font-weight: 550; line-height: 1.5; }
-  .featured & { font-size: 17.5px; font-weight: 600; line-height: 1.52; }`
+  .featured & { font-size: 16.5px; font-weight: 550; line-height: 1.52; }`
 const Alias = styled.p`margin: 0 0 12px; font-size: 13px; font-weight: 700; color: ${token.inkSoft};`
 const CardActions = styled.div`display: flex; align-items: center; flex-wrap: nowrap; gap: 14px;
   @media (max-width: 380px) { gap: 8px; }
@@ -266,20 +266,24 @@ const MenuEntry = styled(MenuItem)`
 `
 type ActionMenuItem = { id: string; label: string; Icon: typeof Flag; danger?: boolean; disabled?: boolean; onAction: () => void }
 function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }) {
+  const [open, setOpen] = useState(false)
   return (
     <span style={{ marginLeft: 'auto', display: 'inline-flex' }}>
-      <MenuTrigger>
-        <IconButton aria-label={label}><MoreHorizontal size={18} /></IconButton>
-        <MenuPopover placement="bottom end" offset={6} containerPadding={18}>
-          <MenuList aria-label={label} onAction={(key) => items.find((i) => i.id === key)?.onAction()}>
-            {items.map(({ id, label: itemLabel, Icon, danger, disabled }) => (
-              <MenuEntry key={id} id={id} textValue={itemLabel} isDisabled={disabled} className={danger ? 'danger' : ''}>
-                <Icon size={16} aria-hidden="true" />{itemLabel}
-              </MenuEntry>
-            ))}
-          </MenuList>
-        </MenuPopover>
-      </MenuTrigger>
+      <IconButton aria-label={label} aria-haspopup="dialog" onPress={() => setOpen(true)}>
+        <MoreHorizontal size={18} />
+      </IconButton>
+      <SheetOverlay isOpen={open} onOpenChange={setOpen} isDismissable>
+        <SheetModal><Sheet aria-label={label} style={{ gap: 0, paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' }}>
+          <SheetHandle aria-hidden="true" />
+          <SheetHead><Heading slot="title">{label}</Heading></SheetHead>
+          {items.map(({ id, label: itemLabel, Icon, danger, disabled, onAction }) => (
+            <SheetRow key={id} isDisabled={disabled} className={danger ? 'danger' : ''}
+              onPress={() => { setOpen(false); onAction() }}>
+              <Icon size={21} strokeWidth={1.8} aria-hidden="true" />{itemLabel}
+            </SheetRow>
+          ))}
+        </Sheet></SheetModal>
+      </SheetOverlay>
     </span>
   )
 }
@@ -292,12 +296,27 @@ const TokenChip = styled(Button)`
 `
 const Comments = styled.div`margin-top: 10px; display: flex; flex-direction: column;`
 const CommentBox = styled.div`
-  border-top: 1px solid ${token.line}; padding: 12px 0; display: flex; gap: 10px;
+  border-top: 1px solid ${token.line}; padding: 12px 0 8px; display: flex; gap: 10px; position: relative;
   > div { flex: 1; min-width: 0; }
-  &.reply { margin-left: 20px; }
+  &.reply { margin-left: 38px; border-top: 0; padding-top: 8px; }
+  &.reply::before { content: ''; position: absolute; left: -25px; top: 0; bottom: 14px;
+    width: 2px; border-radius: 999px; background: ${token.lineStrong}; }
   .featured & { background: transparent; color: ${token.ink}; }
-  strong { font-size: 13px; } span { font-size: 11.5px; color: ${token.inkFaint}; margin-left: 6px; }
-  p { margin: 3px 0 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+  strong { font-size: 14px; font-weight: 650; } span { font-size: 13px; color: ${token.inkFaint}; margin-left: 6px; }
+  p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.55; overflow-wrap: anywhere; }
+`
+const CommentActions = styled.div`display: flex; align-items: center; gap: 18px; margin: 4px 0 0 -4px;`
+const CommentActionButton = styled(Button)`
+  display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent;
+  padding: 5px 4px; min-height: 32px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: inherit; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint};
+  font-variant-numeric: tabular-nums;
+  svg { stroke: ${token.ink}; flex: none; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+  &.liked { color: ${token.ink}; }
+  &.liked svg { fill: #FF3040; stroke: #FF3040; }
+  &[data-pressed] svg { transform: scale(1.25); }
+  &[data-disabled] { opacity: .5; cursor: default; }
+  &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: 2px; border-radius: 8px; }
 `
 const CommentForm = styled.div`display: flex; gap: 8px; align-items: center; position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; background: ${token.paper}; padding: 10px 0;
   &.detail { bottom: calc(8px + env(safe-area-inset-bottom)); }
@@ -403,8 +422,10 @@ const WriteButton = styled(Button)`
   display: flex; align-items: center; justify-content: center;
   &[data-focus-visible] { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
+/* Sheet gaya Threads: naik dari bawah, sudut atas membulat, handle kecil,
+   latar gelap terangkat, judul tengah, baris pilihan bersih. */
 const SheetOverlay = styled(ModalOverlay)`
-  position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.62);
+  position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55);
   &[data-entering] { animation: unsaid-fade-in .18s ease-out; }
   &[data-exiting] { animation: unsaid-fade-out .14s ease-in; }
   @keyframes unsaid-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -415,18 +436,35 @@ const SheetOverlay = styled(ModalOverlay)`
 `
 const SheetModal = styled(Modal)`
   width: 100%; max-width: 560px; max-height: 94dvh; overflow-y: auto; outline: none;
-  &[data-entering] { animation: unsaid-sheet-up .26s cubic-bezier(.32,.72,.24,1); }
-  &[data-exiting] { animation: unsaid-sheet-down .16s ease-in; }
-  @keyframes unsaid-sheet-up { from { transform: translateY(56px); opacity: .6; } to { transform: none; opacity: 1; } }
-  @keyframes unsaid-sheet-down { from { transform: none; opacity: 1; } to { transform: translateY(36px); opacity: 0; } }
+  &[data-entering] { animation: unsaid-sheet-up .3s cubic-bezier(.32,.72,.24,1); }
+  &[data-exiting] { animation: unsaid-sheet-down .18s ease-in; }
+  @keyframes unsaid-sheet-up { from { transform: translateY(64px); opacity: .5; } to { transform: none; opacity: 1; } }
+  @keyframes unsaid-sheet-down { from { transform: none; opacity: 1; } to { transform: translateY(48px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
-  background: ${token.surfaceRaised}; border-top: 1px solid ${token.lineStrong}; border-radius: 24px 24px 0 0; box-shadow: ${shadowPop};
+  background: ${token.surfaceRaised}; border-top: 1px solid ${token.line}; border-radius: 24px 24px 0 0; box-shadow: ${shadowPop};
   @media (min-width: 720px) { border-radius: 24px; }
 `
-const Sheet = styled(Dialog)`padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); outline: none;
+const Sheet = styled(Dialog)`padding: 0 20px calc(20px + env(safe-area-inset-bottom)); outline: none;
   display: flex; flex-direction: column; gap: 16px;`
-const SheetHead = styled.div`display: flex; align-items: center; justify-content: space-between;
-  h3 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin: 0; }`
+const SheetHandle = styled.span`display: block; width: 36px; height: 4px; border-radius: 999px;
+  background: #4A4A4A; margin: 10px auto -6px; flex: none;`
+const SheetHead = styled.div`position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 40px; margin: 0 -20px; padding: 4px 20px 12px; border-bottom: 1px solid ${token.line};
+  && h3 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; margin: 0; text-align: center; }
+  > button { position: absolute; right: 12px; top: 50%; transform: translateY(-62%); }`
+const SheetRow = styled(Button)`
+  display: flex; align-items: center; gap: 14px; width: calc(100% + 40px); margin: 0 -20px;
+  padding: 15px 20px; min-height: 54px; border: 0; background: transparent; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 550; color: ${token.ink}; text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  & + & { border-top: 1px solid ${token.line}; }
+  svg { flex: none; }
+  &.danger { color: ${token.danger}; }
+  &[data-hovered] { background: rgba(255,255,255,.04); }
+  &[data-pressed] { background: rgba(255,255,255,.07); }
+  &[data-disabled] { opacity: .45; cursor: default; }
+  &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: -2px; }
+`
 const Preview = styled.div`
   position: relative; overflow: hidden; margin: 0 -16px;
   background: ${token.surfaceRaised};
@@ -507,6 +545,42 @@ const ExploreFoot = styled.div`[data-avatar] { position: static; } margin-top: 2
 const ExploreActions = styled.div`display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: stretch;
   > button { min-height: 50px; }
   @media (max-width: 420px) { grid-template-columns: 1fr 1fr; > button:first-child { grid-column: 1 / -1; } }`
+/* Profil gaya Threads: nama besar kiri, avatar kanan, statistik, tab teks. */
+const ProfileHead = styled.div`display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
+  .alias { margin: 2px 0 0; font-size: 14.5px; color: ${token.ink}; }
+  .bio { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: ${token.ink}; max-width: 420px; }
+  .stats { margin: 10px 0 0; font-size: 13.5px; color: ${token.inkFaint}; }
+  .stats strong { color: ${token.ink}; font-weight: 700; }`
+const ProfileAvatar = styled.span`flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+  background: ${token.neutralSoft}; line-height: 0;
+  svg { display: block; width: 100%; height: 100%; }`
+const ProfileActions = styled.div`display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 4px;
+  > a, > button { min-height: 36px; border-radius: 10px; font-size: 13.5px; }`
+const ProfileTabs = styled.div`display: flex; margin: 14px -16px 0; border-bottom: 1px solid ${token.line};`
+const ProfileTab = styled(Button)`
+  flex: 1; border: 0; background: transparent; cursor: pointer; position: relative;
+  padding: 12px 4px 11px; font: inherit; font-size: 14px; font-weight: 550; color: ${token.inkFaint};
+  -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  &.active { color: ${token.ink}; font-weight: 700; }
+  &.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: ${token.ink}; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px;
+    padding: 0 5px; margin-left: 5px; border-radius: 999px; background: #FF3040; color: #FFF;
+    font-size: 11px; font-weight: 750; vertical-align: 2px; }
+  &[data-pressed] { opacity: .65; }
+  &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: -2px; }
+`
+const MediaGrid = styled.div`display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 2px -16px 0;`
+const MediaTile = styled(Button)`
+  aspect-ratio: 1; border: 0; cursor: pointer; text-align: left; overflow: hidden;
+  background: ${token.surfaceRaised}; color: ${token.ink}; padding: 12px;
+  font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.5;
+  display: flex; flex-direction: column; gap: 6px; -webkit-tap-highlight-color: transparent;
+  span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+  small { color: ${token.inkFaint}; font-size: 11px; font-weight: 600; }
+  &[data-pressed] { opacity: .75; }
+  &[data-focus-visible] { outline: 2px solid rgba(255,255,255,.45); outline-offset: -2px; }
+`
 const Panel = styled.section`background: transparent; margin: 0 -16px 20px; padding: 4px 16px;
   border-top: 1px solid ${token.line}; border-bottom: 1px solid ${token.line}; line-height: 1.7; font-size: 14.5px;
   p { margin: 0 0 12px; } p:last-child { margin-bottom: 0; }
@@ -526,10 +600,30 @@ const CampusCard = styled(Button)`
 `
 const CampusTop = styled.span`display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%;
   > svg { color: ${token.inkFaint}; flex: none; margin-top: 4px; }`
-const Monogram = styled.i`flex: none; width: 44px; height: 44px; border-radius: 14px; font-style: normal;
+const Monogram = styled.i`flex: none; width: 48px; height: 48px; border-radius: 14px; font-style: normal;
   display: inline-flex; overflow: hidden; line-height: 0;
   background: ${token.neutralSoft}; margin-bottom: 8px;
-  svg { display: block; width: 100%; height: 100%; }`
+  svg { display: block; width: 100%; height: 100%; }
+  &.logo { background: #FFFFFF; padding: 5px; box-sizing: border-box; }
+  img { display: block; width: 100%; height: 100%; object-fit: contain; }`
+/* Logo kampus dari berkas logo/emblem Wikimedia tiap kampus (logoSource di
+   campuses.json); tanpa logo terbuka atau gagal muat -> avatar library. */
+function CampusLogo({ name, logo }: { name: string; logo?: string }) {
+  const [failed, setFailed] = useState(false)
+  if (logo && !failed) {
+    return (
+      <Monogram className="logo" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} alt="" loading="lazy" onError={() => setFailed(true)} />
+      </Monogram>
+    )
+  }
+  return (
+    <Monogram aria-hidden="true">
+      <BoringAvatar size={48} name={name} variant="bauhaus" colors={AVATAR_COLORS} square />
+    </Monogram>
+  )
+}
 const CountPill = styled.span`align-self: flex-start; background: ${token.neutralSoft}; color: ${token.inkSoft}; border-radius: 999px; padding: 4px 10px; margin-top: 6px;`
 const RuleRow = styled.div`display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid ${token.line};
   &:first-of-type { border-top: 0; padding-top: 4px; }
@@ -613,7 +707,7 @@ function CategoryPill({ category }: { category: Category }) {
 
 type ConfirmRequest = {
   title: string; body: string; confirmLabel: string; danger?: boolean
-  onConfirm: () => void | Promise<void>
+  onConfirm: () => unknown | Promise<unknown>
 }
 function confirmAction(request: ConfirmRequest) {
   window.dispatchEvent(new CustomEvent('unsaid-confirm', { detail: request }))
@@ -741,6 +835,9 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   const [savedDraft, setSavedDraft] = useLocalStorage('unsaid-draft', '')
   const [deviceId] = useLocalStorage('unsaid-device-id', '')
   const [notifState, setNotifState] = useState<'idle' | 'aktif' | 'ditolak' | 'belum-dikonfigurasi' | 'tidak-didukung'>('idle')
+  const [notifBusy, setNotifBusy] = useState(false)
+  const [downloadBusy, setDownloadBusy] = useState(false)
+  const [copyBusy, setCopyBusy] = useState(false)
   const [formError, setFormError] = useState('')
   const [campusList, setCampusList] = useState<{ id: string; name: string; abbreviation: string; province: string; city: string; group: string }[]>([])
   const [campusQuery, setCampusQuery] = useState('')
@@ -874,6 +971,9 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
     } catch { /* batal */ } finally { setShareBusy(false) }
   }
   async function turnOnNotifications() {
+    if (notifBusy) return
+    setNotifBusy(true)
+    try {
     const { enableNotifications } = await import('../../infrastructure/firebase-notifications')
     const result = await enableNotifications(deviceId || 'device')
     setNotifState(result)
@@ -883,6 +983,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
         : result === 'belum-dikonfigurasi' ? 'Notifikasi Firebase belum terhubung ke project-nya.'
         : 'Browser ini belum mendukung notifikasi web.',
     )
+    } catch { ui.showToast('Gagal mengaktifkan notifikasi. Coba lagi.') } finally { setNotifBusy(false) }
   }
 
   const composerInner = (
@@ -1024,17 +1125,24 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             <span><ShieldCheck size={19} /><strong>100%</strong>anonim, tanpa daftar</span>
           </Stats>
           <Row style={{ marginTop: 18 }}>
-            <QuietButton onPress={turnOnNotifications}>
-              <Bell size={15} /> {notifState === 'aktif' ? 'Notifikasi aktif' : 'Aktifkan notifikasi pengakuan baru'}
+            <QuietButton onPress={turnOnNotifications} isDisabled={notifBusy}>
+              {notifBusy ? <SpinIcon size={15} /> : <Bell size={15} />} {notifBusy ? 'Mengaktifkan…' : notifState === 'aktif' ? 'Notifikasi aktif' : 'Aktifkan notifikasi pengakuan baru'}
             </QuietButton>
           </Row>
           
         </Hero></Wrap>}
 
         <Wrap><Main ref={boardRef}>
-          <SectionEyebrow>{view === 'campus-detail' ? 'Papan kampus' : 'Papan pengakuan'}</SectionEyebrow>
           <H2>{view === 'campus-detail' ? (ui.campusFilter || 'Papan Kampus') : 'Papan hari ini'}</H2>
-          <Sub>Kartu berlabel <em>Contoh</em> adalah contoh isi papan.{board.serverConfigured ? '' : ' Pengakuan yang kamu tempel tersimpan di perangkat ini.'}</Sub>
+          <Sub>{board.totalVisible} pengakuan · anonim, tanpa daftar.{board.serverConfigured ? '' : ' Pengakuan yang kamu tempel tersimpan di perangkat ini.'}</Sub>
+          {board.error && (
+            <ErrorBox role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+              <span>Papan gagal dimuat dari server. Menampilkan data terakhir di perangkat ini.</span>
+              <QuietButton isDisabled={board.fetching} onPress={() => board.refetch()}>
+                {board.fetching ? <SpinIcon size={14} /> : null} Coba lagi
+              </QuietButton>
+            </ErrorBox>
+          )}
 
           <Toolbar>
             <SearchBox aria-label="Cari pengakuan" value={ui.query} onChange={ui.setQuery}>
@@ -1054,10 +1162,10 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             </ChipRow>
             <FilterActions>
               <FilterSheetPill label="Waktu" value={ui.range || 'semua'} defaultValue="semua"
-                options={[{ id: 'semua', label: 'Semua waktu' }, { id: 'hari', label: 'Hari ini' }, { id: 'minggu', label: 'Minggu ini' }]}
+                options={[{ id: 'semua', label: 'Semua waktu', Icon: Clock3 }, { id: 'hari', label: 'Hari ini', Icon: Sun }, { id: 'minggu', label: 'Minggu ini', Icon: CalendarDays }]}
                 onChange={(v) => ui.setRange(v === 'semua' ? '' : v as typeof ui.range)} />
               <FilterSheetPill label="Urutkan" value={ui.sort} defaultValue="terbaru"
-                options={[{ id: 'terbaru', label: 'Terbaru' }, { id: 'reaksi', label: 'Reaksi terbanyak' }, { id: 'terpanas', label: 'Terpanas' }]}
+                options={[{ id: 'terbaru', label: 'Terbaru', Icon: Clock3 }, { id: 'reaksi', label: 'Reaksi terbanyak', Icon: Heart }, { id: 'terpanas', label: 'Terpanas', Icon: Flame }]}
                 onChange={(v) => ui.setSort(v as typeof ui.sort)} />
               <FilterPill onPress={randomCard} aria-label="Jelajah acak satu kartu">
                 <Shuffle size={15} aria-hidden="true" /> Jelajah
@@ -1077,15 +1185,22 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
           ) : board.visible.length === 0 ? (
             <Empty>
               <EmptyIcon aria-hidden="true"><i><SearchX size={26} /></i></EmptyIcon>
-              <strong>Belum ada kartu yang cocok</strong>
+              <strong>Belum ada pengakuan yang cocok</strong>
               <p>Coba kata lain, longgarkan filternya, atau tempel pengakuan pertamamu di papan ini.</p>
-              <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={16} /> Tulis Pengakuan</PrimaryButton>
+              <Row style={{ justifyContent: 'center' }}>
+                <PrimaryButton onPress={() => ui.setComposerOpen(true)}><PenLine size={16} /> Tulis Pengakuan</PrimaryButton>
+                {(ui.query || ui.filter !== 'Semua' || ui.campusFilter || ui.range) && (
+                  <GhostButton onPress={() => { ui.setQuery(''); ui.setFilter('Semua'); ui.setCampusFilter(''); ui.setRange('') }}>
+                    Reset filter
+                  </GhostButton>
+                )}
+              </Row>
             </Empty>
           ) : (
             <Masonry>
               {board.visible.map((item, index) => (
                 <ConfessionCard key={item.id} index={index} item={item} reactedKeys={board.reacted[item.id] || []}
-                  onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment}
+                  onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment} onLikeComment={board.likeComment} deviceId={board.myDeviceId} showToast={ui.showToast}
                   onDetail={(item) => router.push(`/confessions/${item.id}`)} onCampus={(name) => { ui.setCampusFilter(name); router.push('/') }} />
               ))}
             </Masonry>
@@ -1107,7 +1222,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
           {composerInner}
         </PageMain>
       )}
-      {view === 'me' && <MyConfessionsPage deviceId={board.myDeviceId} onShare={setShareItem} showToast={ui.showToast} />}
+      {view === 'me' && <MyConfessionsPage deviceId={board.myDeviceId} onShare={setShareItem} showToast={ui.showToast} onReact={board.react} reacted={board.reacted} />}
       {view === 'campuses' && <CampusesPage items={board.items} onPick={(k) => router.push(`/campuses/${k.id}`)} />}
       {view === 'rules' && <InfoPage kind="rules" />}
       {view === 'about' && <InfoPage kind="about" />}
@@ -1129,6 +1244,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
                     <span><strong>{explore.alias}</strong><br />
                       <small>{formatDistanceToNow(explore.at, { addSuffix: true, locale: localeId })}{explore.campus ? ` · ${explore.campus}` : ''}</small></span>
                   </ExploreFoot>
+                  <ExploreReactions key={explore.id} item={explore} reactedKeys={board.reacted[explore.id] || []} onReact={board.react} />
                 </ExploreCard>
               </motion.div>
               <ExploreActions>
@@ -1162,7 +1278,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             </SkeletonCard>
           ) : detail ? <>
             <ConfessionCard item={detail} forceVariant="featured" defaultOpen reactedKeys={board.reacted[detail.id] || []}
-              onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment}
+              onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment} onLikeComment={board.likeComment} deviceId={board.myDeviceId} showToast={ui.showToast}
               onDetail={() => {}} onCampus={(name) => { ui.setCampusFilter(name); router.push('/') }} />
             <DetailMeta>
               <span><Clock3 size={14} /> {new Date(detail.at).toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB</span>
@@ -1177,10 +1293,14 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
             </DetailMeta>
             <DetailActions>
               <DetailActionButton onPress={() => setShareItem(detail)}><Share2 size={19} strokeWidth={1.8} /> Gambar</DetailActionButton>
-              <DetailActionButton onPress={async () => {
-                await copyToClipboard(`${window.location.origin}/confessions/${detail.id}`)
-                ui.showToast('Tautan langsung pengakuan disalin.')
-              }}><Link2 size={19} strokeWidth={1.8} /> Salin tautan</DetailActionButton>
+              <DetailActionButton isDisabled={copyBusy} onPress={async () => {
+                if (copyBusy) return
+                setCopyBusy(true)
+                try {
+                  await copyToClipboard(`${window.location.origin}/confessions/${detail.id}`)
+                  ui.showToast('Tautan langsung pengakuan disalin.')
+                } catch { ui.showToast('Gagal menyalin tautan.') } finally { setCopyBusy(false) }
+              }}>{copyBusy ? <SpinIcon size={18} /> : <Link2 size={19} strokeWidth={1.8} />} Salin tautan</DetailActionButton>
               <DetailActionButton onPress={randomCard}><Shuffle size={19} strokeWidth={1.8} /> Acak</DetailActionButton>
             </DetailActions>
             {(() => {
@@ -1228,6 +1348,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
       {/* Composer dialog dari papan; halaman penuh ada di /write */}
       <SheetOverlay isOpen={ui.composerOpen} onOpenChange={ui.setComposerOpen} isDismissable>
         <SheetModal><Sheet aria-label="Tempel pengakuan">
+          <SheetHandle aria-hidden="true" />
           <SheetHead><Heading slot="title">Tempel pengakuan</Heading>
             <IconButton aria-label="Tutup" onPress={() => ui.setComposerOpen(false)}><X size={20} /></IconButton></SheetHead>
           {composerInner}
@@ -1237,6 +1358,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
       {/* Share gambar */}
       <SheetOverlay isOpen={!!shareItem} onOpenChange={(open) => { if (!open) setShareItem(null) }} isDismissable>
         <SheetModal><Sheet aria-label="Bagikan sebagai gambar">
+          <SheetHandle aria-hidden="true" />
           <SheetHead><Heading slot="title">Bagikan sebagai gambar</Heading>
             <IconButton aria-label="Tutup" onPress={() => setShareItem(null)}><X size={20} /></IconButton></SheetHead>
           <Segmented aria-label="Format gambar" selectionMode="single" disallowEmptySelection
@@ -1251,19 +1373,23 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               : <p>Menyiapkan gambar…</p>}
           </SharePreview>
           <PrimaryButton onPress={shareImage} isDisabled={shareBusy} style={{ width: '100%' }}>
-            <Share2 size={16} /> {shareBusy ? 'Menyiapkan…' : 'Bagikan Gambar ke WA / Sosial'}
+            {shareBusy ? <SpinIcon size={16} /> : <Share2 size={16} />} {shareBusy ? 'Menyiapkan…' : 'Bagikan Gambar ke WA / Sosial'}
           </PrimaryButton>
-          <GhostButton style={{ width: '100%' }} onPress={async () => {
-            if (!shareItem) return
-            downloadBlob(await (await loadShareImage())(shareItem, shareFormat))
-            ui.showToast('Gambar PNG diunduh.')
-          }}>Unduh PNG</GhostButton>
+          <GhostButton style={{ width: '100%' }} isDisabled={downloadBusy} onPress={async () => {
+            if (!shareItem || downloadBusy) return
+            setDownloadBusy(true)
+            try {
+              downloadBlob(await (await loadShareImage())(shareItem, shareFormat))
+              ui.showToast('Gambar PNG diunduh.')
+            } catch { ui.showToast('Gagal mengunduh gambar. Coba lagi.') } finally { setDownloadBusy(false) }
+          }}>{downloadBusy ? <SpinIcon size={15} /> : null} {downloadBusy ? 'Menyiapkan…' : 'Unduh PNG'}</GhostButton>
           <Note style={{ textAlign: 'center' }}>Gambar 1080px, tajam untuk WA Story, status, dan feed sosial.</Note>
         </Sheet></SheetModal>
       </SheetOverlay>
 
       <SheetOverlay isOpen={!!confirm} onOpenChange={(open) => { if (!open && !confirmBusy) setConfirm(null) }} isDismissable={!confirmBusy}>
         <SheetModal><Sheet aria-label={confirm?.title || 'Konfirmasi'}>
+          <SheetHandle aria-hidden="true" />
           <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
             <ConfirmIcon className={confirm?.danger ? 'danger' : ''} aria-hidden="true">
               {confirm?.danger ? <Trash2 size={24} /> : <ShieldCheck size={24} />}
@@ -1279,12 +1405,12 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               ? <DangerButton isDisabled={confirmBusy} onPress={async () => {
                   setConfirmBusy(true)
                   try { await confirm.onConfirm() } finally { setConfirmBusy(false); setConfirm(null) }
-                }}>{confirmBusy ? 'Memproses…' : confirm.confirmLabel}</DangerButton>
+                }}>{confirmBusy ? <><SpinIcon size={15} /> Memproses…</> : confirm.confirmLabel}</DangerButton>
               : <PrimaryButton style={{ flex: 'none', width: 'calc(50% - 5px)', minHeight: 48, whiteSpace: 'nowrap' }} isDisabled={confirmBusy} onPress={async () => {
                   if (!confirm) return
                   setConfirmBusy(true)
                   try { await confirm.onConfirm() } finally { setConfirmBusy(false); setConfirm(null) }
-                }}>{confirmBusy ? 'Memproses…' : confirm?.confirmLabel}</PrimaryButton>}
+                }}>{confirmBusy ? <><SpinIcon size={15} /> Memproses…</> : confirm?.confirmLabel}</PrimaryButton>}
           </Row>
         </Sheet></SheetModal>
       </SheetOverlay>
@@ -1300,16 +1426,19 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   )
 }
 
-function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, reactedKeys, onReact, onReport, onShare, onComment, onCampus, onDetail }: {
+function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, reactedKeys, onReact, onReport, onShare, onComment, onLikeComment, deviceId, showToast, onCampus, onDetail }: {
   index?: number
   forceVariant?: 'featured' | 'quote'
   defaultOpen?: boolean
   item: Confession
   reactedKeys: ReactionKey[]
-  onReact: (id: string, key: ReactionKey) => void
-  onReport: (id: string) => void
+  onReact: (id: string, key: ReactionKey) => Promise<boolean>
+  onReport: (id: string) => Promise<boolean>
   onShare: (item: Confession) => void
-  onComment: (id: string, alias: string, text: string, parentId?: string) => boolean
+  onComment: (id: string, alias: string, text: string, parentId?: string) => Promise<boolean>
+  onLikeComment: (commentId: string) => Promise<boolean>
+  deviceId: string
+  showToast: (t: string) => void
   onCampus: (name: string) => void
   onDetail: (item: Confession) => void
 }) {
@@ -1318,13 +1447,61 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
   const [commentAlias, setCommentAlias] = useLocalStorage('unsaid-alias', '')
   const [replyTo, setReplyTo] = useState<string | undefined>(undefined)
   const [sending, setSending] = useState(false)
-  const sendComment = () => {
+  // Reaksi optimistis lokal: klik langsung mengubah hitungan di semua
+  // halaman (papan/detail/jelajah), server menyimpan, gagal kembali.
+  const [reactions, setReactions] = useState(item.reactions)
+  const [myReaction, setMyReaction] = useState<ReactionKey | undefined>(reactedKeys[0])
+  const [reactPending, setReactPending] = useState<ReactionKey | null>(null)
+  useEffect(() => { if (!reactPending) { setReactions(item.reactions); setMyReaction(reactedKeys[0]) } },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [item.id, item.reactions.hati, item.reactions.peluk, item.reactions.tertawa, reactedKeys[0]])
+  const handleReact = async (key: ReactionKey) => {
+    if (reactPending) return
+    const prevReactions = reactions
+    const prevMine = myReaction
+    const next = { ...reactions }
+    if (prevMine) next[prevMine] = Math.max(0, next[prevMine] - 1)
+    const cancelling = prevMine === key
+    if (!cancelling) next[key] = next[key] + 1
+    setReactions(next)
+    setMyReaction(cancelling ? undefined : key)
+    setReactPending(key)
+    const ok = await onReact(item.id, key)
+    setReactPending(null)
+    if (!ok) { setReactions(prevReactions); setMyReaction(prevMine) }
+  }
+  const [localComments, setLocalComments] = useState(item.comments)
+  useEffect(() => { setLocalComments(item.comments) }, [item.id, item.comments.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [likedComments, setLikedComments] = useLocalStorage<string[]>('unsaid-liked-comments', [])
+  const [likePending, setLikePending] = useState<string | null>(null)
+  const toggleLike = async (commentId: string) => {
+    if (likePending) return
+    const liked = (likedComments || []).includes(commentId)
+    const prev = localComments
+    setLocalComments(localComments.map((c) => c.id === commentId
+      ? { ...c, likes: Math.max(0, (c.likes || 0) + (liked ? -1 : 1)) } : c))
+    setLikedComments(liked ? (likedComments || []).filter((x) => x !== commentId) : [...(likedComments || []), commentId])
+    setLikePending(commentId)
+    const ok = await onLikeComment(commentId)
+    setLikePending(null)
+    if (!ok) {
+      setLocalComments(prev)
+      setLikedComments(likedComments || [])
+    }
+  }
+  const sendComment = async () => {
     if (sending || commentText.trim().length < 2) return
     setSending(true)
-    if (onComment(item.id, commentAlias || '', commentText.trim(), replyTo)) {
+    const text = commentText.trim()
+    const ok = await onComment(item.id, commentAlias || '', text, replyTo)
+    setSending(false)
+    if (ok) {
+      setLocalComments((prev) => [...prev, {
+        id: `k-${Date.now()}`, alias: (commentAlias || '').trim() || 'Anonim', text,
+        at: Date.now(), parentId: replyTo, ownerId: deviceId, likes: 0,
+      }])
       setCommentText(''); setReplyTo(undefined)
     }
-    setTimeout(() => setSending(false), 450)
   }
   const reduceMotion = useReducedMotion()
   const theme = CATEGORY_THEME[item.category]
@@ -1356,21 +1533,22 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
       )}
       <CardActions>
         <ToggleButtonGroup aria-label="Reaksi" selectionMode="single" style={{ display: 'inline-flex', flexWrap: 'nowrap' }}
-          selectedKeys={reactedKeys.slice(0, 1)}
+          isDisabled={!!reactPending}
+          selectedKeys={myReaction ? [myReaction] : []}
           onSelectionChange={(keys) => {
             // Satu user satu reaksi: pilih lain = ganti, pilih sama = batal.
             const next = [...keys] as ReactionKey[]
-            const changed = next[0] || reactedKeys[0]
-            if (changed) onReact(item.id, changed)
+            const changed = next[0] || myReaction
+            if (changed) handleReact(changed)
           }}>
           {REACTIONS.map(({ key, label, Icon }) => (
             <ReactionButton key={key} id={key} className={key} aria-label={label}>
-              <Icon size={20} strokeWidth={1.8} /> {item.reactions[key]}
+              {reactPending === key ? <SpinIcon size={18} /> : <Icon size={20} strokeWidth={1.8} />} {reactions[key]}
             </ReactionButton>
           ))}
         </ToggleButtonGroup>
         <IconButton aria-label="Komentar" onPress={() => setOpen((v) => !v)}>
-          <MessageCircle size={20} strokeWidth={1.8} /> {item.comments.length}
+          <MessageCircle size={20} strokeWidth={1.8} /> {localComments.length}
         </IconButton>
         <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={20} strokeWidth={1.8} /></IconButton>
         <ActionMenu label="Aksi lain" items={[{
@@ -1386,18 +1564,52 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
       {open && (
         <motion.div initial={reduceMotion ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.22 }}>
         <Comments>
-          {item.comments.length === 0 && <Note>Belum ada komentar. Jadilah yang pertama menyemangati.</Note>}
-          {item.comments.map((c) => (
-            <CommentBox key={c.id} className={c.parentId ? 'reply' : ''}>
-              <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
-              <div>
-                <strong>{c.alias}</strong>
-                <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}</span>
-                <p>{c.text}</p>
-                <QuietButton onPress={() => setReplyTo(c.id)}>Balas</QuietButton>
-              </div>
-            </CommentBox>
-          ))}
+          {localComments.length === 0 && <Note>Belum ada komentar. Jadilah yang pertama menyemangati.</Note>}
+          {(() => {
+            const roots = localComments.filter((c) => !c.parentId || !localComments.some((p) => p.id === c.parentId))
+            const repliesOf = (id: string) => localComments.filter((c) => c.parentId === id)
+            const renderComment = (c: typeof localComments[number], isReply: boolean) => (
+              <CommentBox key={c.id} className={isReply ? 'reply' : ''}>
+                <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
+                <div>
+                  <strong>{c.alias}</strong>
+                  <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}</span>
+                  <p>{c.text}</p>
+                  <CommentActions>
+                    <CommentActionButton aria-label="Sukai komentar"
+                      className={(likedComments || []).includes(c.id) ? 'liked' : ''}
+                      isDisabled={likePending === c.id}
+                      onPress={() => toggleLike(c.id)}>
+                      {likePending === c.id ? <SpinIcon size={16} /> : <Heart size={17} strokeWidth={1.8} />}
+                      {(c.likes || 0) > 0 ? c.likes : ''}
+                    </CommentActionButton>
+                    <CommentActionButton aria-label="Balas komentar"
+                      onPress={() => setReplyTo(isReply ? c.parentId : c.id)}>
+                      <MessageCircle size={16} strokeWidth={1.8} /> Balas
+                    </CommentActionButton>
+                    {c.ownerId && c.ownerId === deviceId && (
+                      <CommentActionButton aria-label="Hapus komentar" onPress={() => confirmAction({
+                        title: 'Hapus komentar ini?', body: 'Komentar akan hilang dan tidak bisa dikembalikan.',
+                        confirmLabel: 'Hapus', danger: true,
+                        onConfirm: async () => {
+                          const res = await fetch(`/api/comments/${c.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
+                          const data = await res.json().catch(() => ({}))
+                          if (data.ok) {
+                            setLocalComments((prev) => prev.filter((x) => x.id !== c.id && x.parentId !== c.id))
+                            showToast('Komentar dihapus.')
+                          } else showToast('Gagal menghapus komentar.')
+                        },
+                      })}><Trash2 size={15} strokeWidth={1.8} /></CommentActionButton>
+                    )}
+                  </CommentActions>
+                </div>
+              </CommentBox>
+            )
+            return roots.flatMap((root) => [
+              renderComment(root, false),
+              ...repliesOf(root.id).map((reply) => renderComment(reply, true)),
+            ])
+          })()}
           {(() => {
             const replyBar = (
               <ReplyBar className={defaultOpen ? 'detail' : variant}>
@@ -1440,8 +1652,53 @@ function ConfessionCard({ item, index = 0, forceVariant, defaultOpen = false, re
   )
 }
 
-function MyConfessionsPage({ deviceId, onShare, showToast }: {
+function ExploreReactions({ item, reactedKeys, onReact }: {
+  item: Confession
+  reactedKeys: ReactionKey[]
+  onReact: (id: string, key: ReactionKey) => Promise<boolean>
+}) {
+  const [reactions, setReactions] = useState(item.reactions)
+  const [mine, setMine] = useState<ReactionKey | undefined>(reactedKeys[0])
+  const [pending, setPending] = useState<ReactionKey | null>(null)
+  const handle = async (key: ReactionKey) => {
+    if (pending) return
+    const prev = reactions
+    const prevMine = mine
+    const next = { ...reactions }
+    if (prevMine) next[prevMine] = Math.max(0, next[prevMine] - 1)
+    const cancelling = prevMine === key
+    if (!cancelling) next[key] = next[key] + 1
+    setReactions(next)
+    setMine(cancelling ? undefined : key)
+    setPending(key)
+    const ok = await onReact(item.id, key)
+    setPending(null)
+    if (!ok) { setReactions(prev); setMine(prevMine) }
+  }
+  return (
+    <CardActions style={{ marginTop: 14 }}>
+      <ToggleButtonGroup aria-label="Reaksi" selectionMode="single" isDisabled={!!pending}
+        style={{ display: 'inline-flex', flexWrap: 'nowrap' }}
+        selectedKeys={mine ? [mine] : []}
+        onSelectionChange={(keys) => {
+          const next = [...keys] as ReactionKey[]
+          const changed = next[0] || mine
+          if (changed) handle(changed)
+        }}>
+        {REACTIONS.map(({ key, label, Icon }) => (
+          <ReactionButton key={key} id={key} className={key} aria-label={label}>
+            {pending === key ? <SpinIcon size={18} /> : <Icon size={20} strokeWidth={1.8} />} {reactions[key]}
+          </ReactionButton>
+        ))}
+      </ToggleButtonGroup>
+    </CardActions>
+  )
+}
+
+function MyConfessionsPage({ deviceId, onShare, showToast, onReact, reacted }: {
   deviceId: string; onShare: (item: Confession) => void; showToast: (t: string) => void
+  onReact: (id: string, key: ReactionKey) => Promise<boolean>
+  reacted: Record<string, ReactionKey[]>
 }) {
   const [mine, setMine] = useState<Confession[]>([])
   const [loading, setLoading] = useState(true)
@@ -1451,6 +1708,11 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
   const [recovery] = useLocalStorage('unsaid-recovery-code', '')
   const [claimCode, setClaimCode] = useState('')
   const [igBusy, setIgBusy] = useState('')
+  const [claimBusy, setClaimBusy] = useState(false)
+  const [readBusy, setReadBusy] = useState(false)
+  const [editBusy, setEditBusy] = useState(false)
+  const [replyBusy, setReplyBusy] = useState('')
+  const [tab, setTab] = useState<'pengakuan' | 'balasan' | 'media' | 'akun'>('pengakuan')
   const postToInstagram = async (item: Confession) => {
     setIgBusy(item.id)
     try {
@@ -1472,11 +1734,41 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
   }
   useEffect(() => { load() }, [deviceId]) // eslint-disable-line react-hooks/exhaustive-deps
   const unread = mine.reduce((n, p) => n + p.comments.filter((c) => !c.readAt && c.ownerId !== deviceId).length, 0)
+  const profileName = mine[0]?.alias || 'Anonim'
+  const totalReactionsMine = mine.reduce((n, p) => n + p.reactions.hati + p.reactions.peluk + p.reactions.tertawa, 0)
+  const totalCommentsMine = mine.reduce((n, p) => n + p.comments.length, 0)
+  const incoming = mine.flatMap((item) => item.comments.map((c) => ({ item, c })))
+    .sort((a, b) => b.c.at - a.c.at)
   return (
-    <PageMain>
-      <SectionEyebrow>Akun perangkat</SectionEyebrow>
-      <H2>Pengakuan Saya</H2>
-      <Sub>Satu HP satu ID akun. Hapus cookie/data tidak mengubah ID; ganti browser di HP yang sama diantisipasi lewat pemetaan sidik jari. Browser membatasi sinyal demi privasi, jadi simpan kode pemulihanmu untuk klaim yang pasti.</Sub>
+    <PageMain style={{ paddingTop: 20 }}>
+      <ProfileHead>
+        <div>
+          <h2>{profileName}</h2>
+          <p className="alias">@{profileName.toLowerCase().replace(/\s+/g, '')}</p>
+          <p className="bio">Pengakuan anonimku di Unsaid. Satu HP satu ID, tanpa daftar.</p>
+          <p className="stats"><strong>{mine.length}</strong> pengakuan · <strong>{totalReactionsMine}</strong> reaksi · <strong>{totalCommentsMine}</strong> komentar</p>
+        </div>
+        <ProfileAvatar aria-hidden="true">
+          <BoringAvatar size={64} name={`${profileName}-${deviceId || 'anonim'}`} variant="marble" colors={AVATAR_COLORS} />
+        </ProfileAvatar>
+      </ProfileHead>
+      <ProfileActions>
+        <LinkButton href="/write"><PenLine size={15} /> Tulis pengakuan</LinkButton>
+        <GhostButton onPress={async () => {
+          await copy(`${window.location.origin}/me`)
+          showToast('Tautan profil disalin.')
+        }}><Share2 size={15} /> Bagikan profil</GhostButton>
+      </ProfileActions>
+      <ProfileTabs role="tablist" aria-label="Profil saya">
+        <ProfileTab aria-pressed={tab === 'pengakuan'} className={tab === 'pengakuan' ? 'active' : ''} onPress={() => setTab('pengakuan')}>Pengakuan</ProfileTab>
+        <ProfileTab aria-pressed={tab === 'balasan'} className={tab === 'balasan' ? 'active' : ''} onPress={() => setTab('balasan')}>
+          Balasan{unread > 0 && <span className="badge">{unread}</span>}
+        </ProfileTab>
+        <ProfileTab aria-pressed={tab === 'media'} className={tab === 'media' ? 'active' : ''} onPress={() => setTab('media')}>Media</ProfileTab>
+        <ProfileTab aria-pressed={tab === 'akun'} className={tab === 'akun' ? 'active' : ''} onPress={() => setTab('akun')}>Akun</ProfileTab>
+      </ProfileTabs>
+      {tab === 'akun' && (<>
+      <Sub style={{ marginTop: 16 }}>Satu HP satu ID akun. Hapus cookie/data tidak mengubah ID; ganti browser di HP yang sama diantisipasi lewat pemetaan sidik jari. Browser membatasi sinyal demi privasi, jadi simpan kode pemulihanmu untuk klaim yang pasti.</Sub>
       <Panel>
         <p><strong>ID perangkat:</strong> <code>{deviceId || 'memuat…'}</code></p>
         {recovery
@@ -1487,17 +1779,28 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
           <Field aria-label="Kode pemulihan">
             <TextInput value={claimCode} onChange={(e) => setClaimCode(e.target.value)} placeholder="Punya kode pemulihan? Tempel di sini" />
           </Field>
-          <GhostButton onPress={async () => {
-            const id = await claimWithCode(claimCode.trim())
-            showToast(id ? 'Akun berhasil diklaim di perangkat ini.' : 'Kode pemulihan tidak ditemukan.')
-            if (id) setTimeout(() => window.location.reload(), 600)
-          }}>Klaim Akun</GhostButton>
+          <GhostButton isDisabled={claimBusy || !claimCode.trim()} onPress={async () => {
+            if (claimBusy) return
+            setClaimBusy(true)
+            try {
+              const id = await claimWithCode(claimCode.trim())
+              showToast(id ? 'Akun berhasil diklaim di perangkat ini.' : 'Kode pemulihan tidak ditemukan.')
+              if (id) setTimeout(() => window.location.reload(), 600)
+            } catch { showToast('Gagal mengklaim akun. Coba lagi.') } finally { setClaimBusy(false) }
+          }}>{claimBusy ? <SpinIcon size={15} /> : null} {claimBusy ? 'Mengklaim…' : 'Klaim Akun'}</GhostButton>
         </CommentForm>
       </Panel>
-      {unread > 0 && <Row style={{ marginBottom: 20 }}><GhostButton onPress={async () => {
-        await fetch('/api/me/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId }) })
-        showToast('Semua komentar ditandai dibaca.'); load()
-      }}>Tandai {unread} komentar baru dibaca</GhostButton></Row>}
+      {unread > 0 && <Row style={{ marginBottom: 20 }}><GhostButton isDisabled={readBusy} onPress={async () => {
+        if (readBusy) return
+        setReadBusy(true)
+        try {
+          const res = await fetch('/api/me/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId }) })
+          if (!res.ok) throw new Error('read failed')
+          showToast('Semua komentar ditandai dibaca.'); load()
+        } catch { showToast('Gagal menandai dibaca. Coba lagi.') } finally { setReadBusy(false) }
+      }}>{readBusy ? <SpinIcon size={15} /> : null} {readBusy ? 'Memproses…' : `Tandai ${unread} komentar baru dibaca`}</GhostButton></Row>}
+      </>)}
+      {tab === 'pengakuan' && (<>
       {loading ? <FeedSkeleton label="Memuat pengakuanmu" rows={3} />
         : mine.length === 0 ? <Empty><EmptyIcon aria-hidden="true"><i><PenLine size={24} /></i></EmptyIcon><strong>Belum ada pengakuanmu</strong><p>Tempel pengakuan pertamamu dari tombol tulis di bawah, lalu kelola semuanya dari halaman ini.</p></Empty>
         : mine.map((item) => (
@@ -1514,24 +1817,24 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
                   <TextAreaInput value={editText} maxLength={500} onChange={(e) => setEditText(e.target.value)} />
                 </Field>
                 <Row>
-                  <PrimaryButton onPress={async () => {
-                    const res = await fetch(`/api/posts/${item.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId, text: editText }) })
-                    const data = await res.json()
-                    showToast(data.ok ? 'Pengakuan diperbarui, moderasi ulang selesai.' : 'Gagal memperbarui pengakuan.')
-                    setEditing(''); load()
-                  }}>Simpan</PrimaryButton>
-                  <GhostButton onPress={() => setEditing('')}>Batal</GhostButton>
+                  <PrimaryButton isDisabled={editBusy} onPress={async () => {
+                    if (editBusy) return
+                    setEditBusy(true)
+                    try {
+                      const res = await fetch(`/api/posts/${item.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId, text: editText }) })
+                      const data = await res.json()
+                      showToast(data.ok ? 'Pengakuan diperbarui, moderasi ulang selesai.' : 'Gagal memperbarui pengakuan.')
+                      if (data.ok) { setEditing(''); load() }
+                    } catch { showToast('Gagal memperbarui pengakuan. Coba lagi.') } finally { setEditBusy(false) }
+                  }}>{editBusy ? <SpinIcon size={15} /> : null} {editBusy ? 'Menyimpan…' : 'Simpan'}</PrimaryButton>
+                  <GhostButton isDisabled={editBusy} onPress={() => setEditing('')}>Batal</GhostButton>
                 </Row>
               </div>
             ) : <CardText style={{ cursor: 'default' }}>{item.text}</CardText>}
             {item.moderationReason && item.status !== 'lolos' && <Note style={{ marginBottom: 10 }}>Alasan moderasi: {item.moderationReason}</Note>}
             <Alias>— {item.alias}{item.campus ? ` · ${item.campus}` : ''}</Alias>
             <CardActions>
-              {REACTIONS.map(({ key, label, Icon }) => (
-                <span key={key} aria-label={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 8px', fontWeight: 650, fontSize: 13.5, color: token.inkSoft }}>
-                  <Icon size={20} strokeWidth={1.8} /> {item.reactions[key]}
-                </span>
-              ))}
+              <ExploreReactions key={item.id} item={item} reactedKeys={reacted[item.id] || []} onReact={onReact} />
               <IconButton aria-label="Bagikan sebagai gambar" onPress={() => onShare(item)}><Share2 size={16} /> Gambar</IconButton>
               <ActionMenu label="Aksi pengakuan saya" items={[
                 ...(item.status === 'lolos' ? [{
@@ -1562,47 +1865,89 @@ function MyConfessionsPage({ deviceId, onShare, showToast }: {
                 },
               ]} />
             </CardActions>
-            <Comments>
-              {item.comments.length === 0 && <Note>Belum ada komentar masuk.</Note>}
-              {item.comments.map((c) => (
-                <CommentBox key={c.id} className={c.parentId ? 'reply' : ''}>
-                  <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
-                  <div>
+            {item.comments.length > 0 && (
+              <QuietButton onPress={() => setTab('balasan')}>
+                <MessageCircle size={14} /> {item.comments.length} komentar masuk
+              </QuietButton>
+            )}
+          </Card>
+        ))}
+      </>)}
+      {tab === 'balasan' && (
+        loading ? <FeedSkeleton label="Memuat komentar masuk" rows={3} />
+        : incoming.length === 0 ? (
+          <Empty><EmptyIcon aria-hidden="true"><i><MessageCircle size={24} /></i></EmptyIcon>
+            <strong>Belum ada balasan</strong>
+            <p>Komentar yang masuk ke pengakuanmu akan tampil di sini.</p></Empty>
+        ) : (
+          <Comments>
+            {incoming.map(({ item, c }) => (
+              <CommentBox key={c.id} className={c.parentId ? 'reply' : ''}>
+                <CommentAvatar seed={`${c.alias}-${c.ownerId || c.id}`} />
+                <div>
                   <strong>{c.alias}</strong>
                   <span>{formatDistanceToNow(c.at, { addSuffix: true, locale: localeId })}{!c.readAt && c.ownerId !== deviceId ? ' · baru' : ''}</span>
                   <p>{c.text}</p>
+                  <Note style={{ marginTop: 4 }}>di pengakuanmu: “{item.text.slice(0, 80)}{item.text.length > 80 ? '…' : ''}”</Note>
                   <CommentForm>
                     <Field aria-label="Balas komentar">
                       <TextInput value={replyText[c.id] || ''} maxLength={240}
                         onChange={(e) => setReplyText({ ...replyText, [c.id]: e.target.value })} placeholder="Balas komentar ini…" />
                     </Field>
-                    <PrimaryButton aria-label="Balas" style={{ padding: '12px 16px' }} onPress={async () => {
+                    <PrimaryButton aria-label="Balas" style={{ padding: '12px 16px' }}
+                      isDisabled={replyBusy === c.id || (replyText[c.id] || '').trim().length < 2}
+                      onPress={async () => {
                       const text = (replyText[c.id] || '').trim()
-                      if (text.length < 2) return
-                      await fetch(`/api/posts/${item.id}/comments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId, alias: item.alias, text, parentId: c.id }) })
-                      setReplyText({ ...replyText, [c.id]: '' }); showToast('Balasan terkirim.'); load()
-                    }}><Send size={16} /></PrimaryButton>
+                      if (text.length < 2 || replyBusy) return
+                      setReplyBusy(c.id)
+                      try {
+                        const res = await fetch(`/api/posts/${item.id}/comments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId, alias: item.alias, text, parentId: c.parentId || c.id }) })
+                        const data = await res.json().catch(() => ({}))
+                        if (!res.ok) { showToast(data.reason ? `Balasan tidak lolos moderasi: ${data.reason}` : 'Balasan gagal terkirim.'); return }
+                        setReplyText({ ...replyText, [c.id]: '' }); showToast('Balasan terkirim.'); load()
+                      } catch { showToast('Balasan gagal terkirim. Coba lagi.') } finally { setReplyBusy('') }
+                    }}>{replyBusy === c.id ? <SpinIcon size={16} /> : <Send size={16} />}</PrimaryButton>
                     {c.ownerId === deviceId && <IconButton aria-label="Hapus komentar" onPress={() => confirmAction({
                       title: 'Hapus komentar ini?', body: 'Komentar akan hilang dan tidak bisa dikembalikan.',
                       confirmLabel: 'Hapus', danger: true,
                       onConfirm: async () => {
-                        await fetch(`/api/comments/${c.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
-                        showToast('Komentar dihapus.'); load()
+                        const res = await fetch(`/api/comments/${c.id}?deviceId=${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
+                        const data = await res.json().catch(() => ({}))
+                        showToast(data.ok ? 'Komentar dihapus.' : 'Gagal menghapus komentar.')
+                        if (data.ok) load()
                       },
                     })}><Trash2 size={15} /></IconButton>}
                   </CommentForm>
-                  </div>
-                </CommentBox>
-              ))}
-            </Comments>
-          </Card>
-        ))}
+                </div>
+              </CommentBox>
+            ))}
+          </Comments>
+        )
+      )}
+      {tab === 'media' && (
+        loading ? <FeedSkeleton label="Memuat media pengakuanmu" rows={3} />
+        : mine.length === 0 ? (
+          <Empty><EmptyIcon aria-hidden="true"><i><Share2 size={24} /></i></EmptyIcon>
+            <strong>Belum ada media</strong>
+            <p>Pengakuanmu bisa dibagikan sebagai gambar dari sini.</p></Empty>
+        ) : (
+          <MediaGrid>
+            {mine.map((item) => (
+              <MediaTile key={item.id} aria-label={`Bagikan pengakuan sebagai gambar: ${item.text.slice(0, 60)}`}
+                onPress={() => onShare(item)}>
+                <span>{item.text}</span>
+                <small>{item.category} · {item.reactions.hati + item.reactions.peluk + item.reactions.tertawa} reaksi</small>
+              </MediaTile>
+            ))}
+          </MediaGrid>
+        )
+      )}
     </PageMain>
   )
 }
 
 function CampusesPage({ items, onPick }: { items: Confession[]; onPick: (k: { id: string; name: string }) => void }) {
-  const [list, setList] = useState<{ id: string; name: string; abbreviation: string; province: string; city: string; group: string }[]>([])
+  const [list, setList] = useState<{ id: string; name: string; abbreviation: string; province: string; city: string; group: string; logo?: string }[]>([])
   const [q, setQ] = useState('')
   const [loading, setLoading] = useState(true)
   useEffect(() => { import('../../data/campuses.json').then((m) => setList(m.default.campuses)).finally(() => setLoading(false)) }, [])
@@ -1613,7 +1958,7 @@ function CampusesPage({ items, onPick }: { items: Confession[]; onPick: (k: { id
     <PageMain>
       <SectionEyebrow>Kampus Indonesia</SectionEyebrow>
       <H2>Papan Kampus</H2>
-      <Sub>Pilih kampus untuk melihat pengakuan dari kampus itu. Data kampus berbasis PDDikti.</Sub>
+      <Sub>Pilih kampus untuk melihat pengakuan dari kampus itu. Data kampus berbasis PDDikti, logo dari Wikimedia.</Sub>
       <SearchBox aria-label="Cari kampus" value={q} onChange={setQ}>
         <Search size={17} />
         <TextInput placeholder="Cari kampus…" />
@@ -1624,9 +1969,7 @@ function CampusesPage({ items, onPick }: { items: Confession[]; onPick: (k: { id
         {shown.map((k, i) => {          return (
           <CampusCard key={k.id} onPress={() => onPick(k)}>
             <CampusTop>
-              <Monogram aria-hidden="true">
-                <BoringAvatar size={44} name={k.name} variant="bauhaus" colors={AVATAR_COLORS} square />
-              </Monogram>
+              <CampusLogo name={k.name} logo={k.logo} />
               <ArrowUpRight size={18} aria-hidden="true" />
             </CampusTop>
             <strong>{k.name}</strong>
