@@ -124,7 +124,7 @@ import {
   Heading as AriaHeading,
 } from 'react-aria-components'
 import { Check, ChevronDown } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 
 const SelectRoot = styled(AriaSelect)`display: flex; flex-direction: column; gap: 6px; min-width: 0;`
 const SelectButton = styled(AriaButton)`
@@ -174,8 +174,10 @@ export const FilterPill = styled(AriaButton)`
   &.active { background: ${token.neutralSoft}; border-color: ${token.lineStrong}; color: ${token.ink}; }
   &.active svg { color: ${token.inkSoft}; }
 `
+/* Sheet gaya Threads: naik dari bawah, sudut atas membulat, handle kecil,
+   latar gelap terangkat, baris pilihan bersih berikon dengan centang. */
 const SheetOverlay = styled(AriaModalOverlay)`
-  position: fixed; inset: 0; z-index: 56; background: rgba(0,0,0,.68);
+  position: fixed; inset: 0; z-index: 56; background: rgba(0,0,0,.55);
   display: flex; align-items: flex-end; justify-content: center;
   &[data-entering] { animation: unsaid-fade-in .18s ease-out; }
   &[data-exiting] { animation: unsaid-fade-out .14s ease-in; }
@@ -186,36 +188,40 @@ const SheetOverlay = styled(AriaModalOverlay)`
 `
 const SheetModal = styled(AriaModal)`
   width: 100%; max-width: 520px; max-height: 86dvh; overflow-y: auto; outline: none;
-  background: ${token.surfaceRaised}; border-top: 1px solid ${token.lineStrong}; border-radius: 26px 26px 0 0; box-shadow: ${shadowPop};
-  &[data-entering] { animation: unsaid-sheet-up .24s cubic-bezier(.32,.72,.24,1); }
-  &[data-exiting] { animation: unsaid-sheet-down .16s ease-in; }
-  @keyframes unsaid-sheet-up { from { transform: translateY(48px); opacity: .6; } to { transform: none; opacity: 1; } }
-  @keyframes unsaid-sheet-down { from { transform: none; opacity: 1; } to { transform: translateY(32px); opacity: 0; } }
-  @media (min-width: 720px) { border-radius: 26px; }
+  background: ${token.surfaceRaised}; border-top: 1px solid ${token.line}; border-radius: 24px 24px 0 0; box-shadow: ${shadowPop};
+  &[data-entering] { animation: unsaid-sheet-up .3s cubic-bezier(.32,.72,.24,1); }
+  &[data-exiting] { animation: unsaid-sheet-down .18s ease-in; }
+  @keyframes unsaid-sheet-up { from { transform: translateY(64px); opacity: .5; } to { transform: none; opacity: 1; } }
+  @keyframes unsaid-sheet-down { from { transform: none; opacity: 1; } to { transform: translateY(48px); opacity: 0; } }
+  @media (min-width: 720px) { border-radius: 24px; }
   @media (prefers-reduced-motion: reduce) { &[data-entering], &[data-exiting] { animation: none; } }
 `
-const SheetBody = styled(AriaDialog)`outline: none; padding: 10px 10px calc(14px + env(safe-area-inset-bottom));`
-const SheetHandle = styled.span`display: block; width: 40px; height: 4.5px; border-radius: 999px;
-  background: ${token.lineStrong}; margin: 4px auto 14px;`
-const SheetTitle = styled(AriaHeading)`margin: 0 12px 8px; font-size: 16.5px; font-weight: 800; letter-spacing: -.015em; color: ${token.ink};`
+const SheetBody = styled(AriaDialog)`outline: none; padding: 0 0 calc(10px + env(safe-area-inset-bottom));`
+const SheetHandle = styled.span`display: block; width: 36px; height: 4px; border-radius: 999px;
+  background: #4A4A4A; margin: 10px auto 4px;`
+const SheetTitle = styled(AriaHeading)`margin: 0; padding: 10px 20px 12px; text-align: center;
+  font-size: 16px; font-weight: 700; letter-spacing: -.015em; color: ${token.ink};
+  border-bottom: 1px solid ${token.line};`
 const OptionList = styled(AriaListBox)`outline: none; display: flex; flex-direction: column;`
 const OptionItem = styled(AriaListBoxItem)`
-  display: flex; align-items: center; gap: 12px; padding: 13px 12px; border-radius: 14px;
-  font-size: 15px; font-weight: 600; color: ${token.ink}; cursor: pointer; outline: none;
-  .option-check { margin-left: auto; flex: none; width: 24px; height: 24px; border-radius: 50%;
-    border: 1.5px solid ${token.lineStrong}; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; }
+  display: flex; align-items: center; gap: 14px; padding: 15px 20px; min-height: 54px;
+  font-size: 15px; font-weight: 550; color: ${token.ink}; cursor: pointer; outline: none;
+  -webkit-tap-highlight-color: transparent;
+  & + & { border-top: 1px solid ${token.line}; }
+  .option-icon { flex: none; display: inline-flex; color: ${token.ink}; }
+  .option-check { margin-left: auto; flex: none; display: inline-flex; color: ${token.ink}; }
   .option-check svg { opacity: 0; }
-  &[data-focused], &[data-hovered] { background: ${token.paper}; }
-  &[data-selected] { font-weight: 750; }
-  &[data-selected] .option-check { background: ${token.ink}; border-color: ${token.ink}; color: #101010; }
+  &[data-focused], &[data-hovered] { background: rgba(255,255,255,.04); }
+  &[data-pressed] { background: rgba(255,255,255,.07); }
+  &[data-selected] { font-weight: 700; }
   &[data-selected] .option-check svg { opacity: 1; }
 `
 
-/** Pill filter yang membuka sheet pilihan bawah seperti Instagram. */
+/** Pill filter yang membuka sheet pilihan bawah gaya Threads. */
 export function FilterSheetPill({ label, value, options, onChange, defaultValue }: {
   label: string
   value: string
-  options: { id: string; label: string }[]
+  options: { id: string; label: string; Icon?: ComponentType<{ size?: number; strokeWidth?: number }> }[]
   onChange: (value: string) => void
   defaultValue?: string
 }) {
@@ -243,8 +249,9 @@ export function FilterSheetPill({ label, value, options, onChange, defaultValue 
               }}>
               {options.map((o) => (
                 <OptionItem key={o.id} id={o.id} textValue={o.label}>
+                  {o.Icon && <span className="option-icon" aria-hidden="true"><o.Icon size={21} strokeWidth={1.8} /></span>}
                   {o.label}
-                  <span className="option-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
+                  <span className="option-check" aria-hidden="true"><Check size={20} strokeWidth={2.2} /></span>
                 </OptionItem>
               ))}
             </OptionList>
