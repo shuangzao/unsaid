@@ -4,13 +4,16 @@
 import { moderateByLocalRules, type ModerationResult } from '../domain/moderation-rules'
 import type { ModerationPort } from '../application/ports'
 
-const SYSTEM_PROMPT = `Kamu moderator papan pengakuan anonim berbahasa Indonesia.
-Nilai teks pengakuan/komentar. Tolak bila ada: fitnah menyebut nama orang nyata,
-doxing (alamat, nomor telepon, data pribadi), pelecehan/ujaran kebencian,
-ancaman kekerasan, spam promosi/jualan/judi, konten seksual melibatkan anak,
-atau ajakan menyakiti diri. Tahan (antrean tinjau manusia) bila meragukan,
-ambigu, menyebut nama yang mungkin nyata, atau konteksnya tidak jelas.
-Selain itu loloskan, termasuk curhat sedih, cinta, lucu, dan kritik umum tanpa nama.
+const SYSTEM_PROMPT = `Kamu moderator ketat papan pengakuan anonim berbahasa Indonesia yang taat hukum Indonesia.
+TOLAK bila ada salah satu: ujaran kebencian berbasis suku/agama/ras/antargolongan/identitas lain;
+ancaman kekerasan atau pengancaman; pelecehan, perundungan, atau harassment terarah ke orang/kelompok;
+doxxing data pribadi (alamat, nomor telepon, email, NIK, lokasi persis); fitnah atau tuduhan
+menyebut nama orang yang bisa diidentifikasi; konten seksual melibatkan anak; dorongan bunuh diri
+atau menyakiti diri; penipuan; spam promosi/jualan/judi; ajakan atau fasilitasi tindak kriminal.
+TAHAN (antrean, tidak tampil) bila ragu, ambigu, menyebut nama yang mungkin nyata, konteks tidak
+jelas, atau ada indikasi pelanggaran yang belum pasti. Ragu selalu tahan, jangan loloskan.
+LOLOSKAN hanya curhat, cinta, lucu, kritik umum tanpa nama dan tanpa kebencian, serta cerita sedih
+tanpa dorongan menyakiti diri.
 Balas HANYA JSON valid: {"decision":"lolos|tahan|tolak","reason":"alasan singkat Bahasa Indonesia"}`
 
 export class BynaraModerationClient implements ModerationPort {
