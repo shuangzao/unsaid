@@ -10,7 +10,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const { id } = await ctx.params
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success || !neonConfigured()) return NextResponse.json({ ok: false }, { status: 400 })
-  const verdict = await new BynaraModerationClient().moderate(parsed.data.text, 'Komentar')
+  const verdict = await new BynaraModerationClient().moderate({ text: parsed.data.text, category: 'Komentar', alias: parsed.data.alias })
   if (verdict.decision !== 'lolos') return NextResponse.json({ ok: false, reason: verdict.reason }, { status: 422 })
   const comment = await new NeonBoardRepository().addComment(
     id, parsed.data.deviceId, parsed.data.alias.trim() || 'Anonim', parsed.data.text, parsed.data.parentId)
