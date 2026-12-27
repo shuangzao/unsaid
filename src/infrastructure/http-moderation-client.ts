@@ -1,17 +1,17 @@
 // Infrastructure (browser): moderasi lewat Route Handler server /api/moderate.
 // Browser tidak pernah memegang token Bynara.
-import { moderateByLocalRules, type ModerationResult } from '../domain/moderation-rules'
+import { moderateFieldsLocally, type ModerationFields, type ModerationResult } from '../domain/moderation-rules'
 import type { ModerationPort } from '../application/ports'
 
 export class HttpModerationClient implements ModerationPort {
-  async moderate(text: string, category: string): Promise<ModerationResult> {
-    const local = moderateByLocalRules(text)
+  async moderate(fields: ModerationFields): Promise<ModerationResult> {
+    const local = moderateFieldsLocally(fields)
     if (local.decision === 'tolak') return local
     try {
       const res = await fetch(process.env.NEXT_PUBLIC_MODERATION_URL || '/api/moderate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, category }),
+        body: JSON.stringify(fields),
         signal: AbortSignal.timeout(12000),
       })
       if (!res.ok) throw new Error('moderation endpoint unavailable')
