@@ -9,7 +9,9 @@
       "province": "DI Yogyakarta",
       "city": "Sleman",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/9/9f/Emblem_of_Universitas_Gadjah_Mada.svg/250px-Emblem_of_Universitas_Gadjah_Mada.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AEmblem_of_Universitas_Gadjah_Mada.svg"
     },
     {
       "id": "001002",
@@ -18,7 +20,9 @@
       "province": "Jawa Barat",
       "city": "Depok",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/d/da/Universitas_Indonesia_logo.svg/250px-Universitas_Indonesia_logo.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AUniversitas_Indonesia_logo.svg"
     },
     {
       "id": "001003",
@@ -27,7 +31,9 @@
       "province": "Jawa Barat",
       "city": "Bandung",
       "type": "Institut",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/9/95/Logo_Institut_Teknologi_Bandung.png/250px-Logo_Institut_Teknologi_Bandung.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_Institut_Teknologi_Bandung.png"
     },
     {
       "id": "001004",
@@ -36,7 +42,9 @@
       "province": "Jawa Barat",
       "city": "Bogor",
       "type": "Institut",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/0/0f/Logo_IPB.png/250px-Logo_IPB.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_IPB.png"
     },
     {
       "id": "001005",
@@ -45,7 +53,9 @@
       "province": "Jawa Timur",
       "city": "Surabaya",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Logo-Branding-UNAIR-biru.png/250px-Logo-Branding-UNAIR-biru.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo-Branding-UNAIR-biru.png"
     },
     {
       "id": "001006",
@@ -54,7 +64,9 @@
       "province": "Jawa Barat",
       "city": "Sumedang",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/8/80/Lambang_Universitas_Padjadjaran.svg/250px-Lambang_Universitas_Padjadjaran.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALambang_Universitas_Padjadjaran.svg"
     },
     {
       "id": "001007",
@@ -63,7 +75,9 @@
       "province": "Jawa Tengah",
       "city": "Semarang",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/9/9b/UNDIPOfficial.png/250px-UNDIPOfficial.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AUNDIPOfficial.png"
     },
     {
       "id": "001008",
@@ -72,7 +86,9 @@
       "province": "Jawa Timur",
       "city": "Malang",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/1/16/Logo_UB.jpg/250px-Logo_UB.jpg",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_UB.jpg"
     },
     {
       "id": "001009",
@@ -81,7 +97,9 @@
       "province": "Sulawesi Selatan",
       "city": "Makassar",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Logo-Resmi-Unhas-1.png/250px-Logo-Resmi-Unhas-1.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo-Resmi-Unhas-1.png"
     },
     {
       "id": "001010",
@@ -90,7 +108,9 @@
       "province": "Sumatera Utara",
       "city": "Medan",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Logo_Universitas_Sumatera_Utara.svg/250px-Logo_Universitas_Sumatera_Utara.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_Universitas_Sumatera_Utara.svg"
     },
     {
       "id": "001011",
@@ -99,7 +119,9 @@
       "province": "Jawa Barat",
       "city": "Bandung",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/0/09/Logo_Almamater_UPI.svg/250px-Logo_Almamater_UPI.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_Almamater_UPI.svg"
     },
     {
       "id": "001012",
@@ -108,7 +130,9 @@
       "province": "Jawa Timur",
       "city": "Surabaya",
       "type": "Institut",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/3/30/Institut_Teknologi_Sepuluh_Nopember_logo.svg/250px-Institut_Teknologi_Sepuluh_Nopember_logo.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AInstitut_Teknologi_Sepuluh_Nopember_logo.svg"
     },
     {
       "id": "001013",
@@ -117,7 +141,9 @@
       "province": "DI Yogyakarta",
       "city": "Yogyakarta",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Logo_motto_UNY.png/250px-Logo_motto_UNY.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_motto_UNY.png"
     },
     {
       "id": "001014",
@@ -126,7 +152,9 @@
       "province": "Jawa Tengah",
       "city": "Semarang",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Logo_of_Universitas_Negeri_Semarang.jpg/250px-Logo_of_Universitas_Negeri_Semarang.jpg",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_of_Universitas_Negeri_Semarang.jpg"
     },
     {
       "id": "001015",
@@ -135,7 +163,9 @@
       "province": "Jawa Tengah",
       "city": "Surakarta",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/c/cd/Logo_UNS.png/250px-Logo_UNS.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_UNS.png"
     },
     {
       "id": "001016",
@@ -144,7 +174,9 @@
       "province": "Sumatera Barat",
       "city": "Padang",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Logo_Unand_PTNBH.png/250px-Logo_Unand_PTNBH.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_Unand_PTNBH.png"
     },
     {
       "id": "001017",
@@ -153,7 +185,9 @@
       "province": "Sumatera Selatan",
       "city": "Palembang",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Lambang_Lama_Universitas_Sriwijaya.png/250px-Lambang_Lama_Universitas_Sriwijaya.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALambang_Lama_Universitas_Sriwijaya.png"
     },
     {
       "id": "001018",
@@ -162,7 +196,9 @@
       "province": "Bali",
       "city": "Denpasar",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Logo_Universitas_Udayana.png/250px-Logo_Universitas_Udayana.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_Universitas_Udayana.png"
     },
     {
       "id": "001019",
@@ -171,7 +207,9 @@
       "province": "Kalimantan Timur",
       "city": "Samarinda",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/8/83/Unmul_logo_low.svg/250px-Unmul_logo_low.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AUnmul_logo_low.svg"
     },
     {
       "id": "001020",
@@ -180,7 +218,9 @@
       "province": "Sulawesi Utara",
       "city": "Manado",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://upload.wikimedia.org/wikipedia/id/a/ad/Logo_unsrat.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_unsrat.png"
     },
     {
       "id": "001021",
@@ -189,7 +229,9 @@
       "province": "Aceh",
       "city": "Banda Aceh",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/2/27/Unsyiah.svg/250px-Unsyiah.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AUnsyiah.svg"
     },
     {
       "id": "001022",
@@ -198,7 +240,9 @@
       "province": "Lampung",
       "city": "Bandar Lampung",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/f/ff/Logo_UnivLampung.png/250px-Logo_UnivLampung.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_UnivLampung.png"
     },
     {
       "id": "001023",
@@ -207,7 +251,9 @@
       "province": "Riau",
       "city": "Pekanbaru",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/LOGO-UNRI.png/250px-LOGO-UNRI.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALOGO-UNRI.png"
     },
     {
       "id": "001024",
@@ -216,7 +262,9 @@
       "province": "Jambi",
       "city": "Jambi",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Logo_Universitas_Jambi_Terbaru_%282025%29.png/250px-Logo_Universitas_Jambi_Terbaru_%282025%29.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_Universitas_Jambi_Terbaru_%282025%29.png"
     },
     {
       "id": "001025",
@@ -225,7 +273,9 @@
       "province": "Nusa Tenggara Barat",
       "city": "Mataram",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/5/52/LogoUnram.png/250px-LogoUnram.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogoUnram.png"
     },
     {
       "id": "001026",
@@ -234,7 +284,9 @@
       "province": "Kalimantan Barat",
       "city": "Pontianak",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/0/03/Lambang_Universitas_Tanjungpura.png/250px-Lambang_Universitas_Tanjungpura.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALambang_Universitas_Tanjungpura.png"
     },
     {
       "id": "001027",
@@ -243,7 +295,9 @@
       "province": "Kalimantan Selatan",
       "city": "Banjarmasin",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://upload.wikimedia.org/wikipedia/id/f/f0/Universitas_Lambung_Mangkurat.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AUniversitas_Lambung_Mangkurat.png"
     },
     {
       "id": "001028",
@@ -252,7 +306,9 @@
       "province": "Papua",
       "city": "Jayapura",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/c/c4/Emblem_of_Cenderawasih_University.svg/250px-Emblem_of_Cenderawasih_University.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AEmblem_of_Cenderawasih_University.svg"
     },
     {
       "id": "001029",
@@ -261,7 +317,9 @@
       "province": "Maluku",
       "city": "Ambon",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Logo_Universitas_Pattimura_Terbaru.png/250px-Logo_Universitas_Pattimura_Terbaru.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_Universitas_Pattimura_Terbaru.png"
     },
     {
       "id": "001030",
@@ -270,7 +328,9 @@
       "province": "DKI Jakarta",
       "city": "Jakarta",
       "type": "Universitas",
-      "group": "PTN"
+      "group": "PTN",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Lambang_baru_UNJ.png/250px-Lambang_baru_UNJ.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALambang_baru_UNJ.png"
     },
     {
       "id": "041056",
@@ -315,7 +375,9 @@
       "province": "DKI Jakarta",
       "city": "Jakarta",
       "type": "Universitas",
-      "group": "PTS"
+      "group": "PTS",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/a/a2/Logo_Binus_University.png/250px-Logo_Binus_University.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_Binus_University.png"
     },
     {
       "id": "telkom-university",
@@ -324,7 +386,9 @@
       "province": "Jawa Barat",
       "city": "Bandung",
       "type": "Universitas",
-      "group": "PTS"
+      "group": "PTS",
+      "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Logo_Telkom_University_potrait.png/250px-Logo_Telkom_University_potrait.png",
+      "logoSource": "https://en.wikipedia.org/wiki/File%3ALogo_Telkom_University_potrait.png"
     },
     {
       "id": "umm",
@@ -333,7 +397,9 @@
       "province": "Jawa Timur",
       "city": "Malang",
       "type": "Universitas",
-      "group": "PTS"
+      "group": "PTS",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/3/31/UMM_LOGO.svg/250px-UMM_LOGO.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AUMM_LOGO.svg"
     },
     {
       "id": "umy",
@@ -351,7 +417,9 @@
       "province": "DI Yogyakarta",
       "city": "Yogyakarta",
       "type": "Universitas",
-      "group": "PTS"
+      "group": "PTS",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/0/08/Logo_UAD.png/250px-Logo_UAD.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3ALogo_UAD.png"
     },
     {
       "id": "uii",
@@ -360,7 +428,10 @@
       "province": "DI Yogyakarta",
       "city": "Sleman",
       "type": "Universitas",
-      "group": "PTS"
+      "group": "PTS",
+      "logo": "https://thumb.wikimedia.org/wikipedia/id/thumb/7/7a/UII_LOGO.svg/250px-UII_LOGO.svg.png",
+      "logoSource": "https://id.wikipedia.org/wiki/Berkas%3AUII_LOGO.svg"
     }
-  ]
+  ],
+  "logoSourceNote": "Logo kampus dari berkas logo/emblem artikel Wikipedia (Wikimedia) tiap kampus, URL sumber di logoSource; kampus tanpa berkas logo terbuka memakai avatar library."
 }
