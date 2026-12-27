@@ -50,12 +50,13 @@ const CATEGORY_THEME: Record<Category, { Icon: typeof Heart; bg: string; ink: st
 
 /* ---------- Emotion layout: profesional modern ---------- */
 const App = styled.div`min-height: 100dvh; background: ${token.paper}; color: ${token.ink};`
-const Wrap = styled.div`max-width: 1040px; margin: 0 auto; padding: 0 18px;`
+/* Page wrapper luar: tanpa padding/margin global; jarak diatur di dalam tiap section. */
+const Wrap = styled.div`max-width: 1040px; margin: 0 auto; padding: 0;`
 const TopBar = styled.header`
   position: sticky; top: 0; z-index: 40;
   background: rgba(255,255,255,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
-  > div { padding-top: 11px; padding-bottom: 11px; }
+  > div { padding: 12px 20px; }
 `
 const MastMeta = styled.div`display: none;`
 const MastRow = styled.div`display: flex; align-items: center; justify-content: space-between; gap: 14px;`
@@ -63,15 +64,15 @@ const Brand = styled.span`display: inline-flex; align-items: center; gap: 10px; 
   i { width: 34px; height: 34px; border-radius: 11px; background: ${instagramGradient}; color: #fff; font-style: normal;
       display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
       box-shadow: none; }`
-const Hero = styled.section`position: relative; padding: 44px 0 8px;
-  &::before { content: ''; position: absolute; inset: 0 -18px auto; height: 420px; pointer-events: none;
+const Hero = styled.section`position: relative; padding: 36px 20px 28px;
+  &::before { content: ''; position: absolute; inset: 0 0 auto; height: 420px; pointer-events: none;
     background-image: radial-gradient(circle, #D8DDE5 1.2px, transparent 1.2px); background-size: 22px 22px;
     -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 78%); }
   > * { position: relative; }`
 const HeroGrid = styled.div`display: block;
   @media (min-width: 860px) { display: grid; gap: 30px; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); }`
-const HeroCards = styled.div`position: relative; min-height: 252px; margin-top: 30px;
-  @media (min-width: 860px) { min-height: 248px; margin-top: 0; }`
+const HeroCards = styled.div`display: none;
+  @media (min-width: 860px) { display: block; position: relative; min-height: 248px; margin-top: 0; }`
 const MiniCard = styled.div`position: absolute; width: min(300px, 82%); background: ${token.surface};
   border: 1px solid ${token.line}; border-radius: 18px; box-shadow: ${shadowPop}; padding: 16px 18px;
   p { margin: 8px 0 10px; font-size: 15px; font-weight: 650; line-height: 1.55; }
@@ -81,7 +82,7 @@ const MiniCard = styled.div`position: absolute; width: min(300px, 82%); backgrou
 const SectionEyebrow = styled.p`margin: 0 0 8px; display: flex; align-items: center; gap: 10px;
   font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: ${token.accentDark};
   &::after { content: ''; height: 1px; flex: 0 0 44px; background: ${token.lineStrong}; }`
-const Eyebrow = styled.p`margin: 0 0 16px; display: inline-flex; align-items: center; gap: 8px;
+const Eyebrow = styled.p`margin: 0 0 14px; display: inline-flex; align-items: center; gap: 8px;
   font-size: 12px; font-weight: 700; letter-spacing: .04em; color: ${token.accentDark};
   background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 999px; padding: 6px 12px;
   &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: ${token.accent}; }`
@@ -90,25 +91,24 @@ const H1 = styled.h1`
   font-size: clamp(34px, 9vw, 56px); line-height: 1.08; margin: 0 0 16px; max-width: 660px;
   em { font-style: normal; color: ${token.accentDark}; }
 `
-const Lead = styled.p`margin: 0 0 26px; font-size: 16px; line-height: 1.7; color: ${token.inkSoft}; max-width: 560px;`
+const Lead = styled.p`margin: 0 0 22px; font-size: 16px; line-height: 1.7; color: ${token.inkSoft}; max-width: 560px;`
 const Row = styled.div`display: flex; flex-wrap: wrap; gap: 12px; align-items: center;`
-const Stats = styled.div`margin: 30px 0 0; display: flex; gap: 0; background: ${token.surface}; border: 1px solid ${token.line};
+const Stats = styled.div`margin: 28px 0 0; display: flex; gap: 0; background: ${token.surface}; border: 1px solid ${token.line};
   border-radius: 18px; box-shadow: ${shadowCard}; overflow: hidden;
-  > span { flex: 1; padding: 16px 18px; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint}; line-height: 1.45; }
+  > span { flex: 1; padding: 14px 16px; font-size: 12.5px; font-weight: 600; color: ${token.inkFaint}; line-height: 1.45; }
   > span + span { border-left: 1px solid ${token.line}; }
   strong { display: block; color: ${token.ink}; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
   svg { color: ${token.inkSoft}; margin-bottom: 6px; display: block; }`
-const Main = styled.main`padding: 34px 0 150px;`
+const Main = styled.main`padding: 28px 20px 124px; border-top: 1px solid ${token.line};`
 const H2 = styled.h2`font-weight: 800; font-size: clamp(26px, 7vw, 36px); letter-spacing: -.03em; margin: 0 0 8px;`
-const Sub = styled.p`margin: 0 0 24px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
+const Sub = styled.p`margin: 0 0 20px; color: ${token.inkSoft}; font-size: 14.5px; line-height: 1.65; max-width: 620px;`
 const Toolbar = styled.div`display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;
   @media (min-width: 720px) { flex-direction: row; align-items: center; }`
 const FilterBar = styled.div`
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; align-items: start;
-  padding: 16px; background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 18px; box-shadow: ${shadowCard};
-  @media (min-width: 720px) { grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end; }
-  > :last-child { grid-column: span 2; }
-  @media (min-width: 720px) { > :last-child { grid-column: auto; } }
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin-bottom: 12px; align-items: end;
+  padding: 14px; background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 18px; box-shadow: ${shadowCard};
+  > button { width: 100%; min-height: 46px; }
+  @media (min-width: 720px) { grid-template-columns: 1.2fr 1fr 1fr auto; > button { width: auto; } }
 `
 const Segmented = styled(ToggleButtonGroup)`
   display: flex; border: 1px solid ${token.line}; border-radius: 999px; padding: 4px; background: ${token.neutralSoft};
@@ -120,13 +120,18 @@ const Segmented = styled(ToggleButtonGroup)`
   button[data-selected] { background: ${token.surface}; color: ${token.ink}; box-shadow: 0 1px 4px rgba(16,24,40,.14); }
   button[data-focus-visible] { outline: 3px solid rgba(194,37,92,.4); outline-offset: 1px; }
 `
-const ChipRow = styled(ToggleButtonGroup)`display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; min-height: 38px;`
-const Masonry = styled.div`columns: 1; column-gap: 18px; margin-top: 6px; min-height: 420px;
+const ChipRow = styled(ToggleButtonGroup)`
+  display: flex; flex-wrap: nowrap; gap: 8px; min-height: 42px;
+  margin: 0 -20px 20px; padding: 2px 20px 6px; overflow-x: auto; scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  > button { flex: none; }
+`
+const Masonry = styled.div`columns: 1; column-gap: 16px; margin-top: 0; min-height: 420px;
   @media (min-width: 620px) { columns: 2; } @media (min-width: 980px) { columns: 3; }`
 const Card = styled.article`
-  position: relative; break-inside: avoid; margin: 0 0 18px; overflow: hidden; isolation: isolate;
+  position: relative; break-inside: avoid; margin: 0 0 14px; overflow: hidden; isolation: isolate;
   background: ${token.surface};
-  border: 1px solid ${token.line}; border-radius: 20px; padding: 20px 20px 12px;
+  border: 1px solid ${token.line}; border-radius: 20px; padding: 18px 18px 10px;
   box-shadow: 0 1px 2px rgba(22,24,29,.04), 0 12px 28px -18px rgba(22,24,29,.18);
   transition: box-shadow .25s ease, transform .25s ease;
 
@@ -134,8 +139,8 @@ const Card = styled.article`
   [data-art] { transition: transform .5s ease, opacity .5s ease; }
   &:hover { box-shadow: 0 2px 4px rgba(22,24,29,.05), 0 18px 36px -18px rgba(22,24,29,.24); transform: translateY(-2px); }
   &:active { transform: translateY(-1px) scale(.995); }
-  &.quote { padding: 24px 22px 14px; }
-  &.featured { color: #FFFFFF; border-color: #1B1D23; padding: 24px 22px 14px;
+  &.quote { padding: 22px 20px 12px; }
+  &.featured { color: #FFFFFF; border-color: #1B1D23; padding: 22px 20px 12px;
     background: linear-gradient(165deg, #1B1D23, #121318 75%); }
   &.featured small { color: rgba(255,255,255,.62); }
   &.featured button { color: rgba(255,255,255,.88); }
@@ -263,7 +268,7 @@ const Empty = styled.div`
 const EmptyIcon = styled.span`width: 58px; height: 58px; border-radius: 50%; background: ${token.neutralSoft};
   i { width: 100%; height: 100%; border-radius: 50%; background: transparent; color: ${token.inkSoft};
       display: flex; align-items: center; justify-content: center; font-style: normal; }`
-const Footer = styled.footer`margin-top: 40px; padding-top: 20px; border-top: 1px solid ${token.line};
+const Footer = styled.footer`margin-top: 32px; padding-top: 20px; border-top: 1px solid ${token.line};
   color: ${token.inkFaint}; font-size: 13px; line-height: 1.7; max-width: 640px;
   a { color: ${token.accentDark}; font-weight: 700; }`
 const BottomNav = styled.nav`
@@ -271,7 +276,7 @@ const BottomNav = styled.nav`
   background: ${token.surface}; border-top: 1px solid ${token.line};
   padding-bottom: env(safe-area-inset-bottom);
   > div { max-width: 560px; margin: 0 auto; display: flex; align-items: stretch;
-    justify-content: space-around; padding: 6px 10px 8px; }
+    justify-content: space-around; padding: 6px 12px 8px; }
 `
 const NavGroup = styled(ToggleButtonGroup)`display: contents;`
 const NavButton = styled(ToggleButton)`
@@ -362,7 +367,7 @@ const Toast = styled.div`
   background: ${token.ink}; color: #FFFFFF; font-weight: 600; font-size: 14px;
   padding: 12px 18px; border-radius: 999px; text-align: center; line-height: 1.5; box-shadow: ${shadowPop};
 `
-const PageMain = styled.main`max-width: 760px; margin: 0 auto; padding: 36px 18px 150px;`
+const PageMain = styled.main`max-width: 760px; margin: 0 auto; padding: 32px 20px 124px;`
 const Panel = styled.section`background: ${token.surface}; border: 1px solid ${token.line}; border-radius: 20px; box-shadow: ${shadowCard}; padding: 20px; margin-bottom: 20px; line-height: 1.7; font-size: 14.5px;
   p { margin: 0 0 12px; } p:last-child { margin-bottom: 0; }
   code { background: ${token.neutralSoft}; border: 1px solid ${token.line}; padding: 2px 8px; border-radius: 8px; font-size: 13px; word-break: break-all; }`
