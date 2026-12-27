@@ -199,7 +199,7 @@ const Stamp = styled.span`position: absolute; right: 16px; bottom: 68px; z-index
   .featured & { color: rgba(255,255,255,.65); mix-blend-mode: normal; opacity: .8; }`
 const SerialNo = styled.span`font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: ${token.inkFaint};
   font-variant-numeric: tabular-nums; .featured & { color: rgba(255,255,255,.5); }`
-const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 3px; min-height: 24px;`
+const CardMeta = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; min-height: 24px;`
 const Avatar = styled.span`position: absolute; left: -56px; top: -2px; flex: none; width: 36px; height: 36px;
   border-radius: 50%; overflow: hidden; background: ${token.neutralSoft}; line-height: 0;
   svg { display: block; width: 100%; height: 100%; }`
@@ -226,10 +226,17 @@ function CommentAvatar({ seed }: { seed: string }) {
 const Who = styled.span`flex: 0 1 auto; display: flex; align-items: baseline; gap: 7px; min-width: 0; line-height: 1.3;
   strong { flex: 0 1 auto; min-width: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   small { flex: none; font-size: 14px; color: ${token.inkFaint}; white-space: nowrap; }`
-const CategoryLabel = styled.span`flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
-  font-size: 13px; font-weight: 500; color: ${token.inkFaint}; background: none;
-  svg { color: ${token.inkFaint}; }
-  @media (max-width: 560px) { order: 3; flex-basis: 100%; }`
+/* Label kategori gaya Threads: teks abu ringkas berikon kecil, sejajar kolom
+   konten dengan jarak napas dari alias/avatar dan teks di bawahnya. Di kartu
+   unggulan avatar sebaris, jadi baris kedua digeser selebar avatar + celah
+   agar lurus di bawah nama, bukan mepet di bawah avatar. */
+const CategoryLabel = styled.span`flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 13px; font-weight: 500; line-height: 1.4; color: ${token.inkFaint}; background: none;
+  svg { color: ${token.inkFaint}; flex: none; }
+  @media (max-width: 560px) {
+    order: 3; flex-basis: 100%; margin-top: 1px;
+    .featured & { margin-left: 48px; flex-basis: calc(100% - 48px); }
+  }`
 const FeaturedBadge = styled.span`display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600;
   color: ${token.inkFaint}; margin-bottom: 6px;`
 const SeedLabel = styled.span`font-size: 13px; font-weight: 500; color: ${token.inkFaint}; background: none;`
@@ -723,7 +730,7 @@ const RelatedCard = styled(Link)`display: block; text-decoration: none; color: i
   border-radius: 0; padding: 16px; margin: 0 -16px;
   transition: box-shadow .2s ease, transform .2s ease;
   &:hover { background: rgba(255,255,255,.02); }
-  p { margin: 8px 0 6px; font-size: 15px; font-weight: 600; line-height: 1.55;
+  p { margin: 10px 0 8px; font-size: 15px; font-weight: 600; line-height: 1.55;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   small { color: ${token.inkFaint}; font-weight: 600; }`
 const DetailMeta = styled.div`display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 14px 0 6px;
@@ -1275,7 +1282,7 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
               onDetail={() => {}} onCampus={(name) => { ui.setCampusFilter(name); router.push('/') }} />
             <DetailMeta>
               <span><Clock3 size={14} /> {new Date(detail.at).toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB</span>
-              <span>{detail.category}</span>
+              <CategoryPill category={detail.category} />
               {detail.campus && <span><GraduationCap size={14} /> {detail.campus}</span>}
               {(detail.instagramMentions || []).map((username) => (
                 <span key={username}>IG @{username}</span>
