@@ -148,6 +148,17 @@ const ChipRow = styled(ToggleButtonGroup)`
   > button:first-of-type { padding-left: 0; }
   > button:first-of-type[data-selected]::after { left: 0; }
 `
+const CategoryPicker = styled(ToggleButtonGroup)`
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;
+  > button {
+    flex: none; min-height: 32px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid ${token.lineStrong}; background: transparent;
+    color: ${token.inkSoft}; font-size: 13px; font-weight: 600; line-height: 1;
+    white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  > button[data-selected] { background: ${token.ink}; border-color: ${token.ink}; color: #101010; font-weight: 700; }
+  > button[data-pressed] { transform: scale(.96); }
+`
 const Masonry = styled.div`margin: 0 -16px; min-height: 420px;`
 const Card = styled.article`
   position: relative; margin: 0; overflow: hidden; isolation: isolate;
@@ -412,7 +423,7 @@ const WriteLink = styled(Link)`
 const LinkButton = styled(Link)`
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
   border: 1px solid ${token.lineStrong}; border-radius: 999px; padding: 11px 18px; min-height: 44px;
-  background: ${token.neutralSoft}; color: ${token.ink}; font-weight: 700; font-size: 14.5px;
+  background: ${token.neutralSoft}; color: ${token.ink}; font-weight: 700; font-size: 14.5px; white-space: nowrap;
   &:hover { background: ${token.line}; }
   &:focus-visible { outline: 3px solid rgba(255,255,255,.45); outline-offset: 2px; }
 `
@@ -556,7 +567,9 @@ const ProfileAvatar = styled.span`flex: none; width: 64px; height: 64px; border-
   background: ${token.neutralSoft}; line-height: 0;
   svg { display: block; width: 100%; height: 100%; }`
 const ProfileActions = styled.div`display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 4px;
-  > a, > button { min-height: 36px; border-radius: 10px; font-size: 13.5px; }`
+  > a, > button { min-width: 0; height: 40px; min-height: 40px; padding: 0 10px; border-radius: 10px;
+    font-size: 13.5px; line-height: 1; white-space: nowrap; }
+  > a svg, > button svg { flex: none; }`
 const ProfileTabs = styled.div`display: flex; margin: 14px -16px 0; border-bottom: 1px solid ${token.line};`
 const ProfileTab = styled(Button)`
   flex: 1; border: 0; background: transparent; cursor: pointer; position: relative;
@@ -1027,10 +1040,10 @@ export default function UnsaidBoard({ view = 'board', campusId, postId }: { view
   )}
   <div>
     <FieldLabel>Kategori</FieldLabel>
-    <ChipRow aria-label="Kategori" selectionMode="single" disallowEmptySelection style={{ marginTop: 8, marginBottom: 0 }}
+    <CategoryPicker aria-label="Kategori" selectionMode="single" disallowEmptySelection
       selectedKeys={[watched.category]} onSelectionChange={(keys) => { const k = [...keys][0]; if (k) form.setValue('category', k as Category) }}>
-      {CATEGORIES.map((c) => <Chip key={c} id={c}>{c}</Chip>)}
-    </ChipRow>
+      {CATEGORIES.map((c) => { const Icon = CATEGORY_THEME[c].Icon; return <Chip key={c} id={c}><Icon size={13} aria-hidden="true" />{c}</Chip> })}
+    </CategoryPicker>
   </div>
   <div>
     <FieldLabel>Warna aksen</FieldLabel>
