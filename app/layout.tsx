@@ -3,8 +3,15 @@ import './globals.css'
 import Providers from '../src/presentation/providers'
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://unsaid-shuangzao.vercel.app'),
   title: 'Unsaid — tulis yang tak terucap',
-  description: 'Unsaid — tulis yang tak terucap. Pengakuan dan curhatan anonim, tempel di papan, dapatkan reaksi dan komentar tanpa nama.',
+  description: 'Unsaid — tulis yang tak terucap. Pengakuan dan curhatan anonim, tempel di papan, dapatkan reaksi dan komentar tanpa nama, bagikan sebagai gambar ke WA dan sosial.',
+  openGraph: {
+    title: 'Unsaid — tulis yang tak terucap',
+    description: 'Pengakuan anonim di papan sticky notes. Tempel, beri reaksi, bagikan sebagai gambar.',
+    type: 'website', locale: 'id_ID', siteName: 'Unsaid',
+  },
+  twitter: { card: 'summary_large_image', title: 'Unsaid — tulis yang tak terucap', description: 'Pengakuan anonim, tempel di papan, bagikan sebagai gambar.' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

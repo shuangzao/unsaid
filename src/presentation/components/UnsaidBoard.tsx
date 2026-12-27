@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
-  Bell, ChevronDown, Clock3, Flag, Heart, Laugh, MessageCircle, PenLine, Pin,
-  Search, Send, Share2, ShieldCheck, Sparkles, TrendingUp, X,
+  Bell, ChevronDown, Clock3, Flag, MessageCircle, PenLine, Pin,
+  Search, Send, Share2, ShieldCheck, TrendingUp, X,
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -18,12 +18,17 @@ import {
 } from '../../domain/confession'
 import { enableNotifications, firebaseConfigured } from '../../infrastructure/firebase-notifications'
 import { useBoard } from '../hooks/use-board'
+import { CATEGORY_EMOJI, REACTION_EMOJI, renderShareImage, type ShareFormat } from '../share-image'
 
-const REACTIONS: { key: ReactionKey; label: string; icon: typeof Heart }[] = [
-  { key: 'hati', label: 'Hati', icon: Heart },
-  { key: 'peluk', label: 'Peluk', icon: Sparkles },
-  { key: 'tertawa', label: 'Tertawa', icon: Laugh },
+const REACTIONS: { key: ReactionKey; label: string; emoji: string }[] = [
+  { key: 'hati', label: 'Hati', emoji: REACTION_EMOJI.hati },
+  { key: 'peluk', label: 'Peluk', emoji: REACTION_EMOJI.peluk },
+  { key: 'tertawa', label: 'Tertawa', emoji: REACTION_EMOJI.tertawa },
 ]
+const Emoji = ({ src, size = 18 }: { src: string; size?: number }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={src} alt="" width={size} height={size} loading="lazy" style={{ display: 'inline-block', verticalAlign: '-3px' }} />
+)
 
 const composerSchema = z.object({
   text: z.string().trim().min(10, 'Pengakuan minimal 10 karakter, biar kerasa ceritanya.').max(MAX_CONFESSION_LENGTH),
@@ -85,13 +90,45 @@ export default function UnsaidBoard() {
     setTimeout(() => boardRef.current?.scrollIntoView({ behavior: 'smooth' }), 80)
   }
 
-  async function share(item: Confession) {
-    const payload = `“${item.text}” — ${item.alias} · Unsaid`
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Unsaid', text: payload }); return } catch { /* batal */ }
-    }
-    await copyToClipboard(payload)
-    ui.showToast('Teks pengakuan disalin.')
+  const [shareItem, setShareItem] = useState<Confession | null>(null)
+  const [shareFormat, setShareFormat] = useState<ShareFormat>('story')
+  const [sharePreview, setSharePreview] = useState('')
+  const [shareBusy, setShareBusy] = useState(false)
+  useEffect(() => {
+    if (!shareItem) { setSharePreview(''); return }
+    let url = ''
+    renderShareImage(shareItem, shareFormat).then((blob) => {
+      url = URL.createObjectURL(blob); setSharePreview(url)
+    }).catch(() => setSharePreview(''))
+    return () => { if (url) URL.revokeObjectURL(url) }
+  }, [shareItem, shareFormat])
+
+  async function shareImage() {
+    if (!shareItem || shareBusy) return
+    setShareBusy(true)
+    try {
+      const blob = await renderShareImage(shareItem, shareFormat)
+      const file = new File([blob], `unsaid-${shareFormat}.png`, { type: 'image/png' })
+      const payload = `“${shareItem.text}” — ${shareItem.alias} · Unsaid`
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Unsaid', text: payload })
+        ui.showToast('Gambar siap diposting.')
+      } else {
+        downloadBlob(blob)
+        await copyToClipboard(payload)
+        ui.showToast('Gambar diunduh, teks disalin. Posting ke WA/sosialmu.')
+      }
+    } catch { /* batal */ } finally { setShareBusy(false) }
+  }
+  function downloadBlob(blob: Blob) {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob); a.download = `unsaid-${shareFormat}.png`; a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+  }
+  async function downloadImage() {
+    if (!shareItem) return
+    downloadBlob(await renderShareImage(shareItem, shareFormat))
+    ui.showToast('Gambar PNG diunduh.')
   }
 
   async function turnOnNotifications() {
@@ -132,9 +169,9 @@ export default function UnsaidBoard() {
           {!firebaseConfigured() && <p className="notif-note">Notifikasi Firebase menunggu project terhubung.</p>}
         </motion.div>
         <div className="hero-notes" aria-hidden="true">
-          <motion.span style={{ background: '#FFC9D6' }} animate={{ y: [0, -10, 0], rotate: [-4, -2, -4] }} transition={{ repeat: Infinity, duration: 5 }}>aku kangen, tapi gengsi…</motion.span>
-          {isWide && <motion.span style={{ background: '#B9DCFF' }} animate={{ y: [0, 10, 0], rotate: [3, 5, 3] }} transition={{ repeat: Infinity, duration: 6 }}>pura-pura paham di kelas</motion.span>}
-          <motion.span style={{ background: '#FFE89A' }} animate={{ y: [0, -8, 0], rotate: [-2, 1, -2] }} transition={{ repeat: Infinity, duration: 5.5 }}>gajian tinggal kenangan</motion.span>
+          <motion.span style={{ background: '#F3C3CE' }} animate={{ y: [0, -10, 0], rotate: [-4, -2, -4] }} transition={{ repeat: Infinity, duration: 5 }}>aku kangen, tapi gengsi…</motion.span>
+          {isWide && <motion.span style={{ background: '#C3D4DE' }} animate={{ y: [0, 10, 0], rotate: [3, 5, 3] }} transition={{ repeat: Infinity, duration: 6 }}>pura-pura paham di kelas</motion.span>}
+          <motion.span style={{ background: '#F6DC8F' }} animate={{ y: [0, -8, 0], rotate: [-2, 1, -2] }} transition={{ repeat: Infinity, duration: 5.5 }}>gajian tinggal kenangan</motion.span>
         </div>
       </header>
 
@@ -158,7 +195,7 @@ export default function UnsaidBoard() {
 
         <div className="chips">
           {(['Semua', ...CATEGORIES] as const).map((c) => (
-            <button key={c} className={ui.filter === c ? 'chip active' : 'chip'} onClick={() => ui.setFilter(c)}>{c}</button>
+            <button key={c} className={ui.filter === c ? 'chip active' : 'chip'} onClick={() => ui.setFilter(c)}>{c !== 'Semua' && <Emoji src={CATEGORY_EMOJI[c]} size={16} />} {c}</button>
           ))}
         </div>
 
@@ -180,7 +217,7 @@ export default function UnsaidBoard() {
             <AnimatePresence>
               {board.visible.map((item) => (
                 <ConfessionCard key={item.id} item={item} reactedKeys={board.reacted[item.id] || []}
-                  onReact={board.react} onReport={board.report} onShare={share} onComment={board.comment} onKampus={(nama) => ui.setKampusFilter(nama)} />
+                  onReact={board.react} onReport={board.report} onShare={setShareItem} onComment={board.comment} onKampus={(nama) => ui.setKampusFilter(nama)} />
               ))}
             </AnimatePresence>
           </div>
@@ -188,7 +225,7 @@ export default function UnsaidBoard() {
         <div ref={sentinelRef} aria-hidden="true" />
 
         <footer className="footer">
-          <p><ShieldCheck size={15} /> Jaga papan tetap aman: jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi orang lain. Kartu yang dilaporkan 3 kali otomatis disembunyikan.</p>
+          <p><ShieldCheck size={15} /> Jaga papan tetap aman: jangan tulis nama lengkap, alamat, nomor telepon, atau data pribadi orang lain. Kartu yang dilaporkan 3 kali otomatis disembunyikan. Emoji: Twemoji (CC BY 4.0).</p>
         </footer>
       </main>
 
@@ -217,7 +254,7 @@ export default function UnsaidBoard() {
               <div className="chips">
                 {CATEGORIES.map((c: Category) => (
                   <button type="button" key={c} className={watched.category === c ? 'chip active' : 'chip'}
-                    onClick={() => form.setValue('category', c)}>{c}</button>
+                    onClick={() => form.setValue('category', c)}><Emoji src={CATEGORY_EMOJI[c]} size={16} /> {c}</button>
                 ))}
               </div>
               <label className="field-label">Warna kartu</label>
@@ -258,6 +295,36 @@ export default function UnsaidBoard() {
       </AnimatePresence>
 
       <AnimatePresence>
+        {shareItem && (
+          <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={() => setShareItem(null)}>
+            <motion.div className="sheet share-sheet" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}
+              transition={{ type: 'spring', damping: 26, stiffness: 260 }} onClick={(e) => e.stopPropagation()}>
+              <div className="sheet-head">
+                <h3>Bagikan sebagai gambar</h3>
+                <button type="button" aria-label="Tutup" onClick={() => setShareItem(null)}><X size={20} /></button>
+              </div>
+              <div className="sort-toggle share-format" role="group" aria-label="Format gambar">
+                <button className={shareFormat === 'story' ? 'active' : ''} onClick={() => setShareFormat('story')}>Story 9:16</button>
+                <button className={shareFormat === 'square' ? 'active' : ''} onClick={() => setShareFormat('square')}>Persegi 1:1</button>
+              </div>
+              <div className={shareFormat === 'story' ? 'share-preview story' : 'share-preview square'}>
+                {sharePreview
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={sharePreview} alt="Pratinjau kartu gambar pengakuan" />
+                  : <p>Menyiapkan gambar…</p>}
+              </div>
+              <button className="btn-primary full" onClick={shareImage} disabled={shareBusy}>
+                <Share2 size={17} /> {shareBusy ? 'Menyiapkan…' : 'Bagikan Gambar ke WA / Sosial'}
+              </button>
+              <button className="btn-ghost full share-download" onClick={downloadImage}>Unduh PNG</button>
+              <p className="sheet-note">Gambar 1080px, tajam untuk WA Story, status, dan feed sosial.</p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {ui.toast && (
           <motion.div className="toast" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }}>
             {ui.toast}
@@ -291,7 +358,7 @@ function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComme
       exit={{ opacity: 0, scale: 0.95 }} whileHover={{ rotate: 0, y: -4 }} transition={{ duration: 0.35 }}>
       <span className="card-pin"><Pin size={15} /></span>
       <div className="card-meta">
-        <span className="card-category">{item.category}</span>
+        <span className="card-category"><Emoji src={CATEGORY_EMOJI[item.category]} size={15} /> {item.category}</span>
         {item.seed && <span className="card-seed">Contoh</span>}
         <span className="card-time">{formatDistanceToNow(item.at, { addSuffix: true, locale: localeId })}</span>
       </div>
@@ -299,17 +366,17 @@ function ConfessionCard({ item, reactedKeys, onReact, onReport, onShare, onComme
       <p className="card-alias">— {item.alias}</p>
       {item.kampus && <button type="button" className="card-kampus" onClick={() => onKampus(item.kampus as string)}>{item.kampus}</button>}
       <div className="card-actions">
-        {REACTIONS.map(({ key, label, icon: Icon }) => (
+        {REACTIONS.map(({ key, label, emoji }) => (
           <button key={key} aria-label={label} title={label}
             className={reactedKeys.includes(key) ? 'reaction active' : 'reaction'}
             onClick={() => onReact(item.id, key)}>
-            <Icon size={16} /> {item.reactions[key]}
+            <Emoji src={emoji} size={19} /> {item.reactions[key]}
           </button>
         ))}
         <button className="icon-btn" aria-label="Komentar" title="Komentar" onClick={() => setOpen((v) => !v)}>
           <MessageCircle size={16} /> {item.comments.length}
         </button>
-        <button className="icon-btn" aria-label="Bagikan" title="Bagikan / salin teks" onClick={() => onShare(item)}>
+        <button className="icon-btn" aria-label="Bagikan" title="Bagikan sebagai gambar" onClick={() => onShare(item)}>
           <Share2 size={16} />
         </button>
         <button className="icon-btn muted" aria-label="Laporkan" title="Laporkan kartu" onClick={() => onReport(item.id)}>

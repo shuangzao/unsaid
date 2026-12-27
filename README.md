@@ -62,3 +62,6 @@ Ambil massal 4.295 kampus dari API publik PDDikti terblokir saat pengambilan,
 jadi subset awal 40 kampus dan siap dilengkapi dari ekspor PDDikti resmi.
 Autocomplete membaca JSON ini secara lazy; pengakuan di Neon hanya menyimpan
 nama kampus terpilih (`kampus_nama`), papan bisa difilter per kampus.
+
+
+Emoji SVG: Twemoji (https://github.com/jdecked/twemoji), lisensi CC BY 4.0.
