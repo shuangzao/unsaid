@@ -37,6 +37,52 @@ async function graph(path: string, params: Record<string, string>, method: 'GET'
   }
 }
 
+function envToken() {
+  // Paste manual ke env sering menyisipkan spasi/newline/kutip/Bearer;
+  // token Meta tidak pernah mengandung whitespace, jadi buang semuanya.
+  const token = (process.env.INSTAGRAM_ACCESS_TOKEN || '')
+    .replace(/^Bearer\s+/i, '')
+    .replace(/\s+/g, '')
+    .replace(/^["']+|["']+$/g, '')
+  const igUserId = (process.env.INSTAGRAM_USER_ID || '').replace(/\s+/g, '').replace(/^["']+|["']+$/g, '')
+  return { token, igUserId }
+}
+
+/** Media IG masih ada? Hilang hanya bila Meta tegas bilang objek tidak ada;
+ *  error lain (token/jaringan) dianggap belum tahu, jangan reset. */
+async function mediaExists(mediaId: string, token: string) {
+  const res = await graph(mediaId, { fields: 'id,permalink', access_token: token }, 'GET')
+  if (res.ok) return { exists: true as const, permalink: res.data.permalink as string | undefined }
+  const gone = /does not exist|not found|unsupported get request/i.test(res.error)
+    || /\(code (100|33)[)/]/.test(res.error)
+  return gone ? { exists: false as const } : { exists: null as null, error: res.error }
+}
+
+/** Cek status posting IG pengakuan sendiri; media yang sudah dihapus
+ *  di Instagram mereset ig_media_id agar menu menawarkan Posting ke IG lagi. */
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params
+  const deviceId = new URL(req.url).searchParams.get('deviceId') || ''
+  if (deviceId.length < 8 || !neonConfigured()) {
+    return NextResponse.json({ ok: false, error: 'Permintaan tidak valid.' }, { status: 400 })
+  }
+  const repo = new NeonBoardRepository()
+  const post = await repo.getMine(id, deviceId)
+  if (!post) return NextResponse.json({ ok: false, error: 'Pengakuan bukan milik perangkat ini.' }, { status: 403 })
+  if (!post.igMediaId) return NextResponse.json({ ok: true, posted: false })
+  const { token } = envToken()
+  if (!token) return NextResponse.json({ ok: true, posted: true, unknown: true })
+  const check = await mediaExists(post.igMediaId, token)
+  if (check.exists === false) {
+    await repo.clearInstagramPosted(id)
+    return NextResponse.json({ ok: true, posted: false, reset: true })
+  }
+  return NextResponse.json({
+    ok: true, posted: true, unknown: check.exists === null,
+    permalink: check.exists ? check.permalink : undefined,
+  })
+}
+
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
@@ -55,7 +101,15 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const post = await repo.getMine(id, parsed.data.deviceId)
   if (!post) return NextResponse.json({ ok: false, error: 'Pengakuan bukan milik perangkat ini.' }, { status: 403 })
   if (post.status !== 'lolos') return NextResponse.json({ ok: false, error: 'Hanya pengakuan yang lolos moderasi bisa diposting ke Instagram.' }, { status: 422 })
-  if (post.igMediaId) return NextResponse.json({ ok: true, already: true, mediaId: post.igMediaId })
+  if (post.igMediaId) {
+    // Anti-duplikat hanya bila medianya sungguh masih ada di Instagram;
+    // yang sudah dihapus pemiliknya boleh diposting lagi.
+    const check = await mediaExists(post.igMediaId, token)
+    if (check.exists !== false) {
+      return NextResponse.json({ ok: true, already: true, mediaId: post.igMediaId, permalink: check.exists ? check.permalink : undefined })
+    }
+    await repo.clearInstagramPosted(id)
+  }
 
   const origin = new URL(req.url).origin
   const tags = [...new Set([...extractHashtags(post.text), 'unsaid', 'menfess', 'pengakuananonim'])].slice(0, 30)
