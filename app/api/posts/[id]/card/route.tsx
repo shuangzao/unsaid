@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server'
 import { ImageResponse } from 'next/og'
 import { PNG } from 'pngjs'
 import { encode as encodeJpeg } from 'jpeg-js'
-import BoringAvatar from 'boring-avatars'
 import { NeonBoardRepository, neonConfigured } from '../../../../../src/infrastructure/neon-post-repository'
 
 export const runtime = 'nodejs'
@@ -37,6 +36,24 @@ function fonts() {
     ]).catch((e) => { fontsPromise = null; throw e })
   }
   return fontsPromise
+}
+
+// Avatar marble deterministik sepalet Boring Avatars di web; komponen
+// library-nya membuat rute ini error di Workers/satori, jadi SVG-nya
+// digenerate di server dan ditanam sebagai data URI. Tanpa teks inisial.
+function avatarDataUri(seed: string): string {
+  let h = 2166136261
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) }
+  const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296 }
+  const pick = () => AVATAR_COLORS[Math.floor(rnd() * AVATAR_COLORS.length)]
+  const blobs = Array.from({ length: 4 }, () => {
+    const cx = Math.round(15 + rnd() * 70)
+    const cy = Math.round(15 + rnd() * 70)
+    const r = Math.round(28 + rnd() * 34)
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${pick()}" opacity="0.85"/>`
+  }).join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 100 100"><defs><clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath><filter id="b"><feGaussianBlur stdDeviation="9"/></filter></defs><g clip-path="url(#c)"><rect width="100" height="100" fill="${pick()}"/><g filter="url(#b)">${blobs}</g></g></svg>`
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 }
 
 function relativeTime(at: number): string {
@@ -83,9 +100,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: BG, padding: '72px 72px 60px', fontFamily: 'Plus Jakarta Sans' }}>
       {/* Header penulis ala feed Threads */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-        <div style={{ width: 88, height: 88, borderRadius: 999, overflow: 'hidden', display: 'flex', flexShrink: 0 }}>
-          <BoringAvatar size={88} name={`${post.alias || 'Anonim'}-${post.id}`} variant="marble" colors={AVATAR_COLORS} />
-        </div>
+        <img src={avatarDataUri(`${post.alias || 'Anonim'}-${post.id}`)} width={88} height={88} style={{ borderRadius: 999, flexShrink: 0 }} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
             <span style={{ display: 'flex', fontSize: 42, fontWeight: 800, letterSpacing: -0.5, color: INK }}>{post.alias || 'Anonim'}</span>
